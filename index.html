@@ -324,6 +324,120 @@
       gap: 8px;
     }
 
+    .btn-admin-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid rgba(212, 168, 67, 0.65);
+      border-radius: 9px;
+      background: var(--patina-green);
+      color: #FFFFFF;
+      font: 700 12px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-admin-nav:hover { background: var(--earth-mid); }
+
+    .auth-status {
+      max-width: 220px;
+      color: #F2C9A6;
+      font-size: 11px;
+    }
+
+    .admin-panel {
+      border-color: var(--patina-border);
+      box-shadow: 0 2px 8px rgba(26, 21, 16, 0.08), inset 4px 0 0 var(--patina-green);
+    }
+
+    .admin-panel-header,
+    .admin-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .admin-assignment-form {
+      display: grid;
+      gap: 14px;
+      margin: 18px 0 24px;
+    }
+
+    .admin-field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .admin-field {
+      display: grid;
+      gap: 5px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-field .form-control { width: 100%; }
+
+    .admin-coordinate-actions,
+    .admin-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-panel-message {
+      min-height: 18px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .admin-panel-message.error { color: var(--terracotta); }
+    .admin-panel-message.success { color: var(--patina-green); }
+
+    .admin-assignment-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .admin-assignment-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) minmax(150px, 1.4fr) minmax(130px, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 8px;
+      background: var(--surface-soft);
+    }
+
+    .admin-assignment-row strong,
+    .admin-assignment-row span {
+      overflow-wrap: anywhere;
+    }
+
+    .admin-assignment-email,
+    .admin-assignment-coordinates {
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .btn-admin-delete {
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      font: 700 11px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-admin-delete:hover { background: var(--terracotta-hover); }
+
     .auth-email {
       max-width: 180px;
       overflow: hidden;
@@ -483,8 +597,7 @@
 
     .auth-message.success { color: var(--patina-green); }
 
-    .btn-auth-submit,
-    .btn-save-field {
+    .btn-auth-submit {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -498,21 +611,7 @@
       cursor: pointer;
     }
 
-    .btn-auth-submit:hover,
-    .btn-save-field:hover { background: var(--earth-mid); }
-
-    .analysis-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .save-field-message {
-      color: var(--ink-muted);
-      font-size: 12px;
-    }
+    .btn-auth-submit:hover { background: var(--earth-mid); }
 
     .main-content {
       padding-top: 24px;
@@ -560,6 +659,30 @@
       .stats-grid,
       .three-col-grid {
         grid-template-columns: 1fr;
+      }
+      .admin-field-grid,
+      .admin-assignment-row {
+        grid-template-columns: 1fr;
+      }
+      .admin-panel-header,
+      .admin-section-header {
+        align-items: flex-start;
+      }
+      .auth-controls,
+      .auth-user-area {
+        min-width: 0;
+        max-width: calc(100vw - 32px);
+      }
+      .auth-user-area {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .auth-email {
+        max-width: 100%;
+      }
+      .auth-status {
+        flex-basis: 100%;
+        text-align: right;
       }
       .brand-subtitle {
         display: none;
@@ -1339,13 +1462,18 @@
           <div class="auth-user-area hidden" id="authUserArea">
             <span class="auth-email" id="authUserEmail"></span>
             <div class="saved-fields-wrap">
-              <button type="button" class="btn-auth" id="savedFieldsButton" aria-expanded="false" onclick="toggleSavedFieldsMenu()">
+              <button type="button" class="btn-auth" id="assignedFieldsButton" aria-expanded="false" onclick="toggleAssignedFieldsMenu()">
                 <i data-lucide="map" style="width:15px;height:15px;"></i>
-                <span id="savedFieldsLabel">Kayıtlı Tarlalarım</span>
+                <span id="assignedFieldsLabel">Atanan Tarlalarım</span>
               </button>
-              <div class="saved-fields-menu hidden" id="savedFieldsMenu" role="menu"></div>
+              <div class="saved-fields-menu hidden" id="assignedFieldsMenu" role="menu"></div>
             </div>
+            <button type="button" class="btn-admin-nav hidden" id="adminPanelButton" aria-expanded="false" onclick="toggleAdminPanel()">
+              <i data-lucide="shield-check" style="width:15px;height:15px;"></i>
+              <span id="adminPanelButtonLabel">Admin Arazi Atama Paneli</span>
+            </button>
             <button type="button" class="btn-auth-secondary" id="authSignOutButton" onclick="signOutUser()">Çıkış Yap</button>
+            <span class="auth-status" id="authStatus" role="status" aria-live="polite"></span>
           </div>
         </div>
 
@@ -1377,6 +1505,53 @@
   </div>
 
   <main class="container main-content">
+
+    <section class="card card-padded admin-panel hidden" id="adminPanel">
+      <div class="admin-panel-header">
+        <div>
+          <h2 class="section-title">
+            <i data-lucide="shield-check" style="width:20px;height:20px;color:#3D6B4F;"></i>
+            <span id="adminPanelTitle">Admin Arazi Atama Paneli</span>
+          </h2>
+          <p class="section-sub" id="adminPanelDescription">Kayıtlı kullanıcılara tarla koordinatı atayın.</p>
+        </div>
+        <button type="button" class="btn-reset" id="adminPanelClose" aria-label="Kapat" onclick="toggleAdminPanel(false)">×</button>
+      </div>
+
+      <form class="admin-assignment-form" id="adminAssignmentForm" onsubmit="assignFieldToUser(event)">
+        <div class="admin-field-grid">
+          <label class="admin-field" for="adminUserSelect">
+            <span id="adminUserLabel">Kullanıcı</span>
+            <select class="form-control" id="adminUserSelect" required></select>
+          </label>
+          <label class="admin-field" for="adminFieldName">
+            <span id="adminFieldNameLabel">Tarla adı</span>
+            <input class="form-control" id="adminFieldName" type="text" maxlength="120" required>
+          </label>
+          <label class="admin-field" for="adminLatitude">
+            <span id="adminLatitudeLabel">Enlem (Latitude)</span>
+            <input class="form-control" id="adminLatitude" type="number" min="35.8" max="42.2" step="any" required>
+          </label>
+          <label class="admin-field" for="adminLongitude">
+            <span id="adminLongitudeLabel">Boylam (Longitude)</span>
+            <input class="form-control" id="adminLongitude" type="number" min="25.6" max="44.9" step="any" required>
+          </label>
+        </div>
+        <div class="admin-coordinate-actions">
+          <button type="button" class="btn-coordinate" id="fillAdminCoordinates" onclick="fillAdminCoordinatesFromMap()">Haritadan Seçilen Koordinatı Doldur</button>
+        </div>
+        <div class="admin-form-actions">
+          <button type="submit" class="btn-coordinate" id="assignFieldButton">Kullanıcıya Arazi Ata</button>
+          <span class="admin-panel-message" id="adminAssignmentMessage" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="admin-section-header">
+        <h3 class="section-title" id="adminAssignmentsTitle">Atanmış Araziler</h3>
+        <button type="button" class="btn-auth-secondary" id="refreshAdminAssignments" onclick="refreshAdminPanelData()">Yenile</button>
+      </div>
+      <div class="admin-assignment-list" id="adminAssignmentsList" aria-live="polite"></div>
+    </section>
 
     <section class="stats-grid">
       <div class="card stat-card">
@@ -1576,13 +1751,6 @@
         <p class="section-sub" id="lblAdviceSub">Güncel Open-Meteo su bilançosu, sıcaklık ve rüzgâr koşullarından üretilen canlı öneriler.</p>
 
         <div id="regionalAdviceList" class="advice-list"></div>
-        <div class="analysis-actions no-print">
-          <button type="button" class="btn-save-field" id="saveFieldButton" onclick="saveActiveField()">
-            <i data-lucide="save" style="width:16px;height:16px;"></i>
-            <span id="saveFieldLabel">Bu Tarlayı & Planı Kaydet</span>
-          </button>
-          <span class="save-field-message" id="saveFieldStatus" role="status" aria-live="polite"></span>
-        </div>
       </div>
 
     </section>
@@ -1624,21 +1792,6 @@
         <input class="auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
         <button class="btn-auth-submit" id="authSubmitButton" type="submit">Giriş Yap</button>
-      </form>
-    </section>
-  </div>
-
-  <div class="auth-modal-backdrop hidden" id="saveFieldModal" onclick="handleSaveFieldBackdrop(event)">
-    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="saveFieldModalTitle">
-      <div class="auth-modal-header">
-        <h2 class="auth-modal-title" id="saveFieldModalTitle">Tarlayı kaydet</h2>
-        <button type="button" class="auth-close" aria-label="Close" onclick="closeSaveFieldModal()">×</button>
-      </div>
-      <form class="auth-form" id="saveFieldForm" onsubmit="submitSaveField(event)">
-        <label for="fieldNameInput" id="fieldNameLabel">Tarla adı</label>
-        <input class="auth-input" id="fieldNameInput" type="text" maxlength="120" required>
-        <div class="auth-message" id="saveFieldMessage" role="status" aria-live="polite"></div>
-        <button class="btn-auth-submit" id="saveFieldSubmit" type="submit">Kaydet</button>
       </form>
     </section>
   </div>
@@ -1758,26 +1911,41 @@
           signOut: "Çıkış Yap",
           close: "Kapat",
           signOutFailed: "Çıkış yapılamadı.",
-          savedFields: "Kayıtlı Tarlalarım",
+          assignedFields: "Atanan Tarlalarım",
           login: "Giriş Yap",
           signup: "Kayıt Ol",
           title: "MECMua hesabı",
           email: "E-posta",
           password: "Şifre",
-          saveField: "Bu Tarlayı & Planı Kaydet",
-          saveTitle: "Tarlayı kaydet",
-          fieldName: "Tarla adı",
-          save: "Kaydet",
-          savedFieldsEmpty: "Henüz kayıtlı tarla yok.",
-          savedFieldsLoading: "Tarlalar yükleniyor…",
-          savedFieldsUnavailable: "Kayıtlı tarlalar yüklenemedi.",
+          assignedFieldsEmpty: "Hesabınıza henüz yönetici tarafından arazi tanımlanmadı.",
+          assignedFieldsLoading: "Atanan araziler yükleniyor…",
+          assignedFieldsUnavailable: "Atanan araziler yüklenemedi.",
           authSuccess: "Giriş başarılı.",
           signupSuccess: "Kayıt başarılı. E-posta onayı gerekiyorsa gelen kutunuzu kontrol edin.",
-          saveSuccess: "Tarla ve analiz planı kaydedildi.",
-          saveRequiresAnalysis: "Kaydetmeden önce 3 yıllık planın yüklenmesini bekleyin.",
-          saveError: "Tarla kaydedilemedi.",
-          fieldNameRequired: "Lütfen tarla adını girin.",
-          invalidSavedField: "Kayıtlı tarlanın koordinatları harita sınırlarının dışında."
+          invalidAssignedField: "Atanan tarlanın koordinatları harita sınırlarının dışında.",
+          adminPanel: "Admin Arazi Atama Paneli",
+          adminPanelDescription: "Kayıtlı kullanıcılara tarla koordinatı atayın.",
+          adminUser: "Kullanıcı",
+          adminFieldName: "Tarla adı",
+          adminLatitude: "Enlem (Latitude)",
+          adminLongitude: "Boylam (Longitude)",
+          fillCoordinates: "Haritadan Seçilen Koordinatı Doldur",
+          assignField: "Kullanıcıya Arazi Ata",
+          assignments: "Atanmış Araziler",
+          refresh: "Yenile",
+          delete: "Sil",
+          selectUser: "Kullanıcı seçin",
+          noProfiles: "Kayıtlı kullanıcı bulunamadı.",
+          noAssignments: "Henüz atanmış arazi yok.",
+          mapCoordinatesMissing: "Haritadan henüz koordinat seçilmedi.",
+          invalidCoordinates: "Türkiye harita sınırları içinde geçerli koordinat girin.",
+          assignmentSuccess: "Arazi başarıyla kullanıcıya atandı.",
+          assignmentError: "Arazi atanamadı.",
+          assignmentRefreshError: "Arazi atandı ancak atama listesi yenilenemedi.",
+          assignmentDeleteConfirm: "Bu arazi atamasını silmek istiyor musunuz?",
+          assignmentDeleted: "Arazi ataması silindi.",
+          loadingAdminData: "Kullanıcılar ve araziler yükleniyor…",
+          adminDataError: "Admin verileri yüklenemedi:"
         }
       },
       en: {
@@ -1873,26 +2041,41 @@
           signOut: "Sign Out",
           close: "Close",
           signOutFailed: "Could not sign out.",
-          savedFields: "My Saved Fields",
+          assignedFields: "Assigned Fields",
           login: "Sign In",
           signup: "Sign Up",
           title: "MECMua account",
           email: "Email",
           password: "Password",
-          saveField: "Save This Field & Plan",
-          saveTitle: "Save field",
-          fieldName: "Field name",
-          save: "Save",
-          savedFieldsEmpty: "No saved fields yet.",
-          savedFieldsLoading: "Loading fields…",
-          savedFieldsUnavailable: "Could not load saved fields.",
+          assignedFieldsEmpty: "No fields have been assigned to your account by an administrator yet.",
+          assignedFieldsLoading: "Loading assigned fields…",
+          assignedFieldsUnavailable: "Could not load assigned fields.",
           authSuccess: "Signed in successfully.",
           signupSuccess: "Sign-up successful. Check your inbox if email confirmation is required.",
-          saveSuccess: "Field and analysis plan saved.",
-          saveRequiresAnalysis: "Wait for the 3-year plan to load before saving.",
-          saveError: "Could not save the field.",
-          fieldNameRequired: "Enter a field name.",
-          invalidSavedField: "Saved field coordinates are outside the map coverage."
+          invalidAssignedField: "Assigned field coordinates are outside the map coverage.",
+          adminPanel: "Admin Field Assignment Panel",
+          adminPanelDescription: "Assign field coordinates to registered users.",
+          adminUser: "User",
+          adminFieldName: "Field name",
+          adminLatitude: "Latitude",
+          adminLongitude: "Longitude",
+          fillCoordinates: "Fill from Selected Map Coordinates",
+          assignField: "Assign Field to User",
+          assignments: "Assigned Fields",
+          refresh: "Refresh",
+          delete: "Delete",
+          selectUser: "Select a user",
+          noProfiles: "No registered users found.",
+          noAssignments: "No field assignments yet.",
+          mapCoordinatesMissing: "Select coordinates on the map first.",
+          invalidCoordinates: "Enter valid coordinates within the Türkiye map bounds.",
+          assignmentSuccess: "Field successfully assigned to the user.",
+          assignmentError: "Could not assign the field.",
+          assignmentRefreshError: "Field assigned, but the assignment list could not be refreshed.",
+          assignmentDeleteConfirm: "Delete this field assignment?",
+          assignmentDeleted: "Field assignment deleted.",
+          loadingAdminData: "Loading users and fields…",
+          adminDataError: "Could not load admin data:"
         }
       }
     };
@@ -2188,13 +2371,17 @@
     ];
 
     let selectedCoordinates = [...regionsData.icanadolu.coords];
+    let lastMapClickCoordinates = [...selectedCoordinates];
     let isCustomLocation = false;
-    let activeSavedField = null;
-    let savedFields = [];
-    let savedFieldsError = null;
-    let savedFieldsLoading = false;
+    let activeAssignedField = null;
+    let assignedFields = [];
+    let assignedFieldsError = null;
+    let assignedFieldsLoading = false;
+    let assignedFieldsLoaded = false;
+    let authUserIsAdmin = false;
+    let adminProfiles = [];
+    let adminAssignments = [];
     let authMode = 'signin';
-    let pendingSaveAfterAuth = false;
     let locationRequestId = 0;
     let latestAgronomyData = {
       forecast: null,
@@ -2329,19 +2516,26 @@
       document.querySelectorAll('.auth-close').forEach(button => {
         button.setAttribute('aria-label', t.close);
       });
-      document.getElementById('savedFieldsLabel').textContent = t.savedFields;
-      document.getElementById('saveFieldLabel').textContent = t.saveField;
+      document.getElementById('assignedFieldsLabel').textContent = t.assignedFields;
+      document.getElementById('adminPanelButtonLabel').textContent = t.adminPanel;
+      document.getElementById('adminPanelTitle').textContent = t.adminPanel;
+      document.getElementById('adminPanelDescription').textContent = t.adminPanelDescription;
+      document.getElementById('adminUserLabel').textContent = t.adminUser;
+      document.getElementById('adminFieldNameLabel').textContent = t.adminFieldName;
+      document.getElementById('adminLatitudeLabel').textContent = t.adminLatitude;
+      document.getElementById('adminLongitudeLabel').textContent = t.adminLongitude;
+      document.getElementById('fillAdminCoordinates').textContent = t.fillCoordinates;
+      document.getElementById('assignFieldButton').textContent = t.assignField;
+      document.getElementById('adminAssignmentsTitle').textContent = t.assignments;
+      document.getElementById('refreshAdminAssignments').textContent = t.refresh;
       document.getElementById('authModalTitle').textContent = t.title;
       document.getElementById('authEmailLabel').textContent = t.email;
       document.getElementById('authPasswordLabel').textContent = t.password;
-      document.getElementById('saveFieldModalTitle').textContent = t.saveTitle;
-      document.getElementById('fieldNameLabel').textContent = t.fieldName;
-      document.getElementById('saveFieldSubmit').textContent = t.save;
-      document.getElementById('fieldNameInput').placeholder = t.fieldName;
       document.getElementById('authPassword').autocomplete =
         authMode === 'signup' ? 'new-password' : 'current-password';
       setAuthMode(authMode, false);
-      renderSavedFieldsList();
+      renderAssignedFieldsList();
+      renderAdminAssignments();
     }
 
     function updateDroneButtonLabel() {
@@ -2737,8 +2931,8 @@
     }
 
     function renderDataPanels() {
-      if (activeSavedField?.rotation_plan?.analysis) {
-        const savedPlan = activeSavedField.rotation_plan;
+      if (activeAssignedField?.rotation_plan?.analysis) {
+        const savedPlan = activeAssignedField.rotation_plan;
         const savedAnalysis = savedPlan.analysis;
         const savedData = { ...savedAnalysis, loading: false };
         const recommendations = savedPlan.locale === currentLang && Array.isArray(savedPlan.recommendations)
@@ -2836,22 +3030,22 @@
       const [latitude, longitude] = selectedCoordinates;
 
       document.getElementById('mapTitle').textContent = isCustomLocation
-        ? `${activeSavedField?.field_name || t.selectedLocation} - ${locData.name} - ${t.mapSuffix}`
+        ? `${activeAssignedField?.field_name || t.selectedLocation} - ${locData.name} - ${t.mapSuffix}`
         : `${locData.name} - ${t.mapSuffix}`;
       const locationText = `${t.coordsLabel}: ${latitude.toFixed(5)}° ${t.north}, ${longitude.toFixed(5)}° ${t.east}`;
       document.getElementById('mapCoords').textContent = isCustomLocation
-        ? `${locationText} • ${activeSavedField?.field_name || t.selectedLocation} • ${t.selectOnMap}`
+        ? `${locationText} • ${activeAssignedField?.field_name || t.selectedLocation} • ${t.selectOnMap}`
         : `${locationText} • ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit} • ${t.selectOnMap}`;
       document.getElementById('latitudeInput').value = latitude.toFixed(5);
       document.getElementById('longitudeInput').value = longitude.toFixed(5);
       document.getElementById('printRegionSubtitle').textContent = isCustomLocation
-        ? `${activeSavedField?.field_name || locData.name} | ${locationText}`
+        ? `${activeAssignedField?.field_name || locData.name} | ${locationText}`
         : `${locData.name} | ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit}`;
 
       document.getElementById('soilBadge').textContent = locData.soilBadge;
       document.getElementById('currentCrop').textContent = locData.currentCrop;
       document.getElementById('soilPhOrganic').textContent = locData.soilPhOrganic;
-      document.getElementById('adviceRegionTag').textContent = activeSavedField?.field_name || locData.tag;
+      document.getElementById('adviceRegionTag').textContent = activeAssignedField?.field_name || locData.tag;
 
       document.getElementById('regionalCropsList').innerHTML = locData.cropsVariety.map(crop => `
         <span class="crop-chip">${crop}</span>
@@ -2869,7 +3063,7 @@
       }
 
       if (!preserveSavedAnalysis) {
-        activeSavedField = null;
+        activeAssignedField = null;
         if (savedFieldMarker) {
           map.removeLayer(savedFieldMarker);
           savedFieldMarker = null;
@@ -2958,6 +3152,11 @@
 
     map.on('click', event => {
       const coordinates = [event.latlng.lat, event.latlng.lng];
+      lastMapClickCoordinates = coordinates;
+      if (authUserIsAdmin) {
+        document.getElementById('adminLatitude').value = coordinates[0].toFixed(6);
+        document.getElementById('adminLongitude').value = coordinates[1].toFixed(6);
+      }
       const regionKey = nearestRegionKey(...coordinates);
       selectLocation(regionKey, coordinates, false, true);
     });
@@ -2988,42 +3187,48 @@
       document.getElementById('authOpenButton').classList.toggle('hidden', signedIn);
       document.getElementById('authUserArea').classList.toggle('hidden', !signedIn);
       document.getElementById('authUserEmail').textContent = user?.email || '';
+      const canUseAdminPanel = signedIn && authUserIsAdmin;
+      document.getElementById('adminPanelButton').classList.toggle('hidden', !canUseAdminPanel);
+      if (!canUseAdminPanel) {
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('adminPanelButton').setAttribute('aria-expanded', 'false');
+      }
       if (!signedIn) {
-        document.getElementById('savedFieldsMenu').classList.add('hidden');
-        document.getElementById('savedFieldsButton').setAttribute('aria-expanded', 'false');
+        document.getElementById('assignedFieldsMenu').classList.add('hidden');
+        document.getElementById('assignedFieldsButton').setAttribute('aria-expanded', 'false');
       }
     }
 
-    function renderSavedFieldsList() {
-      const menu = document.getElementById('savedFieldsMenu');
+    function renderAssignedFieldsList() {
+      const menu = document.getElementById('assignedFieldsMenu');
       const t = uiTranslations[currentLang].auth;
       menu.replaceChildren();
 
-      if (savedFieldsLoading) {
+      if (assignedFieldsLoading) {
         const status = document.createElement('p');
         status.className = 'saved-fields-empty';
-        status.textContent = t.savedFieldsLoading;
+        status.textContent = t.assignedFieldsLoading;
         menu.append(status);
         return;
       }
 
-      if (savedFieldsError) {
+      if (assignedFieldsError) {
         const status = document.createElement('p');
         status.className = 'saved-fields-empty';
-        status.textContent = `${t.savedFieldsUnavailable} ${savedFieldsError}`;
+        status.textContent = `${t.assignedFieldsUnavailable} ${assignedFieldsError}`;
         menu.append(status);
         return;
       }
 
-      if (savedFields.length === 0) {
+      if (assignedFields.length === 0) {
         const status = document.createElement('p');
         status.className = 'saved-fields-empty';
-        status.textContent = t.savedFieldsEmpty;
+        status.textContent = t.assignedFieldsEmpty;
         menu.append(status);
         return;
       }
 
-      savedFields.forEach(field => {
+      assignedFields.forEach(field => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'saved-field-item';
@@ -3034,46 +3239,250 @@
         coordinates.textContent = `${Number(field.latitude).toFixed(5)}, ${Number(field.longitude).toFixed(5)}`;
         button.append(name, coordinates);
         button.addEventListener('click', () => {
-          loadSavedField(field).catch(error => {
-            console.error('Could not restore saved field:', error);
-            savedFieldsError = error.message || String(error);
-            renderSavedFieldsList();
+          loadAssignedField(field).catch(error => {
+            console.error('Could not load assigned field:', error);
+            assignedFieldsError = error.message || String(error);
+            renderAssignedFieldsList();
           });
           menu.classList.add('hidden');
-          document.getElementById('savedFieldsButton').setAttribute('aria-expanded', 'false');
+          document.getElementById('assignedFieldsButton').setAttribute('aria-expanded', 'false');
         });
         menu.append(button);
       });
     }
 
-    async function refreshSavedFields(user = window.MECMuaAuth?.user) {
+    async function refreshAssignedFields(user = window.MECMuaAuth?.user) {
       if (!user) return;
-      savedFieldsLoading = true;
-      savedFieldsError = null;
-      renderSavedFieldsList();
+      assignedFieldsLoading = true;
+      assignedFieldsError = null;
+      renderAssignedFieldsList();
       try {
-        const fields = await window.MECMuaAuth.listFields(user.id);
+        const fields = await window.MECMuaAuth.listAssignedFields();
         if (window.MECMuaAuth.user?.id !== user.id) return;
-        savedFields = fields;
+        assignedFields = fields;
+        assignedFieldsLoaded = true;
       } catch (error) {
         if (window.MECMuaAuth.user?.id !== user.id) return;
-        savedFieldsError = error.message || String(error);
-        console.error('Could not load saved fields:', error);
+        assignedFieldsError = error.message || String(error);
+        console.error('Could not load assigned fields:', error);
       } finally {
         if (window.MECMuaAuth.user?.id === user.id) {
-          savedFieldsLoading = false;
-          renderSavedFieldsList();
+          assignedFieldsLoading = false;
+          renderAssignedFieldsList();
         }
       }
     }
 
-    function toggleSavedFieldsMenu() {
-      const menu = document.getElementById('savedFieldsMenu');
+    function toggleAssignedFieldsMenu() {
+      const menu = document.getElementById('assignedFieldsMenu');
       const shouldOpen = menu.classList.contains('hidden');
       menu.classList.toggle('hidden', !shouldOpen);
-      document.getElementById('savedFieldsButton').setAttribute('aria-expanded', String(shouldOpen));
-      if (shouldOpen && savedFields.length === 0 && !savedFieldsLoading && !savedFieldsError) {
-        refreshSavedFields();
+      document.getElementById('assignedFieldsButton').setAttribute('aria-expanded', String(shouldOpen));
+      if (shouldOpen && !assignedFieldsLoaded && !assignedFieldsLoading) {
+        refreshAssignedFields();
+      }
+    }
+
+    function renderAdminProfiles() {
+      const select = document.getElementById('adminUserSelect');
+      const selectedId = select.value;
+      const t = uiTranslations[currentLang].auth;
+      select.replaceChildren();
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = t.selectUser;
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      select.append(placeholder);
+
+      adminProfiles.forEach(profile => {
+        const option = document.createElement('option');
+        option.value = profile.id;
+        option.textContent = profile.email || profile.id;
+        select.append(option);
+      });
+
+      if (adminProfiles.some(profile => profile.id === selectedId)) {
+        select.value = selectedId;
+      }
+    }
+
+    function renderAdminAssignments() {
+      const list = document.getElementById('adminAssignmentsList');
+      const t = uiTranslations[currentLang].auth;
+      list.replaceChildren();
+
+      if (adminAssignments.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'saved-fields-empty';
+        empty.textContent = t.noAssignments;
+        list.append(empty);
+        return;
+      }
+
+      const profilesById = new Map(adminProfiles.map(profile => [profile.id, profile]));
+      adminAssignments.forEach(field => {
+        const row = document.createElement('div');
+        row.className = 'admin-assignment-row';
+
+        const fieldName = document.createElement('strong');
+        fieldName.textContent = field.field_name;
+
+        const email = document.createElement('span');
+        email.className = 'admin-assignment-email';
+        email.textContent = profilesById.get(field.user_id)?.email || field.user_id;
+
+        const coordinates = document.createElement('span');
+        coordinates.className = 'admin-assignment-coordinates';
+        coordinates.textContent =
+          `${Number(field.latitude).toFixed(5)}, ${Number(field.longitude).toFixed(5)}`;
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'btn-admin-delete';
+        deleteButton.textContent = t.delete;
+        deleteButton.addEventListener('click', () => deleteAssignedField(field));
+
+        row.append(fieldName, email, coordinates, deleteButton);
+        list.append(row);
+      });
+    }
+
+    async function refreshAdminPanelData() {
+      const user = window.MECMuaAuth?.user;
+      if (!user || !authUserIsAdmin) return null;
+      const t = uiTranslations[currentLang].auth;
+      const message = document.getElementById('adminAssignmentMessage');
+      message.className = 'admin-panel-message';
+      message.textContent = t.loadingAdminData;
+
+      try {
+        const [profiles, fields] = await Promise.all([
+          window.MECMuaAuth.listProfiles(),
+          window.MECMuaAuth.listAllFields()
+        ]);
+        if (window.MECMuaAuth.user?.id !== user.id || !authUserIsAdmin) return;
+        adminProfiles = profiles;
+        adminAssignments = fields;
+        renderAdminProfiles();
+        renderAdminAssignments();
+        message.textContent = '';
+        if (profiles.length === 0) {
+          const empty = document.createElement('option');
+          empty.value = '';
+          empty.textContent = t.noProfiles;
+          empty.disabled = true;
+          empty.selected = true;
+          document.getElementById('adminUserSelect').replaceChildren(empty);
+        }
+        return null;
+      } catch (error) {
+        if (window.MECMuaAuth.user?.id !== user.id) return error;
+        console.error('Could not load admin panel data:', error);
+        message.className = 'admin-panel-message error';
+        message.textContent = `${t.adminDataError} ${error.message || String(error)}`;
+        return error;
+      }
+    }
+
+    function toggleAdminPanel(forceOpen) {
+      if (!authUserIsAdmin) return;
+      const panel = document.getElementById('adminPanel');
+      const button = document.getElementById('adminPanelButton');
+      const shouldOpen = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      button.setAttribute('aria-expanded', String(shouldOpen));
+      if (shouldOpen) refreshAdminPanelData();
+    }
+
+    function fillAdminCoordinatesFromMap() {
+      const t = uiTranslations[currentLang].auth;
+      const [latitude, longitude] = lastMapClickCoordinates || [];
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        const message = document.getElementById('adminAssignmentMessage');
+        message.className = 'admin-panel-message error';
+        message.textContent = t.mapCoordinatesMissing;
+        return;
+      }
+      document.getElementById('adminLatitude').value = latitude.toFixed(6);
+      document.getElementById('adminLongitude').value = longitude.toFixed(6);
+      const message = document.getElementById('adminAssignmentMessage');
+      message.className = 'admin-panel-message';
+      message.textContent = '';
+    }
+
+    async function assignFieldToUser(event) {
+      event.preventDefault();
+      if (!authUserIsAdmin) return;
+      const t = uiTranslations[currentLang].auth;
+      const button = document.getElementById('assignFieldButton');
+      const latitude = Number(document.getElementById('adminLatitude').value);
+      const longitude = Number(document.getElementById('adminLongitude').value);
+      const coordinates = [latitude, longitude];
+      const fieldName = document.getElementById('adminFieldName').value.trim();
+      const userId = document.getElementById('adminUserSelect').value;
+      const message = document.getElementById('adminAssignmentMessage');
+
+      if (!fieldName || !userId || !coordinates.every(Number.isFinite) || !turkeyBounds.contains(coordinates)) {
+        message.className = 'admin-panel-message error';
+        message.textContent = t.invalidCoordinates;
+        return;
+      }
+
+      button.disabled = true;
+      message.className = 'admin-panel-message';
+      message.textContent = '';
+      try {
+        await window.MECMuaAuth.assignField({
+          user_id: userId,
+          field_name: fieldName,
+          latitude,
+          longitude,
+          geojson_data: null,
+          rotation_plan: null
+        });
+        document.getElementById('adminFieldName').value = '';
+        const refreshError = await refreshAdminPanelData();
+        if (userId === window.MECMuaAuth.user?.id) {
+          await refreshAssignedFields();
+        }
+        message.className = refreshError
+          ? 'admin-panel-message error'
+          : 'admin-panel-message success';
+        message.textContent = refreshError
+          ? `${t.assignmentRefreshError} ${refreshError.message || String(refreshError)}`
+          : t.assignmentSuccess;
+      } catch (error) {
+        console.error('Could not assign field:', error);
+        message.className = 'admin-panel-message error';
+        message.textContent = `${t.assignmentError} ${error.message || String(error)}`;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function deleteAssignedField(field) {
+      if (!authUserIsAdmin) return;
+      const t = uiTranslations[currentLang].auth;
+      if (!window.confirm(t.assignmentDeleteConfirm)) return;
+      try {
+        await window.MECMuaAuth.deleteField(field.id);
+        adminAssignments = adminAssignments.filter(item => item.id !== field.id);
+        renderAdminAssignments();
+        const message = document.getElementById('adminAssignmentMessage');
+        message.className = 'admin-panel-message success';
+        message.textContent = t.assignmentDeleted;
+        if (field.user_id === window.MECMuaAuth.user?.id) {
+          await refreshAssignedFields();
+        }
+      } catch (error) {
+        console.error('Could not delete assigned field:', error);
+        const message = document.getElementById('adminAssignmentMessage');
+        message.className = 'admin-panel-message error';
+        message.textContent = error.message || String(error);
       }
     }
 
@@ -3083,108 +3492,12 @@
       document.getElementById('authEmail').focus();
     }
 
-    function closeAuthModal(cancelPendingSave = true) {
-      if (cancelPendingSave) pendingSaveAfterAuth = false;
+    function closeAuthModal() {
       document.getElementById('authModal').classList.add('hidden');
     }
 
     function handleAuthBackdrop(event) {
       if (event.target.id === 'authModal') closeAuthModal();
-    }
-
-    function openSaveFieldModal() {
-      const [latitude, longitude] = selectedCoordinates;
-      const regionName = regionsData[currentRegionKey][currentLang].name;
-      document.getElementById('fieldNameInput').value =
-        `${regionName} ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-      setAuthMessage('saveFieldMessage', '');
-      document.getElementById('saveFieldModal').classList.remove('hidden');
-      document.getElementById('fieldNameInput').focus();
-    }
-
-    function closeSaveFieldModal() {
-      document.getElementById('saveFieldModal').classList.add('hidden');
-    }
-
-    function handleSaveFieldBackdrop(event) {
-      if (event.target.id === 'saveFieldModal') closeSaveFieldModal();
-    }
-
-    function saveActiveField() {
-      if (!window.MECMuaAuth?.user) {
-        pendingSaveAfterAuth = true;
-        openAuthModal();
-        return;
-      }
-      openSaveFieldModal();
-    }
-
-    function createRotationPlanSnapshot() {
-      const analysis = activeSavedField?.rotation_plan?.analysis || latestAgronomyData;
-      const cards = Array.from(document.querySelectorAll('#rotationCards .rotation-card'));
-      if (!analysis.climate || !Number.isFinite(analysis.soil?.ph) || cards.length !== 3) {
-        return null;
-      }
-
-      const rotation = cards.map(card => ({
-        year: card.querySelector('.rot-year')?.textContent?.trim() || '',
-        type: card.querySelector('.rot-top span:nth-child(2)')?.textContent?.trim() || '',
-        crop: card.querySelector('.rot-crop')?.textContent?.trim() || '',
-        nitrogen: card.querySelector('.rot-nitrogen')?.textContent?.trim() || '',
-        reason: card.querySelector('.rot-desc')?.textContent?.trim() || ''
-      }));
-
-      return {
-        version: 1,
-        locale: currentLang,
-        savedAt: new Date().toISOString(),
-        analysis: {
-          forecast: analysis.forecast || null,
-          climate: analysis.climate,
-          soil: analysis.soil
-        },
-        rotation,
-        recommendations: buildLiveRecommendations(analysis.forecast)
-      };
-    }
-
-    async function submitSaveField(event) {
-      event.preventDefault();
-      const submitButton = document.getElementById('saveFieldSubmit');
-      const t = uiTranslations[currentLang].auth;
-      const fieldName = document.getElementById('fieldNameInput').value.trim();
-      if (!fieldName) {
-        setAuthMessage('saveFieldMessage', t.fieldNameRequired);
-        return;
-      }
-      const rotationPlan = createRotationPlanSnapshot();
-      if (!rotationPlan) {
-        setAuthMessage('saveFieldMessage', t.saveRequiresAnalysis);
-        return;
-      }
-
-      submitButton.disabled = true;
-      setAuthMessage('saveFieldMessage', '');
-      try {
-        const [latitude, longitude] = selectedCoordinates;
-        const field = await window.MECMuaAuth.saveField({
-          field_name: fieldName,
-          latitude,
-          longitude,
-          geojson_data: fieldPolygon ? fieldPolygon.toGeoJSON() : null,
-          rotation_plan: rotationPlan
-        });
-        savedFields = [field, ...savedFields.filter(item => item.id !== field.id)];
-        savedFieldsError = null;
-        renderSavedFieldsList();
-        document.getElementById('saveFieldStatus').textContent = t.saveSuccess;
-        setAuthMessage('saveFieldMessage', t.saveSuccess, true);
-      } catch (error) {
-        console.error('Could not save field:', error);
-        setAuthMessage('saveFieldMessage', error.message || t.saveError);
-      } finally {
-        submitButton.disabled = false;
-      }
     }
 
     async function submitAuth(event) {
@@ -3204,7 +3517,7 @@
           return;
         }
         setAuthMessage('authMessage', uiTranslations[currentLang].auth.authSuccess, true);
-        closeAuthModal(false);
+        closeAuthModal();
       } catch (error) {
         console.error('Authentication failed:', error);
         setAuthMessage('authMessage', error.message || 'Authentication failed.');
@@ -3218,21 +3531,21 @@
         await window.MECMuaAuth.signOut();
       } catch (error) {
         console.error('Sign-out failed:', error);
-        document.getElementById('saveFieldStatus').textContent =
+        document.getElementById('authStatus').textContent =
           error.message || uiTranslations[currentLang].auth.signOutFailed;
       }
     }
 
-    async function loadSavedField(field) {
+    async function loadAssignedField(field) {
       const latitude = Number(field.latitude);
       const longitude = Number(field.longitude);
       const coordinates = [latitude, longitude];
       if (!coordinates.every(Number.isFinite) || !turkeyBounds.contains(coordinates)) {
-        throw new Error(uiTranslations[currentLang].auth.invalidSavedField);
+        throw new Error(uiTranslations[currentLang].auth.invalidAssignedField);
       }
 
       const regionKey = nearestRegionKey(latitude, longitude);
-      activeSavedField = field;
+      activeAssignedField = field;
       const refreshPromise = selectLocation(regionKey, coordinates, true, true, true);
 
       if (field.geojson_data) {
@@ -3260,44 +3573,68 @@
       popupContent.textContent = field.field_name;
       savedFieldMarker.bindPopup(popupContent);
 
-      document.getElementById('savedFieldsMenu').classList.add('hidden');
-      document.getElementById('savedFieldsButton').setAttribute('aria-expanded', 'false');
+      document.getElementById('assignedFieldsMenu').classList.add('hidden');
+      document.getElementById('assignedFieldsButton').setAttribute('aria-expanded', 'false');
       renderRegionUI(regionKey);
       renderLiveDiagnostics();
       renderDataPanels();
       return refreshPromise;
     }
 
-    window.addEventListener('mecmua-auth-state', event => {
-      const user = event.detail.user;
+    let authStateRequestId = 0;
+    async function handleAuthStateChange(user) {
+      const requestId = ++authStateRequestId;
+      const userId = user?.id || null;
+      if (activeAssignedField && activeAssignedField.user_id !== userId) {
+        selectLocation('icanadolu', [...regionsData.icanadolu.coords], true, false);
+      }
+      authUserIsAdmin = false;
+      assignedFieldsLoaded = false;
+      assignedFields = [];
+      assignedFieldsError = null;
+      assignedFieldsLoading = false;
+      adminProfiles = [];
+      adminAssignments = [];
+      document.getElementById('authStatus').textContent = '';
       updateAuthControls(user);
-      if (user) {
-        refreshSavedFields(user);
-        if (pendingSaveAfterAuth) {
-          pendingSaveAfterAuth = false;
-          closeAuthModal(false);
-          openSaveFieldModal();
+      renderAssignedFieldsList();
+      renderAdminProfiles();
+      renderAdminAssignments();
+
+      if (!user) {
+        activeAssignedField = null;
+        if (savedFieldMarker) {
+          map.removeLayer(savedFieldMarker);
+          savedFieldMarker = null;
         }
-      } else {
-        savedFields = [];
-        savedFieldsError = null;
-        savedFieldsLoading = false;
-        activeSavedField = null;
-        renderSavedFieldsList();
         renderRegionUI(currentRegionKey);
         renderDataPanels();
+        return;
       }
+
+      try {
+        authUserIsAdmin = await window.MECMuaAuth.isAdmin(user.id);
+        if (requestId !== authStateRequestId || window.MECMuaAuth.user?.id !== user.id) return;
+        updateAuthControls(user);
+        await refreshAssignedFields(user);
+      } catch (error) {
+        if (requestId !== authStateRequestId || window.MECMuaAuth.user?.id !== user.id) return;
+        console.error('Could not check the user role:', error);
+        document.getElementById('authStatus').textContent = error.message || String(error);
+      }
+    }
+
+    window.addEventListener('mecmua-auth-state', event => {
+      handleAuthStateChange(event.detail.user);
     });
 
     const initialAuthUser = window.MECMuaAuth?.user;
     updateAuthControls(initialAuthUser);
     updateAuthLabels();
-    if (initialAuthUser) refreshSavedFields(initialAuthUser);
+    if (initialAuthUser) handleAuthStateChange(initialAuthUser);
     window.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
-      if (!document.getElementById('saveFieldModal').classList.contains('hidden')) {
-        closeSaveFieldModal();
-      } else if (!document.getElementById('authModal').classList.contains('hidden')) {
+      if (!document.getElementById('authModal').classList.contains('hidden')) {
         closeAuthModal();
       }
     });

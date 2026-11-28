@@ -36,10 +36,10 @@ The project is a frontend-only application operating with user interface and sim
   - Automation rules based on temperature, humidity, and wind thresholds
   - Safe operating conditions for autonomous drone operations
 
-- **Supabase accounts and saved fields**
+- **Supabase accounts and admin-assigned fields**
   - Browser-based email sign-up/sign-in with Supabase Auth
-  - Save a selected field, its GeoJSON boundary, and its generated rotation analysis to `user_fields`
-  - Restore saved fields, map boundaries, and analysis snapshots from a user-specific list
+  - Admins assign fields to registered accounts through the admin panel
+  - Users can view only their assigned fields; field coordinates open the live map and analysis
 
 - **Drone simulation**
   - Visual representation of drone movements over the field
@@ -61,11 +61,11 @@ The project is a frontend-only application operating with user interface and sim
 ## Usage
 
 1. Clone the repository.
-2. Ensure the existing Supabase `user_fields` table matches the app's column schema, then run `supabase-rls.sql` in the SQL Editor. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; row-level security is required to keep records private.
+2. Ensure Supabase has `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) and `admin_users` (`user_id`, `email`) tables, then run `supabase-rls.sql` in the SQL Editor. It creates/synchronizes `user_profiles`, backfills existing users, and replaces policies on these three tables. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; row-level security is required to protect assignments.
 3. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
-4. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. Sign in to save or restore user-specific fields.
+4. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
 5. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
-6. You can start the drone simulation, manage automation rules, and export the page as a PDF.
+6. Admins can open the assignment panel, select a registered user, enter coordinates or fill them from a map click, and assign a field. Users sign in to view their assigned fields. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
 
 ## Project Structure
 
@@ -76,9 +76,9 @@ The project is a frontend-only application operating with user interface and sim
 - `agronomy-data.js`
   - Keyless Open-Meteo forecast/archive and ISRIC SoilGrids services
 - `auth-service.js`
-  - Supabase Auth and user-scoped `user_fields` access
+  - Supabase Auth, admin role checks, assigned-field access, and admin assignment operations
 - `supabase-rls.sql`
-  - Row-level security policies required for private saved fields
+  - Admin-only assignment policies, profile synchronization trigger, and profile backfill
 - `operator-panel.html`
   - Standalone simulated drone operator panel
 
@@ -95,7 +95,7 @@ The project is a frontend-only application operating with user interface and sim
 
 - **Supabase**
   - https://supabase.com/docs
-  - Provides browser-based authentication and per-user saved-field storage; `supabase-rls.sql` enforces ownership in the database.
+  - Provides browser-based authentication; `supabase-rls.sql` enforces admin-only assignment/deletion and user-scoped field access.
 
 - **Leaflet**
   - https://leafletjs.com/
@@ -183,10 +183,10 @@ Proje, yalnızca kullanıcı arayüzü ve simülasyon mantığı ile çalışan 
   - Sıcaklık, nem ve rüzgar eşiklerine göre otomasyon kuralları
   - Otonom drone operasyonu için güvenli çalışma koşulları
 
-- Supabase hesapları ve kayıtlı tarlalar
+- Supabase hesapları ve yönetici tarafından atanan araziler
   - Supabase Auth ile tarayıcı üzerinden e-posta kayıt/giriş
-  - Seçili tarla, GeoJSON sınırı ve ekim planını `user_fields` tablosuna kaydetme
-  - Kullanıcıya özel kayıtlı tarlaları, harita sınırlarını ve analiz anlık görüntülerini geri yükleme
+  - Admin panelinden kayıtlı kullanıcılara arazi atama ve atamaları silme
+  - Kullanıcıların yalnızca kendilerine atanmış arazileri ve canlı analizleri görüntülemesi
 
 - Drone simülasyonu
   - Tarlada drone hareketlerinin görsel gösterimi
@@ -208,11 +208,11 @@ Teknolojiler
 Kullanım
 
 1. Repository’yi klonlayın.
-2. Supabase’te mevcut `user_fields` tablosunun uygulamadaki kolonlarla eşleştiğini doğrulayın ve SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Yerel adresi ve yayınlanan site adresini Supabase Auth izin verilen yönlendirme URL’lerine ekleyin. Tarayıcıda publishable key kullanılır; kayıtların gizliliği için RLS zorunludur.
+2. Supabase’te `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) ve `admin_users` (`user_id`, `email`) tablolarının bulunduğunu doğrulayıp SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Dosya `user_profiles` tablosunu oluşturur/senkronize eder, mevcut kullanıcıları aktarır ve bu üç tablonun politikalarını yeniden kurar. Yerel ve yayınlanan adresleri Supabase Auth izin verilen yönlendirme URL’lerine ekleyin. Atamaları korumak için RLS zorunludur.
 3. Proje klasöründe `python3 -m http.server 8000` gibi bir komutla HTTP/HTTPS sunucusu başlatın; HTML dosyasını doğrudan `file://` ile açmak tarayıcı CORS kısıtlamaları nedeniyle API çağrılarını engelleyebilir.
-4. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır; tarla kaydetmek/geri yüklemek için giriş yapın.
+4. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır. Kullanıcı kayıtları tamamlandıktan sonra Admin UUID/e-posta satırlarını Supabase’te `admin_users` tablosuna elle ekleyin; yalnızca bu hesaplar arazi atayıp silebilir.
 5. Bölgeyi değiştirin, koordinat girin veya haritaya tıklayarak yeni konum seçin; tahmin, iklim geçmişi ve toprak analizi otomatik yenilenir. Pilot bölgeler seçim listesinde korunur.
-6. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
+6. Admin panelinden kullanıcı seçip koordinat girebilir veya haritaya tıklayarak koordinatları doldurabilir ve arazi atayabilirsiniz. Kullanıcılar giriş yaptıklarında kendilerine atanan arazileri görür. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
 
 Yapı
 
@@ -223,9 +223,9 @@ Yapı
 - agronomy-data.js
   - Open-Meteo tahmin/arşiv ve ISRIC SoilGrids servisleri
 - auth-service.js
-  - Supabase kimlik doğrulama ve kullanıcıya özel `user_fields` erişimi
+  - Supabase kimlik doğrulama, admin rolü kontrolü ve admin arazi atama işlemleri
 - supabase-rls.sql
-  - Kayıtlı tarlaların gizliliği için gerekli RLS politikaları
+  - Admin kontrollü atama RLS politikaları, profil tetikleyicisi ve mevcut kullanıcı aktarımı
 - operator-panel.html
   - Ayrı sayfada çalışan İHA kontrol simülasyonu
 
@@ -242,7 +242,7 @@ Kaynakça / Veri Kaynakları
 
 - Supabase
   - https://supabase.com/docs
-  - Tarayıcı tabanlı kimlik doğrulama ve kullanıcıya özel tarla kaydı sağlar; `supabase-rls.sql` sahiplik kurallarını veritabanında uygular.
+  - Tarayıcı tabanlı kimlik doğrulama sağlar; `supabase-rls.sql` admin-only arazi atama/silme ve kullanıcıya özel görüntüleme kurallarını uygular.
 
 - Leaflet
   - https://leafletjs.com/

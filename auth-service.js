@@ -11,8 +11,12 @@
       signIn: async () => { throw sdkError; },
       signUp: async () => { throw sdkError; },
       signOut: async () => { throw sdkError; },
-      listFields: async () => { throw sdkError; },
-      saveField: async () => { throw sdkError; }
+      isAdmin: async () => { throw sdkError; },
+      listAssignedFields: async () => { throw sdkError; },
+      listProfiles: async () => { throw sdkError; },
+      listAllFields: async () => { throw sdkError; },
+      assignField: async () => { throw sdkError; },
+      deleteField: async () => { throw sdkError; }
     };
     return;
   }
@@ -25,6 +29,23 @@
       persistSession: true
     }
   });
+
+  async function checkAdmin(userId) {
+    if (!currentUser || currentUser.id !== userId) return false;
+    const { data, error } = await client
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  }
+
+  async function requireAdmin() {
+    if (!currentUser || !(await checkAdmin(currentUser.id))) {
+      throw new Error('Admin access is required.');
+    }
+  }
 
   window.MECMuaAuth = {
     get user() {
@@ -48,24 +69,61 @@
       const { error } = await client.auth.signOut();
       if (error) throw error;
     },
-    async listFields(userId) {
+    async isAdmin(userId) {
+      return checkAdmin(userId);
+    },
+    async listAssignedFields() {
+      if (!currentUser) throw new Error('Sign in to view assigned fields.');
       const { data, error } = await client
         .from('user_fields')
-        .select('id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
-        .eq('user_id', userId)
+        .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
+        .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
-    async saveField(field) {
-      if (!currentUser) {
-        throw new Error('Sign in before saving a field.');
-      }
-
+    async listProfiles() {
+      await requireAdmin();
+      const { data, error } = await client
+        .from('user_profiles')
+        .select('id,email')
+        .order('email', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    async listAllFields() {
+      await requireAdmin();
       const { data, error } = await client
         .from('user_fields')
-        .insert({ ...field, user_id: currentUser.id })
+        .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    async assignField(field) {
+      await requireAdmin();
+      const { data, error } = await client
+        .from('user_fields')
+        .insert({
+          user_id: field.user_id,
+          field_name: field.field_name,
+          latitude: field.latitude,
+          longitude: field.longitude,
+          geojson_data: field.geojson_data ?? null,
+          rotation_plan: field.rotation_plan ?? null
+        })
         .select('id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    async deleteField(fieldId) {
+      await requireAdmin();
+      const { data, error } = await client
+        .from('user_fields')
+        .delete()
+        .eq('id', fieldId)
+        .select('id')
         .single();
       if (error) throw error;
       return data;
