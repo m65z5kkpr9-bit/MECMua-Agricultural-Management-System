@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2C1810">
+<title>MECMua | İHA Operatör Paneli</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap">
+<style>
+:root {
+  --bg: #F2EBD9;
+  --panel: #FEFCF5;
+  --ink: #1A1510;
+  --mut: #6B5E52;
+  --line: #C4B6A0;
+  --acc: #B87333;
+  --ok: #5B7C5A;
+  --warn: #B7791F;
+  --bad: #B43D27;
+  --map: #F7F2E5;
+  --field: #DCE7D8;
+  --fstroke: #5B7C5A;
+  --spray: #B87333;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1510;
+    --panel: #2C211A;
+    --ink: #F2EBD9;
+    --mut: #B8A898;
+    --line: #584536;
+    --acc: #D49A60;
+    --ok: #83A77F;
+    --warn: #E0B04A;
+    --bad: #EF7A6B;
+    --map: #261E18;
+    --field: #344333;
+    --fstroke: #83A77F;
+    --spray: #D49A60;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1A1510;
+  --panel: #2C211A;
+  --ink: #F2EBD9;
+  --mut: #B8A898;
+  --line: #584536;
+  --acc: #D49A60;
+  --ok: #83A77F;
+  --warn: #E0B04A;
+  --bad: #EF7A6B;
+  --map: #261E18;
+  --field: #344333;
+  --fstroke: #83A77F;
+  --spray: #D49A60;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 "DM Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.operator-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px max(20px, calc((100vw - 1440px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.operator-header h1 {
+  margin: 0;
+  font: 700 22px/1.2 "Playfair Display", Georgia, serif;
+}
+
+.operator-subtitle, .operator-note { color: var(--mut); font-size: 13px; }
+.operator-note { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; }
+.back-link { color: var(--acc); font-weight: 700; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 700; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--mut); }
+.chip.go i { background: var(--ok); }
+.chip.hold i { background: var(--warn); }
+.chip.bad i { background: var(--bad); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+section {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 2px 8px rgba(44, 24, 16, .06);
+}
+
+h2 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+svg { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--map); }
+.leg { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: var(--mut); font-size: 12px; }
+.leg b { display: inline-block; width: 18px; height: 0; margin-right: 6px; border-top: 3px solid; vertical-align: middle; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.k { color: var(--mut); font-size: 12px; }
+.v { font-size: 23px; font-weight: 800; line-height: 1.15; }
+.v small { margin-left: 3px; color: var(--mut); font-size: 13px; font-weight: 600; }
+.bar { height: 8px; margin-top: 7px; overflow: hidden; border-radius: 4px; background: var(--line); }
+.bar > div { height: 100%; background: var(--ok); transition: width .2s; }
+.bar > div.w { background: var(--warn); }
+.bar > div.b { background: var(--bad); }
+.ctl { display: grid; gap: 14px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+input[type="range"] { width: 100%; height: 28px; accent-color: var(--acc); }
+input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--ok); }
+.flow { padding: 11px 12px; border-radius: 8px; background: var(--bg); }
+ul { max-height: 190px; margin: 0; padding: 0; overflow: auto; list-style: none; font-size: 13px; }
+li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+li time { min-width: 44px; color: var(--mut); }
+li.w { color: var(--warn); }
+li.b { color: var(--bad); }
+li.g { color: var(--ok); }
+
+.bar-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px max(20px, calc((100vw - 1440px) / 2));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 700 14px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+#main { flex: 1 1 200px; border-color: var(--ok); background: var(--ok); color: #fff; }
+#rth { border-color: var(--warn); }
+#stop { margin-left: auto; border-color: var(--bad); background: var(--bad); color: #fff; }
+#stop.armed { outline: 3px solid var(--warn); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; padding: 14px; }
+  .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 580px) {
+  .operator-header { padding: 14px 16px; }
+  .operator-header h1 { font-size: 19px; }
+  .operator-note { width: 100%; }
+  .side { grid-template-columns: 1fr; }
+  .bar-actions { padding: 10px 14px; }
+  .bar-actions button { padding: 0 12px; }
+  #stop { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="operator-header">
+  <div>
+    <h1>İHA Operatör Paneli</h1>
+    <div class="operator-subtitle">MECMua • Püskürtme görevi simülasyonu</div>
+  </div>
+  <div class="operator-note">Simülasyon modu • Gerçek İHA’ya bağlı değil</div>
+  <div class="chip" id="chip"><i></i><span id="mode">Beklemede</span></div>
+  <a class="back-link" href="index.html">← Ana panele dön</a>
+</header>
+<main>
+  <section>
+    <h2>Görev haritası</h2>
+    <svg id="map" viewBox="0 0 800 520" role="img" aria-label="Tarla, uçuş rotası ve İHA konumu">
+      <polygon id="field" fill="var(--field)" stroke="var(--fstroke)" stroke-width="2.5"/>
+      <path id="route" fill="none" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/>
+      <g id="spr" fill="none" stroke="var(--spray)" stroke-width="10" stroke-opacity=".4" stroke-linejoin="round"></g>
+      <g transform="translate(45 492)"><circle r="14" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">H</text></g>
+      <g id="dr"><circle r="15" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><g fill="none" stroke="var(--ink)" stroke-width="2"><circle cx="-14" cy="-14" r="6"/><circle cx="14" cy="-14" r="6"/><circle cx="-14" cy="14" r="6"/><circle cx="14" cy="14" r="6"/></g><circle id="dot" r="5" fill="var(--mut)"/></g>
+      <text id="fname" x="400" y="250" text-anchor="middle" font-size="15" fill="var(--mut)"></text>
+      <g transform="translate(660 495)" fill="var(--mut)" font-size="12"><path d="M0 0H120" stroke="var(--mut)" stroke-width="2"/><text x="60" y="-6" text-anchor="middle">100 m</text></g>
+    </svg>
+    <div class="leg"><span><b style="border-color:var(--fstroke)"></b>Tarla sınırı</span><span><b style="border-color:var(--mut);border-top-style:dashed;border-top-width:2px"></b>Planlı rota</span><span><b style="border-color:var(--spray);opacity:.5;border-top-width:6px"></b>İlaçlanan alan</span></div>
+  </section>
+  <div class="side">
+    <section>
+      <h2>Telemetri</h2>
+      <div class="grid">
+        <div><div class="k">Batarya</div><div class="v"><span id="bat">100</span><small>%</small></div><div class="bar"><div id="batb"></div></div></div>
+        <div><div class="k">İlaç deposu</div><div class="v"><span id="tank">40,0</span><small>L</small></div><div class="bar"><div id="tankb"></div></div></div>
+        <div><div class="k">İrtifa</div><div class="v"><span id="alt">0,0</span><small>m</small></div></div>
+        <div><div class="k">Yer hızı</div><div class="v"><span id="gs">0,0</span><small>m/s</small></div></div>
+        <div><div class="k">Rüzgâr (sınır 8 m/s)</div><div class="v"><span id="wind">3,2</span><small>m/s</small></div></div>
+        <div><div class="k">GPS</div><div class="v">18<small>uydu, RTK sabit</small></div></div>
+      </div>
+    </section>
+    <section>
+      <h2>Püskürtme ayarları</h2>
+      <div class="ctl">
+        <label class="row"><span>Püskürtme açık</span><input type="checkbox" id="spray" checked role="switch"></label>
+        <label>Doz: <b id="rateV">6,0</b> L/ha<input type="range" id="rate" min="2" max="15" step=".5" value="6"></label>
+        <label>Uçuş hızı: <b id="spdV">5,0</b> m/s<input type="range" id="spd" min="2" max="8" step=".5" value="5"></label>
+        <div class="flow">Anlık debi <b id="flow">0,00</b> L/dk, şerit genişliği 5 m</div>
+      </div>
+    </section>
+    <section>
+      <h2>Görev durumu</h2>
+      <div class="grid">
+        <div><div class="k">İlaçlanan alan</div><div class="v"><span id="cov">0</span><small>% (<span id="ha">0,0</span> ha)</small></div></div>
+        <div><div class="k">Kullanılan ilaç</div><div class="v"><span id="used">0,0</span><small>L</small></div></div>
+        <div><div class="k">Kalan süre</div><div class="v"><span id="eta">--:--</span></div></div>
+        <div><div class="k">Sorti sayısı</div><div class="v"><span id="sort">1</span></div></div>
+      </div>
+    </section>
+    <section><h2>Olay günlüğü</h2><ul id="log" aria-live="polite"></ul></section>
+  </div>
+</main>
+<div class="bar-actions">
+  <button id="main">Görevi başlat</button>
+  <button id="rth">Eve dön</button>
+  <button id="reset">Sıfırla</button>
+  <button id="stop">Acil durdur</button>
+</div>
+<script>
+const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
+const SC=.5,SW=5,SWP=SW/SC,TANK=40,HOME=[45,492];
+const poly=[[70,70],[690,50],[730,420],[110,460]];
+const fmt=(n,d)=>n.toFixed(d).replace(".",",");
+const AREA=(()=>{let s=0;for(let i=0;i<4;i++){const a=poly[i],b=poly[(i+1)%4];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2})();
+const HA=AREA*SC*SC/10000;
+const pts=[],sp=[];
+(function(){const ys=poly.map(p=>p[1]);let dir=1;
+for(let y=Math.min(...ys)+SWP/2;y<Math.max(...ys);y+=SWP){const xs=[];
+for(let i=0;i<4;i++){const a=poly[i],b=poly[(i+1)%4];if((a[1]-y)*(b[1]-y)<0)xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+if(xs.length<2)continue;const l=Math.min(...xs)+4,r=Math.max(...xs)-4,s=dir>0?[l,r]:[r,l];
+pts.push([s[0],y]);sp.push(false);pts.push([s[1],y]);sp.push(true);dir=-dir}})();
+const cum=[0];for(let i=1;i<pts.length;i++)cum[i]=cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+$("#field").setAttribute("points",poly.map(p=>p.join(",")).join(" "));
+$("#route").setAttribute("d","M"+HOME.join(",")+pts.map(p=>" L"+p[0].toFixed(1)+","+p[1].toFixed(1)).join(""));
+$("#fname").textContent="Parsel 12, "+fmt(HA,1)+" ha";
+const MODES={idle:["Beklemede",""],mission:["Görevde","go"],transit:["Göreve dönüyor","go"],paused:["Duraklatıldı","hold"],rth:["Eve dönüyor","hold"],landed:["İndi, depo ve pil yenilenmeli","hold"],done:["Görev tamamlandı","go"],stopped:["Acil durduruldu","bad"]};
+let S,cur=null,curD="",armed=0,last=performance.now();
+function log(t,c){const li=document.createElement("li");if(c)li.className=c;li.innerHTML="<time>"+clock()+"</time><span>"+t+"</span>";const u=$("#log");u.prepend(li);while(u.children.length>40)u.lastChild.remove()}
+function clock(){const t=Math.floor(S?S.t:0);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
+function reset(){S={mode:"idle",prev:"mission",pos:[...HOME],wi:0,alt:0,bat:100,tank:TANK,used:0,px:0,t:0,wind:3.2,wt:0,ww:false,done:false,res:null,sort:1,flow:0};
+$("#spr").innerHTML="";cur=null;$("#log").innerHTML="";log("Panel hazır. Görev planı: "+(pts.length/2)+" şerit.")}
+function endSpray(){cur=null}
+function addPt(x,y){if(!cur){cur=document.createElementNS(NS,"path");curD="M"+S.pos[0].toFixed(1)+","+S.pos[1].toFixed(1);$("#spr").appendChild(cur)}curD+=" L"+x.toFixed(1)+","+y.toFixed(1);cur.setAttribute("d",curD)}
+function goHome(why,c){S.res=[...S.pos];S.mode="rth";log(why,c)}
+function sim(dt){const m=S.mode,fl=m==="mission"||m==="rth"||m==="transit";
+if(fl||m==="paused"){S.t+=dt;S.bat-=dt*100/2400}
+const g=(m==="idle"||m==="landed"||m==="done"||m==="stopped")?0:3.5;
+S.alt+=Math.sign(g-S.alt)*Math.min(Math.abs(g-S.alt),dt*1.5);
+S.wt+=dt;if(S.wt>3){S.wt=0;S.wind=Math.max(1,Math.min(9.5,S.wind+(Math.random()-.5)*1.4))}
+if(S.wind>=8&&!S.ww){S.ww=true;log("Rüzgâr sınırı aşıldı. Püskürtme durdu.","w")}
+if(S.wind<7&&S.ww){S.ww=false;log("Rüzgâr normale döndü.","g")}
+S.flow=0;if(!fl||S.alt<3.4){endSpray();return}
+const v=m==="rth"?8:+$("#spd").value,tg=m==="mission"?pts[S.wi]:m==="rth"?HOME:S.res;
+const d=Math.hypot(tg[0]-S.pos[0],tg[1]-S.pos[1]),mv=Math.min(v/SC*dt,d);
+const nx=S.pos[0]+(d?(tg[0]-S.pos[0])/d*mv:0),ny=S.pos[1]+(d?(tg[1]-S.pos[1])/d*mv:0);
+const can=m==="mission"&&sp[S.wi]&&$("#spray").checked&&S.tank>0&&S.wind<8;
+if(can){const L=Math.min(S.tank,+$("#rate").value*mv*SC*SW/10000);S.tank-=L;S.used+=L;S.px+=mv;S.flow=L/dt*60;addPt(nx,ny)}else endSpray();
+S.pos=[nx,ny];
+if(mv>=d-1e-6){
+if(m==="mission"){S.wi++;if(S.wi>=pts.length){S.done=true;S.res=null;S.mode="rth";log("Tüm şeritler tamamlandı. Eve dönüyor.","g")}}
+else if(m==="rth"){S.mode=S.done?"done":"landed";log(S.done?"İniş yapıldı. Görev tamamlandı.":"İniş yapıldı. Depo ve pil yenilenmeli.","g")}
+else{S.mode="mission";log("Rotaya geri dönüldü, görev sürüyor.")}}
+if(S.mode==="mission"){
+if(S.bat<25)goHome("Batarya %25’in altında. Otomatik eve dönüş.","w");
+else if(S.tank<=.05)goHome("Depo boş. Otomatik eve dönüş.","w")}}
+function ui(){const m=MODES[S.mode];$("#mode").textContent=m[0];$("#chip").className="chip "+m[1];
+const b=Math.max(0,S.bat);$("#bat").textContent=Math.round(b);$("#batb").style.width=b+"%";$("#batb").className=b<15?"b":b<25?"w":"";
+$("#tank").textContent=fmt(S.tank,1);const tp=S.tank/TANK*100;$("#tankb").style.width=tp+"%";$("#tankb").className=tp<10?"b":tp<20?"w":"";
+$("#alt").textContent=fmt(S.alt,1);const mov=S.mode==="mission"||S.mode==="transit"||S.mode==="rth";$("#gs").textContent=fmt(mov&&S.alt>3.3?(S.mode==="rth"?8:+$("#spd").value):0,1);
+$("#wind").textContent=fmt(S.wind,1);$("#wind").style.color=S.wind>=8?"var(--bad)":S.wind>=7?"var(--warn)":"";
+$("#flow").textContent=fmt(S.flow,2);
+const cov=Math.min(100,S.px*SWP/AREA*100);$("#cov").textContent=Math.round(cov);$("#ha").textContent=fmt(cov/100*HA,1);$("#used").textContent=fmt(S.used,1);$("#sort").textContent=S.sort;
+let eta="--:--";if(!S.done&&S.wi<pts.length){const rem=(S.wi<pts.length?Math.hypot(pts[S.wi][0]-S.pos[0],pts[S.wi][1]-S.pos[1]):0)+cum[pts.length-1]-cum[S.wi];const s=rem*SC/+$("#spd").value;eta=String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")}
+$("#eta").textContent=S.done?"00:00":eta;
+$("#dr").setAttribute("transform","translate("+S.pos[0].toFixed(1)+" "+S.pos[1].toFixed(1)+")");
+$("#dot").setAttribute("fill",S.flow>0?"var(--spray)":"var(--mut)");
+const L={idle:"Görevi başlat",mission:"Duraklat",transit:"Duraklat",paused:"Devam et",landed:"Depo ve pili yenile, devam et",rth:"Eve dönüyor",done:"Görev tamamlandı",stopped:"Durduruldu"}[S.mode];
+const mb=$("#main");mb.textContent=L;mb.disabled=["rth","done","stopped"].includes(S.mode);
+$("#rth").disabled=!["mission","transit","paused"].includes(S.mode);
+$("#stop").disabled=!["mission","transit","paused","rth"].includes(S.mode);
+if(S.mode==="stopped"||S.mode==="idle"){$("#stop").classList.remove("armed");$("#stop").textContent="Acil durdur"}}
+$("#main").onclick=()=>{const m=S.mode;
+if(m==="idle"){S.mode="mission";log("Görev başlatıldı, kalkış.","g")}
+else if(m==="mission"||m==="transit"){S.prev=m;S.mode="paused";log("Görev duraklatıldı, İHA havada bekliyor.","w")}
+else if(m==="paused"){S.mode=S.prev;log("Görev devam ediyor.")}
+else if(m==="landed"){S.bat=100;S.tank=TANK;S.sort++;S.ww=false;S.mode="transit";log("Depo ve pil yenilendi. Sorti "+S.sort+" başladı.","g")}};
+$("#rth").onclick=()=>goHome("Operatör eve dönüş komutu verdi.","w");
+$("#reset").onclick=reset;
+$("#stop").onclick=()=>{const s=$("#stop");
+if(!armed){armed=setTimeout(()=>{armed=0;s.classList.remove("armed");s.textContent="Acil durdur"},3000);s.classList.add("armed");s.textContent="Onayla: İHA olduğu yerde iner";return}
+clearTimeout(armed);armed=0;S.mode="stopped";endSpray();log("Acil durdurma onaylandı. İHA olduğu yerde iniyor.","b")};
+$("#rate").oninput=e=>$("#rateV").textContent=fmt(+e.target.value,1);
+$("#spd").oninput=e=>$("#spdV").textContent=fmt(+e.target.value,1);
+reset();
+(function f(ts){const dt=Math.min((ts-last)/1000,.1);last=ts;sim(dt*10);ui();requestAnimationFrame(f)})(last);
+</script>
+</body>
+</html>

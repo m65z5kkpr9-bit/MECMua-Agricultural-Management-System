@@ -10,29 +10,32 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    
   <!--MECMua EKİBİ TARAFINDAN GELİŞTİRİLMİŞTİR ;)-->
   <!--DEVELOPED BY MECMua TEAM-->
 
   <style>
     :root {
-      --bg-sand: #F6F5F0;
-      --surface-card: #FFFFFF;
-      --surface-soft: #FAF9F5;
-      --border-stone: #E5E2D9;
-      --border-input: #D6D2C4;
-      --olive-deep: #1C2B22;
-      --olive-mid: #2C4235;
-      --olive-box: #263A2E;
-      --sage-accent: #3D6B4F;
-      --sage-soft: #EFF5F1;
-      --sage-border: #D5E5DC;
-      --harvest-amber: #C87A28;
-      --harvest-hover: #B3691E;
-      --gold-light: #E5B97B;
-      --ink-dark: #1E2420;
-      --ink-muted: #646B66;
+      --bg-parchment: #F2EBD9;
+      --surface-card: #FEFCF5;
+      --surface-soft: #F7F2E5;
+      --border-sketch: #C4B6A0;
+      --border-input: #BFB19A;
+      --earth-deep: #2C1810;
+      --earth-mid: #4A3228;
+      --earth-box: #3A261C;
+      --copper-accent: #B87333;
+      --copper-soft: #E8D5B5;
+      --copper-border: #D4C0A0;
+      --terracotta: #C45B28;
+      --terracotta-hover: #A84820;
+      --patina-green: #5B7C5A;
+      --patina-soft: #EEF2EC;
+      --patina-border: #C8D5C4;
+      --ink-dark: #1A1510;
+      --ink-muted: #6B5E52;
+      --gold-leaf: #D4A843;
     }
 
     *, *::before, *::after {
@@ -47,8 +50,24 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-sand);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-parchment);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 50px,
+          rgba(180, 160, 130, 0.04) 50px,
+          rgba(180, 160, 130, 0.04) 51px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 50px,
+          rgba(180, 160, 130, 0.04) 50px,
+          rgba(180, 160, 130, 0.04) 51px
+        ),
+        linear-gradient(135deg, rgba(200, 180, 150, 0.08) 0%, transparent 50%, rgba(200, 180, 150, 0.06) 100%);
       color: var(--ink-dark);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
@@ -56,7 +75,7 @@
     }
 
     .brand-serif {
-      font-family: 'Fraunces', Georgia, serif;
+      font-family: 'Playfair Display', Georgia, serif;
     }
 
     .container {
@@ -68,14 +87,15 @@
 
     
     .topbar {
-      background-color: var(--olive-deep);
-      color: var(--bg-sand);
+      background-color: var(--earth-deep);
+      background-image: linear-gradient(180deg, rgba(74, 50, 40, 0.5) 0%, var(--earth-deep) 100%);
+      color: var(--bg-parchment);
       position: -webkit-sticky;
       position: sticky;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-      border-bottom: 1px solid var(--olive-mid);
+      box-shadow: 0 4px 16px rgba(44, 24, 16, 0.2), inset 0 -1px 0 rgba(184, 115, 51, 0.15);
+      border-bottom: 1px solid var(--earth-mid);
       padding-top: env(safe-area-inset-top);
     }
 
@@ -99,9 +119,9 @@
       position: relative;
       width: 48px;
       height: 48px;
-      border-radius: 12px;
-      background-color: var(--olive-box);
-      border: 1px solid rgba(61, 107, 79, 0.6);
+      border-radius: 10px;
+      background-color: var(--earth-box);
+      border: 1px solid rgba(184, 115, 51, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -116,7 +136,7 @@
       height: 100%;
       object-fit: contain;
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 10px;
       transform-origin: top left;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
       z-index: 1050;
@@ -125,17 +145,17 @@
     @media (hover: hover) {
       .logo-box:hover .logo-img {
         transform: scale(3.4);
-        background-color: #FFFFFF;
+        background-color: #FEFCF5;
         padding: 8px;
-        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28), 0 0 0 2px var(--harvest-amber);
+        box-shadow: 0 20px 35px rgba(44, 24, 16, 0.3), 0 0 0 2px var(--copper-accent);
       }
     }
 
     .logo-box.is-zoomed .logo-img {
       transform: scale(3.2);
-      background-color: #FFFFFF;
+      background-color: #FEFCF5;
       padding: 8px;
-      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.28), 0 0 0 2px var(--harvest-amber);
+      box-shadow: 0 20px 35px rgba(44, 24, 16, 0.3), 0 0 0 2px var(--copper-accent);
     }
 
     .brand-title-row {
@@ -147,8 +167,9 @@
     .brand-title {
       font-size: 20px;
       font-weight: 800;
-      color: #FFFFFF;
+      color: #F2EBD9;
       letter-spacing: -0.02em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .brand-badge {
@@ -158,14 +179,14 @@
       letter-spacing: 0.08em;
       padding: 2px 8px;
       border-radius: 6px;
-      background-color: var(--olive-mid);
-      color: var(--gold-light);
-      border: 1px solid rgba(61, 107, 79, 0.6);
+      background-color: var(--earth-mid);
+      color: var(--gold-leaf);
+      border: 1px solid rgba(184, 115, 51, 0.5);
     }
 
     .brand-subtitle {
       font-size: 12px;
-      color: #A7B8AE;
+      color: #B8A898;
       margin-top: 2px;
     }
 
@@ -178,9 +199,9 @@
 
     .lang-switch {
       display: inline-flex;
-      background-color: var(--olive-box);
-      border: 1px solid rgba(61, 107, 79, 0.75);
-      border-radius: 12px;
+      background-color: var(--earth-box);
+      border: 1px solid rgba(184, 115, 51, 0.4);
+      border-radius: 10px;
       padding: 3px;
       gap: 2px;
     }
@@ -188,24 +209,24 @@
     .lang-btn {
       background: transparent;
       border: none;
-      color: #A7B8AE;
+      color: #B8A898;
       font-family: inherit;
       font-size: 12px;
       font-weight: 800;
       padding: 6px 10px;
-      border-radius: 9px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
     .lang-btn:hover {
-      color: #FFFFFF;
+      color: #F2EBD9;
     }
 
     .lang-btn.active {
-      background-color: var(--sage-accent);
+      background-color: var(--copper-accent);
       color: #FFFFFF;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 5px rgba(44, 24, 16, 0.3);
     }
 
     .select-wrap {
@@ -218,22 +239,22 @@
       -webkit-appearance: none;
       -moz-appearance: none;
       appearance: none;
-      background-color: var(--olive-box);
-      color: var(--bg-sand);
+      background-color: var(--earth-box);
+      color: var(--bg-parchment);
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 10px 36px 10px 14px;
-      border: 1px solid rgba(61, 107, 79, 0.75);
+      border: 1px solid rgba(184, 115, 51, 0.4);
       cursor: pointer;
       outline: none;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .region-select:hover, .region-select:focus {
-      background-color: #2F4739;
-      border-color: var(--harvest-amber);
+      background-color: #4A3228;
+      border-color: var(--copper-accent);
     }
 
     .select-icon {
@@ -241,7 +262,7 @@
       right: 12px;
       width: 16px;
       height: 16px;
-      color: var(--gold-light);
+      color: var(--gold-leaf);
       pointer-events: none;
     }
 
@@ -249,25 +270,248 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background-color: var(--harvest-amber);
+      background-color: var(--terracotta);
       color: #FFFFFF;
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       padding: 10px 16px;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 6px rgba(196, 91, 40, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       transition: background-color 0.2s ease, transform 0.15s ease;
     }
 
     .btn-pdf:hover {
-      background-color: var(--harvest-hover);
+      background-color: var(--terracotta-hover);
     }
 
     .btn-pdf:active {
       transform: scale(0.97);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .btn-auth,
+    .btn-auth-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid rgba(184, 115, 51, 0.55);
+      border-radius: 9px;
+      background: var(--earth-box);
+      color: var(--bg-parchment);
+      font: 700 12px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-auth:hover,
+    .btn-auth-secondary:hover { background: var(--earth-mid); }
+
+    .auth-user-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-email {
+      max-width: 180px;
+      overflow: hidden;
+      color: #E8D5B5;
+      font-size: 11px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .saved-fields-wrap { position: relative; }
+
+    .saved-fields-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1100;
+      width: min(300px, calc(100vw - 32px));
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid var(--copper-border);
+      border-radius: 10px;
+      background: var(--surface-card);
+      box-shadow: 0 12px 30px rgba(26, 21, 16, 0.25);
+      color: var(--ink-dark);
+    }
+
+    .saved-field-item {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-dark);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .saved-field-item:hover { background: var(--surface-soft); }
+
+    .saved-field-item strong,
+    .saved-field-item span { display: block; }
+
+    .saved-field-item span,
+    .saved-fields-empty {
+      margin-top: 3px;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(26, 21, 16, 0.68);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .auth-modal {
+      width: min(440px, 100%);
+      padding: 24px;
+      border: 1px solid var(--copper-border);
+      border-radius: 16px;
+      background: var(--surface-card);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+    }
+
+    .auth-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-modal-title {
+      color: var(--earth-deep);
+      font: 800 21px 'Playfair Display', Georgia, serif;
+    }
+
+    .auth-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .auth-tab {
+      padding: 9px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-muted);
+      font: 700 13px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--patina-green);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(44, 24, 16, 0.15);
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-form label {
+      display: grid;
+      gap: 5px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      font: 500 14px 'DM Sans', sans-serif;
+    }
+
+    .auth-input:focus {
+      outline: 2px solid var(--patina-green);
+      outline-offset: 1px;
+    }
+
+    .auth-message {
+      min-height: 18px;
+      color: var(--terracotta);
+      font-size: 12px;
+    }
+
+    .auth-message.success { color: var(--patina-green); }
+
+    .btn-auth-submit,
+    .btn-save-field {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--patina-green);
+      color: #FFFFFF;
+      font: 700 13px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-auth-submit:hover,
+    .btn-save-field:hover { background: var(--earth-mid); }
+
+    .analysis-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .save-field-message {
+      color: var(--ink-muted);
+      font-size: 12px;
     }
 
     .main-content {
@@ -328,9 +572,9 @@
 
     .card {
       background-color: var(--surface-card);
-      border-radius: 16px;
-      border: 1px solid var(--border-stone);
-      box-shadow: 0 1px 3px rgba(30, 36, 32, 0.04);
+      border-radius: 12px;
+      border: 1px solid var(--border-sketch);
+      box-shadow: 0 1px 3px rgba(26, 21, 16, 0.06), inset 0 1px 2px rgba(255, 252, 245, 0.6);
     }
 
     .card-padded {
@@ -347,17 +591,17 @@
     .stat-icon-box {
       width: 48px;
       height: 48px;
-      border-radius: 12px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .icon-solar { background: #FDF6EC; color: var(--harvest-amber); border: 1px solid #F3E2C7; }
-    .icon-moisture { background: #EEF5F8; color: #2B6CB0; border: 1px solid #D4E6F1; }
-    .icon-ndvi { background: var(--sage-soft); color: var(--sage-accent); border: 1px solid var(--sage-border); }
-    .icon-wind { background: #F4F2ED; color: #5C5346; border: 1px solid #E2DDD2; }
+    .icon-solar { background: #FBF0DC; color: #B87333; border: 1px solid #EADBB8; }
+    .icon-moisture { background: #EDE8DB; color: #7A6548; border: 1px solid #D8CCBA; }
+    .icon-ndvi { background: var(--patina-soft); color: var(--patina-green); border: 1px solid var(--patina-border); }
+    .icon-wind { background: #F0EAE0; color: #6B5E52; border: 1px solid #DDD4C6; }
 
     .stat-label {
       font-size: 11px;
@@ -372,27 +616,31 @@
       font-weight: 800;
       color: var(--ink-dark);
       margin: 2px 0;
+      text-shadow: 0 1px 0 rgba(255, 252, 245, 0.5);
     }
 
     .stat-note {
       font-size: 12px;
       font-weight: 600;
-      color: var(--sage-accent);
+      color: var(--patina-green);
     }
 
-    .stat-note-blue { color: #2B6CB0; }
+    .stat-note-blue { color: #7A6548; }
     .stat-note-muted { color: var(--ink-muted); }
 
     .map-card {
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 2px 8px rgba(26, 21, 16, 0.08),
+        4px 4px 0 -2px rgba(196, 182, 160, 0.15),
+        6px 6px 0 -3px rgba(196, 182, 160, 0.08);
     }
 
     .map-header {
       padding: 16px 20px;
       background-color: var(--surface-soft);
-      border-bottom: 1px solid var(--border-stone);
+      border-bottom: 1px solid var(--border-sketch);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -407,6 +655,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      text-shadow: 0 1px 0 rgba(255, 252, 245, 0.4);
     }
 
     .section-sub {
@@ -415,8 +664,68 @@
       margin-top: 2px;
     }
 
+    .map-location-controls {
+      flex: 1 1 340px;
+      min-width: 0;
+    }
+
+    .coordinate-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .coordinate-field {
+      display: grid;
+      gap: 3px;
+    }
+
+    .coordinate-field label {
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coordinate-input {
+      width: 124px;
+      min-height: 34px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: var(--ink-dark);
+      font: 600 12px 'DM Sans', sans-serif;
+    }
+
+    .coordinate-input:focus {
+      outline: 2px solid var(--copper-accent);
+      outline-offset: 1px;
+    }
+
+    .btn-coordinate {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--patina-green);
+      color: #FFFFFF;
+      font: 700 12px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-coordinate:hover { background: var(--earth-mid); }
+
+    .coordinate-error {
+      flex-basis: 100%;
+      color: var(--terracotta);
+      font-size: 11px;
+    }
+
     .drone-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -425,28 +734,50 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background-color: var(--sage-accent);
+      background-color: var(--patina-green);
       color: #FFFFFF;
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       padding: 9px 14px;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       cursor: pointer;
       transition: background-color 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
-    .btn-drone:hover { background-color: var(--olive-mid); }
-    .btn-drone.is-paused { background-color: var(--harvest-amber); }
-    .btn-drone.is-done { background-color: var(--olive-deep); }
+    .btn-drone:hover { background-color: var(--earth-mid); }
+    .btn-drone.is-paused { background-color: var(--terracotta); }
+    .btn-drone.is-done { background-color: var(--earth-deep); }
+
+    .btn-operator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--earth-box);
+      color: var(--bg-parchment);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border: 1px solid var(--copper-accent);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-operator:hover {
+      background-color: var(--earth-mid);
+      border-color: var(--gold-leaf);
+    }
 
     .btn-reset {
       background: transparent;
-      border: 1px solid var(--border-stone);
+      border: 1px solid var(--border-sketch);
       color: var(--ink-muted);
       padding: 8px;
-      border-radius: 10px;
+      border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -454,7 +785,7 @@
     }
 
     .btn-reset:hover {
-      background-color: #EAE7DE;
+      background-color: #E8D5B5;
       color: var(--ink-dark);
     }
 
@@ -470,9 +801,9 @@
     }
 
     .leaflet-bar a {
-      background-color: #FFFFFF !important;
-      color: var(--olive-deep) !important;
-      border-bottom: 1px solid var(--border-stone) !important;
+      background-color: var(--surface-card) !important;
+      color: var(--earth-deep) !important;
+      border-bottom: 1px solid var(--border-sketch) !important;
       font-weight: 700 !important;
     }
 
@@ -481,14 +812,14 @@
       bottom: 16px;
       left: 16px;
       z-index: 500;
-      background-color: rgba(28, 43, 34, 0.94);
+      background-color: rgba(44, 24, 16, 0.94);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
-      color: var(--bg-sand);
+      color: var(--bg-parchment);
       padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--sage-accent);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border-radius: 10px;
+      border: 1px solid var(--copper-accent);
+      box-shadow: 0 10px 25px rgba(44, 24, 16, 0.35);
       font-size: 12px;
       min-width: 270px;
     }
@@ -505,7 +836,7 @@
 
     .hud-status {
       font-weight: 700;
-      color: var(--gold-light);
+      color: var(--copper-accent);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -515,7 +846,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: var(--gold-light);
+      background-color: var(--copper-accent);
       animation: pingDot 1.2s infinite;
     }
 
@@ -527,7 +858,7 @@
     .progress-track {
       width: 100%;
       height: 6px;
-      background-color: var(--olive-mid);
+      background-color: var(--earth-mid);
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 8px;
@@ -535,7 +866,7 @@
 
     .progress-fill {
       height: 100%;
-      background-color: var(--harvest-amber);
+      background-color: var(--copper-accent);
       transition: width 0.2s linear;
     }
 
@@ -544,7 +875,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       font-size: 11px;
-      color: #A7B8AE;
+      color: #B8A898;
     }
 
     .drone-pin {
@@ -561,8 +892,8 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background-color: rgba(229, 185, 123, 0.45);
-      border: 2px solid var(--gold-light);
+      background-color: rgba(184, 115, 51, 0.35);
+      border: 2px solid var(--copper-accent);
       animation: pulseSpray 1.4s infinite ease-out;
     }
 
@@ -572,13 +903,13 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background-color: var(--olive-deep);
-      border: 2px solid var(--gold-light);
+      background-color: var(--earth-deep);
+      border: 2px solid var(--copper-accent);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--gold-light);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      color: var(--copper-accent);
+      box-shadow: 0 4px 10px rgba(44, 24, 16, 0.4);
     }
 
     @keyframes pulseSpray {
@@ -606,9 +937,9 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 8px;
-      background-color: var(--sage-soft);
-      color: var(--sage-accent);
-      border: 1px solid var(--sage-border);
+      background-color: var(--patina-soft);
+      color: var(--patina-green);
+      border: 1px solid var(--patina-border);
     }
 
     .info-row {
@@ -616,13 +947,13 @@
       justify-content: space-between;
       align-items: center;
       padding: 8px 0;
-      border-bottom: 1px solid #EFECE4;
+      border-bottom: 1px solid #E5DDD0;
       font-size: 13px;
     }
 
     .info-label { color: var(--ink-muted); }
     .info-val { font-weight: 700; color: var(--ink-dark); }
-    .info-amber { font-weight: 700; color: var(--harvest-amber); }
+    .info-amber { font-weight: 700; color: var(--terracotta); }
 
     .crops-wrap {
       margin-top: 16px;
@@ -648,19 +979,22 @@
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 8px;
-      background-color: var(--bg-sand);
+      background-color: var(--bg-parchment);
       color: var(--ink-dark);
-      border: 1px solid var(--border-stone);
+      border: 1px solid var(--border-sketch);
     }
 
     .ai-note-box {
-      background-color: #FAF6EE;
-      border: 1px solid #EADBC2;
-      border-radius: 12px;
+      background-color: #FDF8EE;
+      background-image: linear-gradient(135deg, transparent 0%, rgba(212, 168, 67, 0.04) 100%);
+      border: 1px dashed #D4C0A0;
+      border-radius: 10px;
       padding: 14px;
       display: flex;
       align-items: flex-start;
       gap: 10px;
+      box-shadow: 2px 2px 0 rgba(196, 182, 160, 0.12);
+      position: relative;
     }
 
     .ai-note-title {
@@ -668,7 +1002,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #7A4914;
+      color: #8B5E1A;
     }
 
     .ai-note-text {
@@ -680,8 +1014,8 @@
 
     .rule-form-box {
       background-color: var(--surface-soft);
-      border: 1px solid var(--border-stone);
-      border-radius: 12px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 10px;
       padding: 14px;
       margin: 14px 0;
       display: flex;
@@ -697,7 +1031,7 @@
 
     .form-control {
       width: 100%;
-      background-color: #FFFFFF;
+      background-color: #FEFCF5;
       border: 1px solid var(--border-input);
       border-radius: 8px;
       padding: 7px 10px;
@@ -709,7 +1043,7 @@
     }
 
     .form-control:focus {
-      border-color: var(--sage-accent);
+      border-color: var(--copper-accent);
     }
 
     .rule-action-row {
@@ -718,7 +1052,7 @@
     }
 
     .btn-add-rule {
-      background-color: var(--sage-accent);
+      background-color: var(--patina-green);
       color: #FFFFFF;
       font-family: inherit;
       font-size: 12px;
@@ -728,10 +1062,11 @@
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
     .btn-add-rule:hover {
-      background-color: var(--olive-mid);
+      background-color: var(--earth-mid);
     }
 
     .rules-list {
@@ -744,8 +1079,8 @@
 
     .rule-item {
       padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      border: 1px dashed var(--border-sketch);
       background-color: var(--surface-soft);
       display: flex;
       align-items: center;
@@ -754,8 +1089,9 @@
     }
 
     .rule-item.is-triggered {
-      background-color: #FDF6EC;
-      border-color: var(--harvest-amber);
+      background-color: #FBF0DC;
+      border-color: var(--terracotta);
+      border-style: solid;
     }
 
     .rule-badge {
@@ -764,12 +1100,12 @@
       text-transform: uppercase;
       padding: 2px 8px;
       border-radius: 6px;
-      background-color: var(--border-stone);
+      background-color: var(--border-sketch);
       color: var(--ink-muted);
     }
 
     .rule-item.is-triggered .rule-badge {
-      background-color: var(--harvest-amber);
+      background-color: var(--terracotta);
       color: #FFFFFF;
     }
 
@@ -788,7 +1124,7 @@
     }
 
     .rule-item.is-triggered .rule-act {
-      color: #7A4914;
+      color: #8B5E1A;
     }
 
     .btn-del {
@@ -810,25 +1146,26 @@
 
     .advice-item {
       padding: 14px;
-      border-radius: 12px;
+      border-radius: 10px;
       background-color: var(--surface-soft);
-      border: 1px solid var(--border-stone);
+      border: 1px solid var(--border-sketch);
     }
 
     .advice-title {
       font-size: 13px;
       font-weight: 800;
-      color: var(--olive-deep);
+      color: var(--earth-deep);
       display: flex;
       align-items: center;
       gap: 8px;
+      text-shadow: 0 1px 0 rgba(255, 252, 245, 0.4);
     }
 
     .dot-amber {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background-color: var(--harvest-amber);
+      background-color: var(--terracotta);
       flex-shrink: 0;
     }
 
@@ -849,14 +1186,16 @@
 
     .rotation-card {
       padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      border: 1px solid var(--border-sketch);
       background-color: var(--surface-soft);
+      background-image: linear-gradient(180deg, rgba(254, 252, 245, 0.5) 0%, rgba(247, 242, 229, 0.3) 100%);
     }
 
     .rotation-card.is-recommended {
-      border-color: var(--sage-accent);
-      background-color: rgba(239, 245, 241, 0.65);
+      border-color: var(--patina-green);
+      background-color: rgba(238, 242, 236, 0.65);
+      background-image: none;
     }
 
     .rot-top {
@@ -872,12 +1211,12 @@
       text-transform: uppercase;
       padding: 2px 8px;
       border-radius: 6px;
-      background-color: var(--border-stone);
+      background-color: var(--border-sketch);
       color: var(--ink-dark);
     }
 
     .rotation-card.is-recommended .rot-year {
-      background-color: var(--sage-accent);
+      background-color: var(--patina-green);
       color: #FFFFFF;
     }
 
@@ -885,12 +1224,13 @@
       font-size: 16px;
       font-weight: 800;
       color: var(--ink-dark);
+      text-shadow: 0 1px 0 rgba(255, 252, 245, 0.4);
     }
 
     .rot-nitrogen {
       font-size: 12px;
       font-weight: 700;
-      color: var(--sage-accent);
+      color: var(--patina-green);
       margin-top: 4px;
     }
 
@@ -911,9 +1251,9 @@
     .print-logo-box {
       width: 56px;
       height: 56px;
-      border-radius: 12px;
-      background-color: var(--olive-deep);
-      border: 1.5px solid var(--harvest-amber);
+      border-radius: 10px;
+      background-color: var(--earth-deep);
+      border: 1.5px solid var(--copper-accent);
       padding: 6px;
       display: flex;
       align-items: center;
@@ -930,6 +1270,7 @@
     @media print {
       body {
         background: #FFFFFF !important;
+        background-image: none !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -939,7 +1280,7 @@
         justify-content: space-between;
         align-items: center;
         padding: 18px 24px 14px;
-        border-bottom: 2px solid var(--olive-deep);
+        border-bottom: 2px solid var(--earth-deep);
         margin-bottom: 16px;
       }
       #map { height: 290px !important; border: 1px solid var(--border-input); }
@@ -985,8 +1326,27 @@
             <option value="ege">Ege Bölgesi (Altıeylül, Balıkesir)</option>
             <option value="karadeniz">Karadeniz Bölgesi (Sürmene, Trabzon)</option>
             <option value="doguanadolu">Doğu Anadolu Bölgesi (Muş Ovası)</option>
+            <option value="custom">Özel koordinat</option>
           </select>
           <i data-lucide="map-pin" class="select-icon"></i>
+        </div>
+
+        <div class="auth-controls">
+          <button type="button" class="btn-auth" id="authOpenButton" onclick="openAuthModal()">
+            <i data-lucide="user-round" style="width:15px;height:15px;"></i>
+            <span id="authOpenLabel">Giriş Yap / Kayıt Ol</span>
+          </button>
+          <div class="auth-user-area hidden" id="authUserArea">
+            <span class="auth-email" id="authUserEmail"></span>
+            <div class="saved-fields-wrap">
+              <button type="button" class="btn-auth" id="savedFieldsButton" aria-expanded="false" onclick="toggleSavedFieldsMenu()">
+                <i data-lucide="map" style="width:15px;height:15px;"></i>
+                <span id="savedFieldsLabel">Kayıtlı Tarlalarım</span>
+              </button>
+              <div class="saved-fields-menu hidden" id="savedFieldsMenu" role="menu"></div>
+            </div>
+            <button type="button" class="btn-auth-secondary" id="authSignOutButton" onclick="signOutUser()">Çıkış Yap</button>
+          </div>
         </div>
 
         <button onclick="generatePDFReport()" class="btn-pdf">
@@ -1035,7 +1395,7 @@
           <i data-lucide="droplets" style="width:24px;height:24px;"></i>
         </div>
         <div>
-          <p class="stat-label" id="lblMoisture">Toprak Nemi (27cm)</p>
+          <p class="stat-label" id="lblMoisture">Toprak Nemi (0–7 cm)</p>
           <p class="stat-value" id="statMoisture">--</p>
           <p class="stat-note stat-note-blue" id="statMoistureNote">Hesaplanıyor...</p>
         </div>
@@ -1068,12 +1428,24 @@
       
       <div class="card map-card">
         <div class="map-header">
-          <div>
+          <div class="map-location-controls">
             <h2 class="section-title">
               <i data-lucide="radar" style="width:20px;height:20px;color:#3D6B4F;"></i>
               <span id="mapTitle">Uydu & İHA Telemetrisi</span>
             </h2>
             <p class="section-sub" id="mapCoords">Koordinat yükleniyor...</p>
+            <form class="coordinate-picker no-print" novalidate onsubmit="submitCoordinates(event)">
+              <div class="coordinate-field">
+                <label for="latitudeInput" id="latitudeLabel">Enlem</label>
+                <input class="coordinate-input" id="latitudeInput" type="number" min="35.8" max="42.2" step="any" required>
+              </div>
+              <div class="coordinate-field">
+                <label for="longitudeInput" id="longitudeLabel">Boylam</label>
+                <input class="coordinate-input" id="longitudeInput" type="number" min="25.6" max="44.9" step="any" required>
+              </div>
+              <button class="btn-coordinate" id="coordinateSubmit" type="submit">Konumu getir</button>
+              <span class="coordinate-error" id="coordinateError" role="status" aria-live="polite"></span>
+            </form>
           </div>
 
           <div class="drone-actions no-print">
@@ -1084,6 +1456,10 @@
             <button onclick="resetDrone()" class="btn-reset" id="btnResetDrone" title="Dronu Üsse Döndür">
               <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i>
             </button>
+            <a href="operator-panel.html" class="btn-operator">
+              <i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i>
+              <span>Operatör Paneli</span>
+            </a>
           </div>
         </div>
 
@@ -1126,7 +1502,7 @@
               <span class="info-val" id="currentCrop">--</span>
             </div>
             <div class="info-row">
-              <span class="info-label" id="lblSoilPh">Toprak pH & Organik</span>
+              <span class="info-label" id="lblSoilPh">Toprak Analizi (0–5 cm)</span>
               <span class="info-val" id="soilPhOrganic">--</span>
             </div>
             <div class="info-row">
@@ -1168,7 +1544,7 @@
             <select id="ruleMetric" class="form-control">
               <option value="temp">Hava Sıcaklığı (°C)</option>
               <option value="moisture">Toprak Nemi (%)</option>
-              <option value="wind">Rüzgar Hızı (km/s)</option>
+              <option value="wind">Rüzgar Hızı (km/sa)</option>
               <option value="humidity">Bağıl Nem (%)</option>
             </select>
 
@@ -1197,9 +1573,16 @@
           </h2>
           <span class="pill-sage" id="adviceRegionTag">İç Anadolu</span>
         </div>
-        <p class="section-sub" id="lblAdviceSub">Seçili bölgenin mikro-klimasına ve toprak kimyasına göre hazırlanmış saha uygulama rehberi.</p>
+        <p class="section-sub" id="lblAdviceSub">Güncel Open-Meteo su bilançosu, sıcaklık ve rüzgâr koşullarından üretilen canlı öneriler.</p>
 
         <div id="regionalAdviceList" class="advice-list"></div>
+        <div class="analysis-actions no-print">
+          <button type="button" class="btn-save-field" id="saveFieldButton" onclick="saveActiveField()">
+            <i data-lucide="save" style="width:16px;height:16px;"></i>
+            <span id="saveFieldLabel">Bu Tarlayı & Planı Kaydet</span>
+          </button>
+          <span class="save-field-message" id="saveFieldStatus" role="status" aria-live="polite"></span>
+        </div>
       </div>
 
     </section>
@@ -1211,11 +1594,11 @@
             <i data-lucide="refresh-cw" style="width:20px;height:20px;color:#3D6B4F;"></i>
             <span id="lblRotationTitle">3 Yıllık Akıllı Ekim Rotasyonu (Münavebe) Planı</span>
           </h2>
-          <p class="section-sub" id="lblRotationSub">Toprak azot dengesini korumak ve hastalık döngüsünü kırmak için bölgeye özel hesaplanmıştır.</p>
+          <p class="section-sub" id="lblRotationSub">ERA5-Land iklim geçmişi ve SoilGrids toprak verilerine göre güncellenir.</p>
         </div>
         <span class="pill-sage" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;">
           <i data-lucide="trending-up" style="width:16px;height:16px;"></i>
-          <span id="lblYieldBoost">Tahmini Verim Artışı:</span> <span id="rotationYieldBoost">+%18.5</span>
+          <span id="lblYieldBoost">5 yıllık yağış / don:</span> <span id="rotationYieldBoost">Veri bekleniyor...</span>
         </span>
       </div>
 
@@ -1224,6 +1607,45 @@
 
   </main>
 
+  <div class="auth-modal-backdrop hidden" id="authModal" onclick="handleAuthBackdrop(event)">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="auth-modal-header">
+        <h2 class="auth-modal-title" id="authModalTitle">MECMua hesabı</h2>
+        <button type="button" class="auth-close" aria-label="Close" onclick="closeAuthModal()">×</button>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="authLoginTab" role="tab" aria-selected="true" onclick="setAuthMode('signin')">Giriş Yap</button>
+        <button type="button" class="auth-tab" id="authSignupTab" role="tab" aria-selected="false" onclick="setAuthMode('signup')">Kayıt Ol</button>
+      </div>
+      <form class="auth-form" id="authForm" onsubmit="submitAuth(event)">
+        <label for="authEmail" id="authEmailLabel">E-posta</label>
+        <input class="auth-input" id="authEmail" type="email" autocomplete="email" required>
+        <label for="authPassword" id="authPasswordLabel">Şifre</label>
+        <input class="auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+        <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+        <button class="btn-auth-submit" id="authSubmitButton" type="submit">Giriş Yap</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="auth-modal-backdrop hidden" id="saveFieldModal" onclick="handleSaveFieldBackdrop(event)">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="saveFieldModalTitle">
+      <div class="auth-modal-header">
+        <h2 class="auth-modal-title" id="saveFieldModalTitle">Tarlayı kaydet</h2>
+        <button type="button" class="auth-close" aria-label="Close" onclick="closeSaveFieldModal()">×</button>
+      </div>
+      <form class="auth-form" id="saveFieldForm" onsubmit="submitSaveField(event)">
+        <label for="fieldNameInput" id="fieldNameLabel">Tarla adı</label>
+        <input class="auth-input" id="fieldNameInput" type="text" maxlength="120" required>
+        <div class="auth-message" id="saveFieldMessage" role="status" aria-live="polite"></div>
+        <button class="btn-auth-submit" id="saveFieldSubmit" type="submit">Kaydet</button>
+      </form>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="agronomy-data.js"></script>
+  <script src="auth-service.js"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();
@@ -1252,7 +1674,7 @@
         printDateLabel: "Rapor Tarihi",
         lblSolar: "Güneş Radyasyonu",
         noteSolar: "Anlık Sensör Akışı",
-        lblMoisture: "Toprak Nemi (27cm)",
+        lblMoisture: "Toprak Nemi (0–7 cm)",
         calculating: "Hesaplanıyor...",
         measuring: "Ölçülüyor...",
         lblNdvi: "NDVI Bitki Sağlığı",
@@ -1261,6 +1683,12 @@
         humidityPrefix: "Bağıl Nem",
         mapSuffix: "Uydu & İHA Telemetrisi",
         coordsLabel: "Koordinat",
+        selectOnMap: "Haritaya tıklayarak konum seçin",
+        selectedLocation: "Seçilen konum",
+        latitudeLabel: "Enlem",
+        longitudeLabel: "Boylam",
+        coordinateSubmit: "Konumu getir",
+        coordinateError: "Enlem/boylam Türkiye harita sınırları içinde olmalıdır.",
         north: "K",
         east: "D",
         areaLabel: "Alan",
@@ -1277,7 +1705,7 @@
         hudBat: "Batarya",
         lblSoilProfile: "Toprak & Ekoloji Profili",
         lblCurrentCrop: "Baskın Ekili Ürün",
-        lblSoilPh: "Toprak pH & Organik",
+        lblSoilPh: "Toprak Analizi (0–5 cm)",
         lblSprayStatus: "İHA Operasyon Durumu",
         lblRegionalCrops: "Bölgeye Uygun Yüksek Verimli Türler",
         lblAiAnalysisTitle: "Anlık Saha & İklim Analizi",
@@ -1288,7 +1716,7 @@
         lblAutoSub: "Anlık sensör verilerine göre otomatik tetiklenen kurallar oluşturun (Örn: Sıcaklık < 10°C ise Sera Isıtıcılarını Aç).",
         optTemp: "Hava Sıcaklığı (°C)",
         optMoisture: "Toprak Nemi (%)",
-        optWind: "Rüzgar Hızı (km/s)",
+        optWind: "Rüzgar Hızı (km/sa)",
         optHumidity: "Bağıl Nem (%)",
         optLess: "Küçüktür (<)",
         optGreater: "Büyüktür (>)",
@@ -1306,10 +1734,10 @@
         mWind: "Rüzgar Hızı",
         mHumidity: "Bağıl Nem",
         lblAdviceTitle: "Bölgesel Ziraat & Ekim Takvimi Tavsiyeleri",
-        lblAdviceSub: "Seçili bölgenin mikro-klimasına ve toprak kimyasına göre hazırlanmış saha uygulama rehberi.",
+        lblAdviceSub: "Güncel Open-Meteo su bilançosu, sıcaklık ve rüzgâr koşullarından üretilen canlı öneriler.",
         lblRotationTitle: "3 Yıllık Akıllı Ekim Rotasyonu (Münavebe) Planı",
-        lblRotationSub: "Toprak azot dengesini korumak ve hastalık döngüsünü kırmak için bölgeye özel hesaplanmıştır.",
-        lblYieldBoost: "Tahmini Verim Artışı:",
+        lblRotationSub: "ERA5-Land iklim geçmişi ve SoilGrids toprak verilerine göre güncellenir.",
+        lblYieldBoost: "5 yıllık yağış / don:",
         moistureLow: "Düşük Nem (Sulama Önerilir)",
         moistureHigh: "Yüksek Doygunluk",
         moistureOpt: "Optimum Nem Aralığı",
@@ -1322,7 +1750,34 @@
           akdeniz: "Akdeniz Bölgesi (Çukurova, Adana)",
           ege: "Ege Bölgesi (Altıeylül, Balıkesir)",
           karadeniz: "Karadeniz Bölgesi (Sürmene, Trabzon)",
-          doguanadolu: "Doğu Anadolu Bölgesi (Muş Ovası)"
+          doguanadolu: "Doğu Anadolu Bölgesi (Muş Ovası)",
+          custom: "Özel koordinat"
+        },
+        auth: {
+          open: "Giriş Yap / Kayıt Ol",
+          signOut: "Çıkış Yap",
+          close: "Kapat",
+          signOutFailed: "Çıkış yapılamadı.",
+          savedFields: "Kayıtlı Tarlalarım",
+          login: "Giriş Yap",
+          signup: "Kayıt Ol",
+          title: "MECMua hesabı",
+          email: "E-posta",
+          password: "Şifre",
+          saveField: "Bu Tarlayı & Planı Kaydet",
+          saveTitle: "Tarlayı kaydet",
+          fieldName: "Tarla adı",
+          save: "Kaydet",
+          savedFieldsEmpty: "Henüz kayıtlı tarla yok.",
+          savedFieldsLoading: "Tarlalar yükleniyor…",
+          savedFieldsUnavailable: "Kayıtlı tarlalar yüklenemedi.",
+          authSuccess: "Giriş başarılı.",
+          signupSuccess: "Kayıt başarılı. E-posta onayı gerekiyorsa gelen kutunuzu kontrol edin.",
+          saveSuccess: "Tarla ve analiz planı kaydedildi.",
+          saveRequiresAnalysis: "Kaydetmeden önce 3 yıllık planın yüklenmesini bekleyin.",
+          saveError: "Tarla kaydedilemedi.",
+          fieldNameRequired: "Lütfen tarla adını girin.",
+          invalidSavedField: "Kayıtlı tarlanın koordinatları harita sınırlarının dışında."
         }
       },
       en: {
@@ -1334,7 +1789,7 @@
         printDateLabel: "Report Date",
         lblSolar: "Solar Radiation",
         noteSolar: "Live Sensor Stream",
-        lblMoisture: "Soil Moisture (27cm)",
+        lblMoisture: "Soil Moisture (0–7 cm)",
         calculating: "Calculating...",
         measuring: "Measuring...",
         lblNdvi: "NDVI Crop Health",
@@ -1343,6 +1798,12 @@
         humidityPrefix: "Rel. Humidity",
         mapSuffix: "Satellite & UAV Telemetry",
         coordsLabel: "Coordinates",
+        selectOnMap: "Click the map to select a location",
+        selectedLocation: "Selected location",
+        latitudeLabel: "Latitude",
+        longitudeLabel: "Longitude",
+        coordinateSubmit: "Load location",
+        coordinateError: "Latitude and longitude must be within the map coverage of Türkiye.",
         north: "N",
         east: "E",
         areaLabel: "Area",
@@ -1359,7 +1820,7 @@
         hudBat: "Battery",
         lblSoilProfile: "Soil & Ecology Profile",
         lblCurrentCrop: "Dominant Active Crop",
-        lblSoilPh: "Soil pH & Organic Matter",
+        lblSoilPh: "Soil Analysis (0–5 cm)",
         lblSprayStatus: "UAV Operation Status",
         lblRegionalCrops: "High-Yield Crops Suitable for Region",
         lblAiAnalysisTitle: "Real-Time Field & Climate Analysis",
@@ -1388,10 +1849,10 @@
         mWind: "Wind Speed",
         mHumidity: "Rel. Humidity",
         lblAdviceTitle: "Regional Agronomy & Planting Calendar Advisory",
-        lblAdviceSub: "Field application guide tailored to the micro-climate and soil chemistry of the selected region.",
+        lblAdviceSub: "Live recommendations based on the latest Open-Meteo water balance, temperature, and wind.",
         lblRotationTitle: "3-Year Smart Crop Rotation Plan",
-        lblRotationSub: "Calculated regionally to preserve soil nitrogen balance and break pest/disease cycles.",
-        lblYieldBoost: "Estimated Yield Gain:",
+        lblRotationSub: "Updated from ERA5-Land climate history and SoilGrids soil data.",
+        lblYieldBoost: "5-year rain / frost:",
         moistureLow: "Low Moisture (Irrigation Advised)",
         moistureHigh: "High Saturation",
         moistureOpt: "Optimal Moisture Range",
@@ -1404,7 +1865,34 @@
           akdeniz: "Mediterranean Region (Çukurova, Adana)",
           ege: "Aegean Region (Altıeylül, Balıkesir)",
           karadeniz: "Black Sea Region (Sürmene, Trabzon)",
-          doguanadolu: "Eastern Anatolia (Muş Plain)"
+          doguanadolu: "Eastern Anatolia (Muş Plain)",
+          custom: "Custom coordinates"
+        },
+        auth: {
+          open: "Sign In / Sign Up",
+          signOut: "Sign Out",
+          close: "Close",
+          signOutFailed: "Could not sign out.",
+          savedFields: "My Saved Fields",
+          login: "Sign In",
+          signup: "Sign Up",
+          title: "MECMua account",
+          email: "Email",
+          password: "Password",
+          saveField: "Save This Field & Plan",
+          saveTitle: "Save field",
+          fieldName: "Field name",
+          save: "Save",
+          savedFieldsEmpty: "No saved fields yet.",
+          savedFieldsLoading: "Loading fields…",
+          savedFieldsUnavailable: "Could not load saved fields.",
+          authSuccess: "Signed in successfully.",
+          signupSuccess: "Sign-up successful. Check your inbox if email confirmation is required.",
+          saveSuccess: "Field and analysis plan saved.",
+          saveRequiresAnalysis: "Wait for the 3-year plan to load before saving.",
+          saveError: "Could not save the field.",
+          fieldNameRequired: "Enter a field name.",
+          invalidSavedField: "Saved field coordinates are outside the map coverage."
         }
       }
     };
@@ -1693,13 +2181,31 @@
         id: 3,
         metric: 'wind',
         operator: '>',
-        threshold: 18,
+        threshold: 15,
         actionTr: 'İlaçlama dronlarını güvenli iniş moduna al',
         actionEn: 'Switch spraying drones to safe return-to-home landing mode'
       }
     ];
 
-    let latestLiveMetrics = { temp: 15, moisture: 25, wind: 10, humidity: 50 };
+    let selectedCoordinates = [...regionsData.icanadolu.coords];
+    let isCustomLocation = false;
+    let activeSavedField = null;
+    let savedFields = [];
+    let savedFieldsError = null;
+    let savedFieldsLoading = false;
+    let authMode = 'signin';
+    let pendingSaveAfterAuth = false;
+    let locationRequestId = 0;
+    let latestAgronomyData = {
+      forecast: null,
+      climate: null,
+      soil: null,
+      forecastError: null,
+      climateError: null,
+      soilError: null,
+      loading: true
+    };
+    let latestLiveMetrics = { temp: null, moisture: null, wind: null, humidity: null };
 
     const turkeyBounds = L.latLngBounds(
       L.latLng(35.80, 25.60),
@@ -1716,6 +2222,7 @@
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(map);
 
     let fieldPolygon = null;
+    let savedFieldMarker = null;
     let flightPathLine = null;
     let droneMarker = null;
     let droneInterval = null;
@@ -1796,6 +2303,9 @@
       document.getElementById('lblRotationTitle').textContent = t.lblRotationTitle;
       document.getElementById('lblRotationSub').textContent = t.lblRotationSub;
       document.getElementById('lblYieldBoost').textContent = t.lblYieldBoost;
+      document.getElementById('latitudeLabel').textContent = t.latitudeLabel;
+      document.getElementById('longitudeLabel').textContent = t.longitudeLabel;
+      document.getElementById('coordinateSubmit').textContent = t.coordinateSubmit;
 
       const regionSel = document.getElementById('regionSelect');
       Array.from(regionSel.options).forEach(opt => {
@@ -1804,10 +2314,34 @@
         }
       });
 
+      updateAuthLabels();
       updateDroneButtonLabel();
       renderRegionUI(currentRegionKey);
       renderLiveDiagnostics();
+      renderDataPanels();
       evaluateAndRenderRules();
+    }
+
+    function updateAuthLabels() {
+      const t = uiTranslations[currentLang].auth;
+      document.getElementById('authOpenLabel').textContent = t.open;
+      document.getElementById('authSignOutButton').textContent = t.signOut;
+      document.querySelectorAll('.auth-close').forEach(button => {
+        button.setAttribute('aria-label', t.close);
+      });
+      document.getElementById('savedFieldsLabel').textContent = t.savedFields;
+      document.getElementById('saveFieldLabel').textContent = t.saveField;
+      document.getElementById('authModalTitle').textContent = t.title;
+      document.getElementById('authEmailLabel').textContent = t.email;
+      document.getElementById('authPasswordLabel').textContent = t.password;
+      document.getElementById('saveFieldModalTitle').textContent = t.saveTitle;
+      document.getElementById('fieldNameLabel').textContent = t.fieldName;
+      document.getElementById('saveFieldSubmit').textContent = t.save;
+      document.getElementById('fieldNameInput').placeholder = t.fieldName;
+      document.getElementById('authPassword').autocomplete =
+        authMode === 'signup' ? 'new-password' : 'current-password';
+      setAuthMode(authMode, false);
+      renderSavedFieldsList();
     }
 
     function updateDroneButtonLabel() {
@@ -1863,7 +2397,7 @@
     function evaluateAndRenderRules() {
       const container = document.getElementById('automationRulesList');
       const t = uiTranslations[currentLang];
-      const speedUnit = currentLang === 'tr' ? ' km/s' : ' km/h';
+      const speedUnit = currentLang === 'tr' ? ' km/sa' : ' km/h';
 
       const metricLabels = {
         temp: { name: t.mTemp, unit: '°C', val: latestLiveMetrics.temp },
@@ -1874,8 +2408,10 @@
 
       container.innerHTML = customRules.map(rule => {
         const m = metricLabels[rule.metric];
-        const isTriggered = rule.operator === '<' ? (m.val < rule.threshold) : (m.val > rule.threshold);
+        const hasValue = Number.isFinite(m.val);
+        const isTriggered = hasValue && (rule.operator === '<' ? (m.val < rule.threshold) : (m.val > rule.threshold));
         const actionText = currentLang === 'tr' ? (rule.actionTr || rule.actionEn) : (rule.actionEn || rule.actionTr);
+        const liveValue = hasValue ? formatAgriNumber(m.val, 1) : '--';
 
         return `
           <div class="rule-item ${isTriggered ? 'is-triggered' : ''}">
@@ -1883,7 +2419,7 @@
               <div>
                 <span class="rule-badge">${isTriggered ? t.badgeTriggered : t.badgeStandby}</span>
                 <span class="rule-cond">
-                  ${t.condLabel}: ${m.name} ${rule.operator} ${rule.threshold}${m.unit} <span style="color:#646B66;font-weight:400;">(${t.liveLabel}: ${m.val}${m.unit})</span>
+                  ${t.condLabel}: ${m.name} ${rule.operator} ${rule.threshold}${m.unit} <span style="color:#646B66;font-weight:400;">(${t.liveLabel}: ${liveValue}${m.unit})</span>
                 </span>
               </div>
               <p class="rule-act">→ ${actionText}</p>
@@ -1926,143 +2462,437 @@
       evaluateAndRenderRules();
     }
 
-    function renderLiveDiagnostics() {
-      const t = uiTranslations[currentLang];
-      const baseRegion = regionsData[currentRegionKey];
-      const regLoc = baseRegion[currentLang];
-      const { temp, moisture: soilMoisturePct, wind, humidity } = latestLiveMetrics;
-      const speedUnit = currentLang === 'tr' ? 'km/s' : 'km/h';
-
-      document.getElementById('statMoisture').textContent = currentLang === 'tr' ? `%${soilMoisturePct}` : `${soilMoisturePct}%`;
-      document.getElementById('statWeather').textContent = `${wind} ${speedUnit} • ${temp}°C`;
-      document.getElementById('statHumidityNote').textContent = currentLang === 'tr'
-        ? `${t.humidityPrefix}: %${humidity}`
-        : `${t.humidityPrefix}: ${humidity}%`;
-      document.getElementById('statNdvi').textContent = baseRegion.ndvi;
-
-      let moistureStatus = soilMoisturePct < 20
-        ? t.moistureLow
-        : (soilMoisturePct > 36 ? t.moistureHigh : t.moistureOpt);
-      document.getElementById('statMoistureNote').textContent = moistureStatus;
-
-      let sprayAdvice = "";
-      let aiAdvice = "";
-
-      if (wind > 18) {
-        sprayAdvice = t.sprayHighWind;
-        aiAdvice = currentLang === 'tr'
-          ? `${regLoc.tag} sahasında anlık rüzgar ${wind} km/s. Sürüklenme (drift) riski nedeniyle İHA ilaçlaması durdurulmalıdır.`
-          : `Live wind speed in ${regLoc.tag} is ${wind} km/h. Autonomous UAV spraying must be halted due to spray drift risk.`;
-      } else if (temp > 30) {
-        sprayAdvice = t.sprayHighTemp;
-        aiAdvice = currentLang === 'tr'
-          ? `Sıcaklık ${temp}°C ve nem %${humidity}. Yüksek buharlaşma kaybını önlemek için ilaçlamayı gün batımından sonraya bırakın.`
-          : `Temperature is ${temp}°C with ${humidity}% humidity. Schedule spraying after sunset to prevent rapid evaporation loss.`;
-      } else if (temp < 6) {
-        sprayAdvice = t.sprayLowTemp;
-        aiAdvice = currentLang === 'tr'
-          ? `Anlık sıcaklık ${temp}°C. Bitki stoma aktivitesi düşük olduğu için yaprak gübresi ve sistemik ilaç emilimi zayıf kalacaktır.`
-          : `Current temperature is ${temp}°C. Low leaf stomata activity will limit systemic pesticide and foliar fertilizer absorption.`;
-      } else {
-        sprayAdvice = t.sprayReady;
-        aiAdvice = currentLang === 'tr'
-          ? `${regLoc.tag} bölgesinde ${temp}°C sıcaklık, %${humidity} nem ve ${wind} km/s rüzgar ile drone ilaçlaması için optimum pencere açık. Toprak nemi (%${soilMoisturePct}) kök gelişimini destekliyor.`
-          : `Optimal window open for drone spraying in ${regLoc.tag} at ${temp}°C, ${humidity}% humidity, and ${wind} km/h wind. Soil moisture (${soilMoisturePct}%) supports healthy root uptake.`;
-      }
-
-      document.getElementById('sprayAdvice').textContent = sprayAdvice;
-      document.getElementById('aiSummaryNote').textContent = aiAdvice;
+    function formatAgriNumber(value, decimals = 1) {
+      return Number.isFinite(value)
+        ? value.toLocaleString(currentLang === 'tr' ? 'tr-TR' : 'en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })
+        : '--';
     }
 
-    async function fetchLiveTelemetryAndAnalyze(lat, lon) {
-      const t = uiTranslations[currentLang];
-      document.getElementById('statSolar').textContent = t.measuring;
-      document.getElementById('statMoisture').textContent = t.measuring;
-      document.getElementById('statWeather').textContent = t.measuring;
-      document.getElementById('aiSummaryNote').textContent = t.analyzingNote;
-
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,shortwave_radiation&hourly=soil_moisture_9_to_27cm&timezone=Europe%2FIstanbul`;
-        const res = await fetch(url);
-        const live = await res.json();
-
-        const temp = live.current.temperature_2m;
-        const wind = live.current.wind_speed_10m;
-        const humidity = live.current.relative_humidity_2m;
-        const radiation = live.current.shortwave_radiation;
-        
-        const currentHourIndex = new Date().getHours();
-        const rawSoilMoisture = live.hourly.soil_moisture_9_to_27cm[currentHourIndex] || 0.25;
-        const soilMoisturePct = parseFloat((rawSoilMoisture * 100).toFixed(1));
-
-        latestLiveMetrics = { temp, moisture: soilMoisturePct, wind, humidity };
-
-        document.getElementById('statSolar').textContent = `${radiation} W/m²`;
-        renderLiveDiagnostics();
-        evaluateAndRenderRules();
-
-      } catch (error) {
-        console.error("Telemetry error:", error);
-        document.getElementById('aiSummaryNote').textContent = uiTranslations[currentLang].telemetryError;
+    function buildLiveRecommendations(forecast) {
+      const isTr = currentLang === 'tr';
+      if (!forecast) {
+        return [{
+          title: latestAgronomyData.loading
+            ? (isTr ? 'Veriler yükleniyor' : 'Loading data')
+            : (isTr ? 'Canlı hava verisi alınamadı' : 'Live weather data unavailable'),
+          detail: latestAgronomyData.loading
+            ? (isTr ? 'Open-Meteo tahmin verisi bekleniyor.' : 'Waiting for the Open-Meteo forecast.')
+            : (isTr ? 'Sulama ve ilaçlama önerileri için konum seçimini yenileyin.' : 'Reselect a location to retry irrigation and spraying advice.')
+        }];
       }
+
+      const entries = [];
+      if (Number.isFinite(forecast.waterBalanceMm)) {
+        const balance = forecast.waterBalanceMm;
+        const deficit = Math.max(0, -balance);
+        // A 1 mm water layer over 1,000 m² is 1 m³, approximately 1 tonne.
+        const deficitTonPerDecare = deficit;
+        entries.push({
+          title: deficit > 0
+            ? (isTr ? 'Sulama açığı' : 'Irrigation deficit')
+            : (isTr ? 'Günlük su bilançosu' : 'Daily water balance'),
+          detail: isTr
+            ? `Bugün yağış ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Açık: ${formatAgriNumber(deficit)} mm (yaklaşık ${formatAgriNumber(deficitTonPerDecare)} ton/dekar).` : 'Bugünkü bilanço yağış açığı göstermiyor.'}`
+            : `Today: precipitation ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Deficit: ${formatAgriNumber(deficit)} mm (about ${formatAgriNumber(deficitTonPerDecare)} tonnes/decare).` : 'Today’s balance shows no rainfall deficit.'}`
+        });
+      } else {
+        entries.push({
+          title: isTr ? 'Su bilançosu hesaplanamadı' : 'Water balance unavailable',
+          detail: isTr ? 'Bugünün yağış veya ET₀ verisi eksik.' : 'Today’s precipitation or ET₀ observation is missing.'
+        });
+      }
+
+      if (Number.isFinite(forecast.temperatureMax) && forecast.temperatureMax > 26) {
+        entries.push({
+          title: isTr ? 'Gece damla sulama' : 'Night-time drip irrigation',
+          detail: isTr
+            ? `Günlük en yüksek sıcaklık ${formatAgriNumber(forecast.temperatureMax)}°C; buharlaşma kaybını azaltmak için sulamayı geceye planlayın.`
+            : `Daily maximum temperature is ${formatAgriNumber(forecast.temperatureMax)}°C; schedule irrigation at night to reduce evaporative loss.`
+        });
+      }
+
+      if (Number.isFinite(forecast.windSpeedKmh)) {
+        const unsafe = forecast.windSpeedKmh > 15;
+        entries.push({
+          title: unsafe
+            ? (isTr ? 'Drone ilaçlama ertelendi' : 'Drone spraying postponed')
+            : (isTr ? 'Otonom ilaçlama uçuşuna uygun' : 'Suitable for autonomous spraying'),
+          detail: isTr
+            ? `Rüzgâr ${formatAgriNumber(forecast.windSpeedKmh)} km/sa; ${unsafe ? '15 km/sa sınırı aşıldı, sürüklenme riski var.' : '15 km/sa sınırının altında.'}`
+            : `Wind is ${formatAgriNumber(forecast.windSpeedKmh)} km/h; ${unsafe ? 'the 15 km/h limit is exceeded, creating drift risk.' : 'below the 15 km/h limit.'}`
+        });
+      }
+
+      return entries;
+    }
+
+    function renderLiveDiagnostics() {
+      const t = uiTranslations[currentLang];
+      const { temp, moisture, wind, humidity } = latestLiveMetrics;
+      const speedUnit = currentLang === 'tr' ? 'km/sa' : 'km/h';
+
+      document.getElementById('statSolar').textContent = Number.isFinite(latestAgronomyData.forecast?.radiation)
+        ? `${formatAgriNumber(latestAgronomyData.forecast.radiation, 0)} W/m²`
+        : '--';
+      document.getElementById('statMoisture').textContent = Number.isFinite(moisture)
+        ? (currentLang === 'tr' ? `%${formatAgriNumber(moisture)}` : `${formatAgriNumber(moisture)}%`)
+        : '--';
+      document.getElementById('statWeather').textContent = Number.isFinite(temp) && Number.isFinite(wind)
+        ? `${formatAgriNumber(wind)} ${speedUnit} • ${formatAgriNumber(temp)}°C`
+        : '--';
+      document.getElementById('statHumidityNote').textContent = Number.isFinite(humidity)
+        ? (currentLang === 'tr'
+          ? `${t.humidityPrefix}: %${formatAgriNumber(humidity, 0)}`
+          : `${t.humidityPrefix}: ${formatAgriNumber(humidity, 0)}%`)
+        : `${t.humidityPrefix}: --`;
+      document.getElementById('statNdvi').textContent = regionsData[currentRegionKey].ndvi;
+
+      document.getElementById('statMoistureNote').textContent = Number.isFinite(moisture)
+        ? (moisture < 20 ? t.moistureLow : (moisture > 36 ? t.moistureHigh : t.moistureOpt))
+        : t.measuring;
+
+      const forecast = latestAgronomyData.forecast;
+      const windUnsafe = Number.isFinite(forecast?.windSpeedKmh) && forecast.windSpeedKmh > 15;
+      document.getElementById('sprayAdvice').textContent = !Number.isFinite(forecast?.windSpeedKmh)
+        ? (latestAgronomyData.loading ? t.measuring : t.telemetryError)
+        : (windUnsafe
+          ? (currentLang === 'tr' ? 'Drone İlaçlama Ertelendi (Sürüklenme Riski)' : 'Drone Spraying Postponed (Drift Risk)')
+          : (currentLang === 'tr' ? 'Otonom İlaçlama Uçuşuna Uygun' : 'Suitable for Autonomous Spraying'));
+
+      const recommendations = buildLiveRecommendations(forecast);
+      document.getElementById('aiSummaryNote').textContent = recommendations
+        .map(item => `${item.title}: ${item.detail}`)
+        .join(' ');
+    }
+
+    function renderAdviceList(recommendations) {
+      document.getElementById('regionalAdviceList').innerHTML = recommendations.map(item => `
+        <div class="advice-item">
+          <h4 class="advice-title"><span class="dot-amber"></span>${item.title}</h4>
+          <p class="advice-desc">${item.detail}</p>
+        </div>
+      `).join('');
+    }
+
+    function regionalSoilProfileText(soil, regionKey) {
+      const isTr = currentLang === 'tr';
+      const profile = regionsData[regionKey][currentLang].soilPhOrganic;
+      if (!soil || soil.fallback) {
+        const note = latestAgronomyData.soilError
+          ? (isTr ? 'bölge profili yedeği; N ve tekstür ölçümü yok' : 'regional profile fallback; N and texture unavailable')
+          : (isTr ? 'SoilGrids verisi bekleniyor' : 'Waiting for SoilGrids');
+        return `${profile} • ${note}`;
+      }
+
+      const parts = [`pH ${formatAgriNumber(soil.ph)}`];
+      if (Number.isFinite(soil.nitrogenGPerKg)) {
+        parts.push(`N ${formatAgriNumber(soil.nitrogenGPerKg, 2)} g/kg`);
+      }
+      if (Number.isFinite(soil.clayPercent) && Number.isFinite(soil.sandPercent)) {
+        parts.push(isTr
+          ? `Kil ${formatAgriNumber(soil.clayPercent)}% / Kum ${formatAgriNumber(soil.sandPercent)}%`
+          : `Clay ${formatAgriNumber(soil.clayPercent)}% / Sand ${formatAgriNumber(soil.sandPercent)}%`);
+      }
+      return `${parts.join(' • ')} • SoilGrids (0–5 cm)`;
+    }
+
+    function renderRotationCards(data) {
+      const container = document.getElementById('rotationCards');
+      const isTr = currentLang === 'tr';
+      if (!data.climate) {
+        const message = data.loading
+          ? (isTr ? '2021–2025 iklim geçmişi yükleniyor…' : 'Loading 2021–2025 climate history…')
+          : (isTr ? 'Ekim nöbeti oluşturulamadı: 5 yıllık ERA5-Land yağış verisi alınamadı.' : 'Crop rotation unavailable: 5-year ERA5-Land rainfall data could not be loaded.');
+        container.innerHTML = `<div class="rotation-card" style="grid-column:1/-1;"><h4 class="rot-crop">${isTr ? 'İklim verisi bekleniyor' : 'Climate data unavailable'}</h4><p class="rot-desc">${message}</p></div>`;
+        document.getElementById('rotationYieldBoost').textContent = data.loading
+          ? (isTr ? 'Yükleniyor…' : 'Loading…')
+          : '--';
+        return;
+      }
+
+      const soil = data.soil;
+      const pH = Number.isFinite(soil?.ph) ? soil.ph : null;
+      if (pH === null) {
+        const message = data.loading
+          ? (isTr ? 'SoilGrids toprak pH verisi yükleniyor…' : 'Loading SoilGrids soil pH…')
+          : (isTr ? 'ISRIC SoilGrids ve bölge profili yedeğinden geçerli pH alınamadığı için ürün rotasyonu hesaplanmadı.' : 'No valid pH was available from SoilGrids or the regional profile fallback, so a crop rotation was not calculated.');
+        container.innerHTML = `<div class="rotation-card" style="grid-column:1/-1;"><h4 class="rot-crop">${isTr ? 'Toprak pH verisi bekleniyor' : 'Soil pH unavailable'}</h4><p class="rot-desc">${message}</p></div>`;
+        document.getElementById('rotationYieldBoost').textContent =
+          `${formatAgriNumber(data.climate.annualRainfallMm)} ${isTr ? 'mm/yıl' : 'mm/yr'}`;
+        return;
+      }
+
+      const rainfall = data.climate.annualRainfallMm;
+      const pHSuitable = pH >= 5.5 && pH <= 8;
+      const dryRotation = rainfall < 450 || !pHSuitable;
+      const frostDays = data.climate.annualFrostDays;
+      const waterBalance = Number.isFinite(data.forecast?.waterBalanceMm)
+        ? data.forecast.waterBalanceMm
+        : null;
+      const waterReference = waterBalance === null
+        ? (isTr ? 'günlük su bilançosu alınamadı' : 'daily water balance unavailable')
+        : (waterBalance < 0
+          ? (isTr
+            ? `günlük su bilançosu ${formatAgriNumber(waterBalance)} mm; açık ${formatAgriNumber(-waterBalance)} ton/dekar`
+            : `daily water balance ${formatAgriNumber(waterBalance)} mm; deficit ${formatAgriNumber(-waterBalance)} tonnes/decare`)
+          : (isTr
+            ? `günlük su bilançosu ${formatAgriNumber(waterBalance)} mm`
+            : `daily water balance ${formatAgriNumber(waterBalance)} mm`));
+      const nitrogenReference = Number.isFinite(soil.nitrogenGPerKg)
+        ? (isTr ? `SoilGrids N ${formatAgriNumber(soil.nitrogenGPerKg, 2)} g/kg` : `SoilGrids N ${formatAgriNumber(soil.nitrogenGPerKg, 2)} g/kg`)
+        : (isTr ? 'toprak azotu ölçümü yok' : 'soil nitrogen measurement unavailable');
+      const textureReference = Number.isFinite(soil.clayPercent) && Number.isFinite(soil.sandPercent)
+        ? (isTr
+          ? `kil ${formatAgriNumber(soil.clayPercent)}%, kum ${formatAgriNumber(soil.sandPercent)}%`
+          : `clay ${formatAgriNumber(soil.clayPercent)}%, sand ${formatAgriNumber(soil.sandPercent)}%`)
+        : '';
+      const frostReference = isTr
+        ? `5 yıllık ortalama ${formatAgriNumber(frostDays)} don günü/yıl`
+        : `5-year average ${formatAgriNumber(frostDays)} frost days/year`;
+      const reference = isTr
+        ? `Veriler: pH ${formatAgriNumber(pH)}, yıllık yağış ${formatAgriNumber(rainfall)} mm, ${frostReference}, ${waterReference}; ${nitrogenReference}${textureReference ? `, ${textureReference}` : ''}.`
+        : `Data: pH ${formatAgriNumber(pH)}, annual rainfall ${formatAgriNumber(rainfall)} mm, ${frostReference}, ${waterReference}; ${nitrogenReference}${textureReference ? `, ${textureReference}` : ''}.`;
+      const frostNote = frostDays > 0
+        ? (isTr ? ' Tarihsel don günleri kaydedildi; çeşidi ve ekim zamanını yerel don penceresine göre seçin.' : 'Historical frost days were recorded; choose cultivars and planting dates for the local frost window.')
+        : '';
+      const nitrogenNote = Number.isFinite(soil.nitrogenGPerKg) && soil.nitrogenGPerKg < 1
+        ? (isTr ? ' SoilGrids azotu 1 g/kg altında; baklagil rotasyonunu koruyun ve gübre kararını laboratuvar analiziyle doğrulayın.' : ' SoilGrids nitrogen is below 1 g/kg; retain a legume in the rotation and confirm fertilizer decisions with a laboratory test.')
+        : '';
+      const crops = dryRotation
+        ? (pH < 5.5
+          ? [
+            { crop: isTr ? 'Kışlık Çavdar / Arpa' : 'Winter Rye / Barley', type: isTr ? 'Kuraklığa dayanıklı tahıl' : 'Drought-tolerant cereal', reason: isTr ? 'Düşük yağış veya uygun olmayan pH koşullarında dayanıklı tahıl rotasyonu seçildi.' : 'A resilient cereal rotation is selected for low rainfall or unsuitable pH.' },
+            { crop: isTr ? 'Fiğ / Yem Bezelyesi' : 'Vetch / Forage Pea', type: isTr ? 'Azot fikse eden baklagil' : 'Nitrogen-fixing legume', reason: isTr ? 'Tahıl sonrası baklagil, azot döngüsünü ve münavebeyi destekler.' : 'A legume after cereal supports nitrogen cycling and rotation.' },
+            { crop: isTr ? 'Yulaf / Kışlık Çavdar' : 'Oats / Winter Rye', type: isTr ? 'Soğuğa dayanıklı tahıl' : 'Cold-tolerant cereal', reason: isTr ? 'Asitli toprak ve don koşullarına daha dayanıklı üçüncü yıl seçeneği.' : 'A more acid- and frost-tolerant third-year option.' }
+          ]
+          : [
+            { crop: isTr ? 'Buğday / Arpa' : 'Wheat / Barley', type: isTr ? 'Kuraklığa dayanıklı tahıl' : 'Drought-tolerant cereal', reason: isTr ? 'Yıllık yağış 450 mm altındaysa veya pH uygun değilse tahıl su riskini azaltır.' : 'Cereals reduce water risk when annual rainfall is below 450 mm or pH is unsuitable.' },
+            { crop: isTr ? 'Nohut / Mercimek' : 'Chickpea / Lentil', type: isTr ? 'Azot fikse eden baklagil' : 'Nitrogen-fixing legume', reason: isTr ? 'Tahıl sonrası baklagil azot döngüsünü destekler ve münavebeyi çeşitlendirir.' : 'A legume after cereal supports nitrogen cycling and diversifies the rotation.' },
+            { crop: isTr ? 'Ayçiçeği / Münavebeli Nadas' : 'Sunflower / Rotational Fallow', type: isTr ? 'Yağlı tohum / su koruma' : 'Oilseed / water conservation', reason: isTr ? 'Yağlı tohum veya münavebeli nadas, düşük yağışta su kullanımını dengelemeye yardımcı olur.' : 'An oilseed or rotational fallow helps balance water use under low rainfall.' }
+          ])
+        : [
+          { crop: isTr ? 'Mısır / Domates / Pamuk' : 'Maize / Tomato / Cotton', type: isTr ? 'Endüstriyel / sulu tarım' : 'Industrial / irrigated crop', reason: isTr ? 'Yıllık yağış en az 450 mm ve pH 5,5–8,0 aralığında; sulama planı su bilançosuna göre yapılmalı.' : 'Annual rainfall is at least 450 mm and pH is within 5.5–8.0; irrigation should follow the water balance.' },
+          { crop: isTr ? 'Fiğ / Fasulye / Soya' : 'Vetch / Bean / Soybean', type: isTr ? 'Azot fikse eden baklagil' : 'Nitrogen-fixing legume', reason: isTr ? 'Endüstriyel bitki sonrası baklagil azot dengesini ve ürün çeşitliliğini destekler.' : 'A legume after the industrial crop supports nitrogen balance and diversity.' },
+          { crop: isTr ? 'Kışlık Buğday / Arpa' : 'Winter Wheat / Barley', type: isTr ? 'Kışlık tahıl' : 'Winter cereal', reason: isTr ? 'Üçüncü yılda kış yağışından yararlanan tahıla dönerek münavebe tamamlanır.' : 'Return to a winter-rainfall cereal in year three to complete the rotation.' }
+        ];
+
+      const years = isTr
+        ? ['1. Yıl', '2. Yıl', '3. Yıl']
+        : ['Year 1', 'Year 2', 'Year 3'];
+      container.innerHTML = crops.map((item, index) => `
+        <div class="rotation-card ${index === 1 ? 'is-recommended' : ''}">
+          <div class="rot-top">
+            <span class="rot-year">${years[index]}</span>
+            <span style="font-size:12px;font-weight:600;color:#646B66;">${item.type}</span>
+          </div>
+          <h4 class="rot-crop">${item.crop}</h4>
+          <p class="rot-nitrogen">${nitrogenReference}</p>
+          <p class="rot-desc">${item.reason}${nitrogenNote}${frostNote} ${reference}</p>
+        </div>
+      `).join('');
+
+      const frostLabel = isTr ? 'don gün/yıl' : 'frost days/year';
+      const rainfallUnit = isTr ? 'mm/yıl' : 'mm/yr';
+      document.getElementById('rotationYieldBoost').textContent =
+        `${formatAgriNumber(rainfall)} ${rainfallUnit} • ${formatAgriNumber(frostDays, 0)} ${frostLabel}`;
+    }
+
+    function renderSavedRotationCards(rotation, data) {
+      const container = document.getElementById('rotationCards');
+      container.replaceChildren();
+      rotation.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `rotation-card ${index === 1 ? 'is-recommended' : ''}`;
+        const top = document.createElement('div');
+        top.className = 'rot-top';
+        const year = document.createElement('span');
+        year.className = 'rot-year';
+        year.textContent = item.year;
+        const type = document.createElement('span');
+        type.style.cssText = 'font-size:12px;font-weight:600;color:#646B66;';
+        type.textContent = item.type;
+        top.append(year, type);
+
+        const crop = document.createElement('h4');
+        crop.className = 'rot-crop';
+        crop.textContent = item.crop;
+        const nitrogen = document.createElement('p');
+        nitrogen.className = 'rot-nitrogen';
+        nitrogen.textContent = item.nitrogen;
+        const reason = document.createElement('p');
+        reason.className = 'rot-desc';
+        reason.textContent = item.reason;
+        card.append(top, crop, nitrogen, reason);
+        container.append(card);
+      });
+
+      const isTr = currentLang === 'tr';
+      const frostLabel = isTr ? 'don gün/yıl' : 'frost days/year';
+      const rainfallUnit = isTr ? 'mm/yıl' : 'mm/yr';
+      document.getElementById('rotationYieldBoost').textContent =
+        `${formatAgriNumber(data.climate.annualRainfallMm)} ${rainfallUnit} • ${formatAgriNumber(data.climate.annualFrostDays, 0)} ${frostLabel}`;
+    }
+
+    function renderDataPanels() {
+      if (activeSavedField?.rotation_plan?.analysis) {
+        const savedPlan = activeSavedField.rotation_plan;
+        const savedAnalysis = savedPlan.analysis;
+        const savedData = { ...savedAnalysis, loading: false };
+        const recommendations = savedPlan.locale === currentLang && Array.isArray(savedPlan.recommendations)
+          ? savedPlan.recommendations
+          : buildLiveRecommendations(savedData.forecast);
+        renderAdviceList(recommendations);
+        document.getElementById('soilPhOrganic').textContent =
+          regionalSoilProfileText(savedData.soil, currentRegionKey);
+        if (savedPlan.locale === currentLang && Array.isArray(savedPlan.rotation) && savedPlan.rotation.length === 3) {
+          renderSavedRotationCards(savedPlan.rotation, savedData);
+        } else {
+          renderRotationCards(savedData);
+        }
+        return;
+      }
+
+      const data = latestAgronomyData;
+      renderAdviceList(buildLiveRecommendations(data.forecast));
+      document.getElementById('soilPhOrganic').textContent = regionalSoilProfileText(data.soil, currentRegionKey);
+      renderRotationCards(data);
+    }
+
+    function regionalSoilFallback(regionKey) {
+      const profile = regionsData[regionKey].tr.soilPhOrganic;
+      const match = profile.match(/pH\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      return {
+        ph: match ? Number(match[1].replace(',', '.')) : null,
+        nitrogenGPerKg: null,
+        clayPercent: null,
+        sandPercent: null,
+        source: 'regional profile',
+        fallback: true
+      };
+    }
+
+    async function fetchLiveTelemetryAndAnalyze(lat, lon, regionKey) {
+      const requestId = ++locationRequestId;
+      latestLiveMetrics = { temp: null, moisture: null, wind: null, humidity: null };
+      latestAgronomyData = {
+        forecast: null,
+        climate: null,
+        soil: null,
+        forecastError: null,
+        climateError: null,
+        soilError: null,
+        loading: true
+      };
+      renderLiveDiagnostics();
+      renderDataPanels();
+      evaluateAndRenderRules();
+
+      const requests = [
+        { key: 'forecast', load: () => MECMuaAgriData.fetchForecast(lat, lon) },
+        { key: 'climate', load: () => MECMuaAgriData.fetchHistoricalClimate(lat, lon) },
+        { key: 'soil', load: () => MECMuaAgriData.fetchSoil(lat, lon) }
+      ];
+      let pending = requests.length;
+
+      await Promise.all(requests.map(async ({ key, load }) => {
+        try {
+          const value = await load();
+          if (requestId !== locationRequestId) return;
+          latestAgronomyData[key] = value;
+          if (key === 'forecast') {
+            latestLiveMetrics = {
+              temp: value.temperature,
+              moisture: value.soilMoisturePercent,
+              wind: value.windSpeedKmh,
+              humidity: value.humidity
+            };
+          }
+        } catch (error) {
+          if (requestId !== locationRequestId) return;
+          latestAgronomyData[`${key}Error`] = error;
+          console.error(`${key} data unavailable:`, error);
+          if (key === 'soil') {
+            latestAgronomyData.soil = regionalSoilFallback(regionKey);
+          }
+        } finally {
+          if (requestId === locationRequestId) {
+            pending--;
+            latestAgronomyData.loading = pending > 0;
+            renderLiveDiagnostics();
+            renderDataPanels();
+            evaluateAndRenderRules();
+          }
+        }
+      }));
     }
 
     function renderRegionUI(regionKey) {
       const baseData = regionsData[regionKey];
       const locData = baseData[currentLang];
       const t = uiTranslations[currentLang];
+      const [latitude, longitude] = selectedCoordinates;
 
-      document.getElementById('mapTitle').textContent = `${locData.name} - ${t.mapSuffix}`;
-      document.getElementById('mapCoords').textContent = `${t.coordsLabel}: ${baseData.coords[0].toFixed(5)}° ${t.north}, ${baseData.coords[1].toFixed(5)}° ${t.east} • ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit}`;
-      document.getElementById('printRegionSubtitle').textContent = `${locData.name} | ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit}`;
+      document.getElementById('mapTitle').textContent = isCustomLocation
+        ? `${activeSavedField?.field_name || t.selectedLocation} - ${locData.name} - ${t.mapSuffix}`
+        : `${locData.name} - ${t.mapSuffix}`;
+      const locationText = `${t.coordsLabel}: ${latitude.toFixed(5)}° ${t.north}, ${longitude.toFixed(5)}° ${t.east}`;
+      document.getElementById('mapCoords').textContent = isCustomLocation
+        ? `${locationText} • ${activeSavedField?.field_name || t.selectedLocation} • ${t.selectOnMap}`
+        : `${locationText} • ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit} • ${t.selectOnMap}`;
+      document.getElementById('latitudeInput').value = latitude.toFixed(5);
+      document.getElementById('longitudeInput').value = longitude.toFixed(5);
+      document.getElementById('printRegionSubtitle').textContent = isCustomLocation
+        ? `${activeSavedField?.field_name || locData.name} | ${locationText}`
+        : `${locData.name} | ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit}`;
 
       document.getElementById('soilBadge').textContent = locData.soilBadge;
       document.getElementById('currentCrop').textContent = locData.currentCrop;
       document.getElementById('soilPhOrganic').textContent = locData.soilPhOrganic;
-      document.getElementById('rotationYieldBoost').textContent = locData.yieldBoost;
-      document.getElementById('adviceRegionTag').textContent = locData.tag;
+      document.getElementById('adviceRegionTag').textContent = activeSavedField?.field_name || locData.tag;
 
       document.getElementById('regionalCropsList').innerHTML = locData.cropsVariety.map(crop => `
         <span class="crop-chip">${crop}</span>
       `).join('');
 
-      document.getElementById('regionalAdviceList').innerHTML = locData.advices.map(adv => `
-        <div class="advice-item">
-          <h4 class="advice-title">
-            <span class="dot-amber"></span>
-            ${adv.title}
-          </h4>
-          <p class="advice-desc">${adv.detail}</p>
-        </div>
-      `).join('');
-
-      document.getElementById('rotationCards').innerHTML = locData.rotation.map((item, index) => `
-        <div class="rotation-card ${index === 1 ? 'is-recommended' : ''}">
-          <div class="rot-top">
-            <span class="rot-year">${item.year}</span>
-            <span style="font-size:12px;font-weight:600;color:#646B66;">${item.type}</span>
-          </div>
-          <h4 class="rot-crop">${item.crop}</h4>
-          <p class="rot-nitrogen">${item.nitrogen}</p>
-          <p class="rot-desc">${item.desc}</p>
-        </div>
-      `).join('');
+      renderDataPanels();
     }
 
-    async function changeRegion(regionKey) {
-      currentRegionKey = regionKey;
-      resetDrone();
+    function selectLocation(regionKey, coordinates, moveMap, customLocation = !moveMap, preserveSavedAnalysis = false) {
       const baseData = regionsData[regionKey];
+      if (!baseData || !Array.isArray(coordinates) || coordinates.length !== 2
+        || !coordinates.every(Number.isFinite)) {
+        console.error('Cannot select invalid map location:', regionKey, coordinates);
+        return;
+      }
 
+      if (!preserveSavedAnalysis) {
+        activeSavedField = null;
+        if (savedFieldMarker) {
+          map.removeLayer(savedFieldMarker);
+          savedFieldMarker = null;
+        }
+      }
+
+      currentRegionKey = regionKey;
+      selectedCoordinates = [...coordinates];
+      isCustomLocation = customLocation;
+      document.getElementById('regionSelect').value = customLocation ? 'custom' : regionKey;
+      document.getElementById('coordinateError').textContent = '';
+      resetDrone();
       renderRegionUI(regionKey);
 
-      map.flyTo(baseData.coords, baseData.zoom, { duration: 1.2 });
+      if (moveMap) {
+        map.flyTo(selectedCoordinates, baseData.zoom, { duration: 1.2 });
+      }
 
       if (fieldPolygon) map.removeLayer(fieldPolygon);
       if (flightPathLine) map.removeLayer(flightPathLine);
       if (droneMarker) map.removeLayer(droneMarker);
 
-      const activePolygonCoords = createFieldPolygonFromCenter(baseData.coords);
+      const activePolygonCoords = createFieldPolygonFromCenter(selectedCoordinates);
 
       fieldPolygon = L.polygon(activePolygonCoords, {
         color: '#E5B97B',
@@ -2083,8 +2913,394 @@
 
       droneMarker = L.marker(currentWaypoints[0], { icon: droneIcon }).addTo(map);
 
-      await fetchLiveTelemetryAndAnalyze(baseData.coords[0], baseData.coords[1]);
+      return fetchLiveTelemetryAndAnalyze(selectedCoordinates[0], selectedCoordinates[1], regionKey);
     }
+
+    function nearestRegionKey(latitude, longitude) {
+      return Object.keys(regionsData).reduce((nearest, key) => {
+        const [regionLatitude, regionLongitude] = regionsData[key].coords;
+        const distance = Math.hypot(latitude - regionLatitude, (longitude - regionLongitude) * Math.cos(latitude * Math.PI / 180));
+        return distance < nearest.distance ? { key, distance } : nearest;
+      }, { key: 'icanadolu', distance: Infinity }).key;
+    }
+
+    async function changeRegion(regionKey) {
+      if (regionKey === 'custom') {
+        return selectLocation(currentRegionKey, selectedCoordinates, true, true);
+      }
+
+      const region = regionsData[regionKey];
+      if (!region) {
+        console.error('Unknown region selected:', regionKey);
+        return;
+      }
+      return selectLocation(regionKey, region.coords, true, false);
+    }
+
+    function submitCoordinates(event) {
+      event.preventDefault();
+      const latitudeValue = document.getElementById('latitudeInput').value.trim();
+      const longitudeValue = document.getElementById('longitudeInput').value.trim();
+      const latitude = Number(latitudeValue);
+      const longitude = Number(longitudeValue);
+      const coordinates = [latitude, longitude];
+
+      if (!latitudeValue || !longitudeValue
+        || !coordinates.every(Number.isFinite)
+        || !turkeyBounds.contains(coordinates)) {
+        document.getElementById('coordinateError').textContent =
+          uiTranslations[currentLang].coordinateError;
+        return;
+      }
+
+      return selectLocation(nearestRegionKey(latitude, longitude), coordinates, true, true);
+    }
+
+    map.on('click', event => {
+      const coordinates = [event.latlng.lat, event.latlng.lng];
+      const regionKey = nearestRegionKey(...coordinates);
+      selectLocation(regionKey, coordinates, false, true);
+    });
+
+    function setAuthMessage(elementId, message, success = false) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.toggle('success', success);
+    }
+
+    function setAuthMode(mode, clearMessage = true) {
+      authMode = mode === 'signup' ? 'signup' : 'signin';
+      const isSignup = authMode === 'signup';
+      const t = uiTranslations[currentLang].auth;
+      document.getElementById('authLoginTab').textContent = t.login;
+      document.getElementById('authSignupTab').textContent = t.signup;
+      document.getElementById('authLoginTab').classList.toggle('active', !isSignup);
+      document.getElementById('authSignupTab').classList.toggle('active', isSignup);
+      document.getElementById('authLoginTab').setAttribute('aria-selected', String(!isSignup));
+      document.getElementById('authSignupTab').setAttribute('aria-selected', String(isSignup));
+      document.getElementById('authSubmitButton').textContent = isSignup ? t.signup : t.login;
+      document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
+      if (clearMessage) setAuthMessage('authMessage', '');
+    }
+
+    function updateAuthControls(user) {
+      const signedIn = Boolean(user);
+      document.getElementById('authOpenButton').classList.toggle('hidden', signedIn);
+      document.getElementById('authUserArea').classList.toggle('hidden', !signedIn);
+      document.getElementById('authUserEmail').textContent = user?.email || '';
+      if (!signedIn) {
+        document.getElementById('savedFieldsMenu').classList.add('hidden');
+        document.getElementById('savedFieldsButton').setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function renderSavedFieldsList() {
+      const menu = document.getElementById('savedFieldsMenu');
+      const t = uiTranslations[currentLang].auth;
+      menu.replaceChildren();
+
+      if (savedFieldsLoading) {
+        const status = document.createElement('p');
+        status.className = 'saved-fields-empty';
+        status.textContent = t.savedFieldsLoading;
+        menu.append(status);
+        return;
+      }
+
+      if (savedFieldsError) {
+        const status = document.createElement('p');
+        status.className = 'saved-fields-empty';
+        status.textContent = `${t.savedFieldsUnavailable} ${savedFieldsError}`;
+        menu.append(status);
+        return;
+      }
+
+      if (savedFields.length === 0) {
+        const status = document.createElement('p');
+        status.className = 'saved-fields-empty';
+        status.textContent = t.savedFieldsEmpty;
+        menu.append(status);
+        return;
+      }
+
+      savedFields.forEach(field => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'saved-field-item';
+        button.setAttribute('role', 'menuitem');
+        const name = document.createElement('strong');
+        name.textContent = field.field_name;
+        const coordinates = document.createElement('span');
+        coordinates.textContent = `${Number(field.latitude).toFixed(5)}, ${Number(field.longitude).toFixed(5)}`;
+        button.append(name, coordinates);
+        button.addEventListener('click', () => {
+          loadSavedField(field).catch(error => {
+            console.error('Could not restore saved field:', error);
+            savedFieldsError = error.message || String(error);
+            renderSavedFieldsList();
+          });
+          menu.classList.add('hidden');
+          document.getElementById('savedFieldsButton').setAttribute('aria-expanded', 'false');
+        });
+        menu.append(button);
+      });
+    }
+
+    async function refreshSavedFields(user = window.MECMuaAuth?.user) {
+      if (!user) return;
+      savedFieldsLoading = true;
+      savedFieldsError = null;
+      renderSavedFieldsList();
+      try {
+        const fields = await window.MECMuaAuth.listFields(user.id);
+        if (window.MECMuaAuth.user?.id !== user.id) return;
+        savedFields = fields;
+      } catch (error) {
+        if (window.MECMuaAuth.user?.id !== user.id) return;
+        savedFieldsError = error.message || String(error);
+        console.error('Could not load saved fields:', error);
+      } finally {
+        if (window.MECMuaAuth.user?.id === user.id) {
+          savedFieldsLoading = false;
+          renderSavedFieldsList();
+        }
+      }
+    }
+
+    function toggleSavedFieldsMenu() {
+      const menu = document.getElementById('savedFieldsMenu');
+      const shouldOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !shouldOpen);
+      document.getElementById('savedFieldsButton').setAttribute('aria-expanded', String(shouldOpen));
+      if (shouldOpen && savedFields.length === 0 && !savedFieldsLoading && !savedFieldsError) {
+        refreshSavedFields();
+      }
+    }
+
+    function openAuthModal() {
+      setAuthMode('signin');
+      document.getElementById('authModal').classList.remove('hidden');
+      document.getElementById('authEmail').focus();
+    }
+
+    function closeAuthModal(cancelPendingSave = true) {
+      if (cancelPendingSave) pendingSaveAfterAuth = false;
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function handleAuthBackdrop(event) {
+      if (event.target.id === 'authModal') closeAuthModal();
+    }
+
+    function openSaveFieldModal() {
+      const [latitude, longitude] = selectedCoordinates;
+      const regionName = regionsData[currentRegionKey][currentLang].name;
+      document.getElementById('fieldNameInput').value =
+        `${regionName} ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+      setAuthMessage('saveFieldMessage', '');
+      document.getElementById('saveFieldModal').classList.remove('hidden');
+      document.getElementById('fieldNameInput').focus();
+    }
+
+    function closeSaveFieldModal() {
+      document.getElementById('saveFieldModal').classList.add('hidden');
+    }
+
+    function handleSaveFieldBackdrop(event) {
+      if (event.target.id === 'saveFieldModal') closeSaveFieldModal();
+    }
+
+    function saveActiveField() {
+      if (!window.MECMuaAuth?.user) {
+        pendingSaveAfterAuth = true;
+        openAuthModal();
+        return;
+      }
+      openSaveFieldModal();
+    }
+
+    function createRotationPlanSnapshot() {
+      const analysis = activeSavedField?.rotation_plan?.analysis || latestAgronomyData;
+      const cards = Array.from(document.querySelectorAll('#rotationCards .rotation-card'));
+      if (!analysis.climate || !Number.isFinite(analysis.soil?.ph) || cards.length !== 3) {
+        return null;
+      }
+
+      const rotation = cards.map(card => ({
+        year: card.querySelector('.rot-year')?.textContent?.trim() || '',
+        type: card.querySelector('.rot-top span:nth-child(2)')?.textContent?.trim() || '',
+        crop: card.querySelector('.rot-crop')?.textContent?.trim() || '',
+        nitrogen: card.querySelector('.rot-nitrogen')?.textContent?.trim() || '',
+        reason: card.querySelector('.rot-desc')?.textContent?.trim() || ''
+      }));
+
+      return {
+        version: 1,
+        locale: currentLang,
+        savedAt: new Date().toISOString(),
+        analysis: {
+          forecast: analysis.forecast || null,
+          climate: analysis.climate,
+          soil: analysis.soil
+        },
+        rotation,
+        recommendations: buildLiveRecommendations(analysis.forecast)
+      };
+    }
+
+    async function submitSaveField(event) {
+      event.preventDefault();
+      const submitButton = document.getElementById('saveFieldSubmit');
+      const t = uiTranslations[currentLang].auth;
+      const fieldName = document.getElementById('fieldNameInput').value.trim();
+      if (!fieldName) {
+        setAuthMessage('saveFieldMessage', t.fieldNameRequired);
+        return;
+      }
+      const rotationPlan = createRotationPlanSnapshot();
+      if (!rotationPlan) {
+        setAuthMessage('saveFieldMessage', t.saveRequiresAnalysis);
+        return;
+      }
+
+      submitButton.disabled = true;
+      setAuthMessage('saveFieldMessage', '');
+      try {
+        const [latitude, longitude] = selectedCoordinates;
+        const field = await window.MECMuaAuth.saveField({
+          field_name: fieldName,
+          latitude,
+          longitude,
+          geojson_data: fieldPolygon ? fieldPolygon.toGeoJSON() : null,
+          rotation_plan: rotationPlan
+        });
+        savedFields = [field, ...savedFields.filter(item => item.id !== field.id)];
+        savedFieldsError = null;
+        renderSavedFieldsList();
+        document.getElementById('saveFieldStatus').textContent = t.saveSuccess;
+        setAuthMessage('saveFieldMessage', t.saveSuccess, true);
+      } catch (error) {
+        console.error('Could not save field:', error);
+        setAuthMessage('saveFieldMessage', error.message || t.saveError);
+      } finally {
+        submitButton.disabled = false;
+      }
+    }
+
+    async function submitAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const submitButton = document.getElementById('authSubmitButton');
+      submitButton.disabled = true;
+      setAuthMessage('authMessage', '');
+
+      try {
+        const result = authMode === 'signup'
+          ? await window.MECMuaAuth.signUp(email, password)
+          : await window.MECMuaAuth.signIn(email, password);
+        if (authMode === 'signup' && !result.session) {
+          setAuthMessage('authMessage', uiTranslations[currentLang].auth.signupSuccess, true);
+          return;
+        }
+        setAuthMessage('authMessage', uiTranslations[currentLang].auth.authSuccess, true);
+        closeAuthModal(false);
+      } catch (error) {
+        console.error('Authentication failed:', error);
+        setAuthMessage('authMessage', error.message || 'Authentication failed.');
+      } finally {
+        submitButton.disabled = false;
+      }
+    }
+
+    async function signOutUser() {
+      try {
+        await window.MECMuaAuth.signOut();
+      } catch (error) {
+        console.error('Sign-out failed:', error);
+        document.getElementById('saveFieldStatus').textContent =
+          error.message || uiTranslations[currentLang].auth.signOutFailed;
+      }
+    }
+
+    async function loadSavedField(field) {
+      const latitude = Number(field.latitude);
+      const longitude = Number(field.longitude);
+      const coordinates = [latitude, longitude];
+      if (!coordinates.every(Number.isFinite) || !turkeyBounds.contains(coordinates)) {
+        throw new Error(uiTranslations[currentLang].auth.invalidSavedField);
+      }
+
+      const regionKey = nearestRegionKey(latitude, longitude);
+      activeSavedField = field;
+      const refreshPromise = selectLocation(regionKey, coordinates, true, true, true);
+
+      if (field.geojson_data) {
+        const savedGeometry = L.geoJSON(field.geojson_data, {
+          style: {
+            color: '#E5B97B',
+            weight: 3,
+            fillColor: '#3D6B4F',
+            fillOpacity: 0.25
+          }
+        });
+        if (fieldPolygon) map.removeLayer(fieldPolygon);
+        fieldPolygon = savedGeometry.addTo(map);
+      }
+
+      if (savedFieldMarker) map.removeLayer(savedFieldMarker);
+      savedFieldMarker = L.circleMarker(coordinates, {
+        radius: 8,
+        color: '#FFFFFF',
+        weight: 2,
+        fillColor: '#B87333',
+        fillOpacity: 1
+      }).addTo(map);
+      const popupContent = document.createElement('span');
+      popupContent.textContent = field.field_name;
+      savedFieldMarker.bindPopup(popupContent);
+
+      document.getElementById('savedFieldsMenu').classList.add('hidden');
+      document.getElementById('savedFieldsButton').setAttribute('aria-expanded', 'false');
+      renderRegionUI(regionKey);
+      renderLiveDiagnostics();
+      renderDataPanels();
+      return refreshPromise;
+    }
+
+    window.addEventListener('mecmua-auth-state', event => {
+      const user = event.detail.user;
+      updateAuthControls(user);
+      if (user) {
+        refreshSavedFields(user);
+        if (pendingSaveAfterAuth) {
+          pendingSaveAfterAuth = false;
+          closeAuthModal(false);
+          openSaveFieldModal();
+        }
+      } else {
+        savedFields = [];
+        savedFieldsError = null;
+        savedFieldsLoading = false;
+        activeSavedField = null;
+        renderSavedFieldsList();
+        renderRegionUI(currentRegionKey);
+        renderDataPanels();
+      }
+    });
+
+    const initialAuthUser = window.MECMuaAuth?.user;
+    updateAuthControls(initialAuthUser);
+    updateAuthLabels();
+    if (initialAuthUser) refreshSavedFields(initialAuthUser);
+    window.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (!document.getElementById('saveFieldModal').classList.contains('hidden')) {
+        closeSaveFieldModal();
+      } else if (!document.getElementById('authModal').classList.contains('hidden')) {
+        closeAuthModal();
+      }
+    });
 
     function toggleDroneSimulation() {
       const btn = document.getElementById('btnStartDrone');
