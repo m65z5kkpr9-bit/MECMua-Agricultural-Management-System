@@ -8,7 +8,9 @@
   <title>MECMua | Akıllı Tarım, Uydu Analizi & Otonom Filo Yönetimi</title>
   
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    
@@ -380,6 +382,70 @@
     }
 
     .admin-field .form-control { width: 100%; }
+
+    .admin-parcel-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-parcel-area {
+      flex: 1 1 240px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .map-layer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-sketch);
+      background: var(--surface-soft);
+    }
+
+    .btn-ndvi-toggle {
+      min-height: 36px;
+      padding: 7px 12px;
+      border: 1px solid var(--patina-border);
+      border-radius: 8px;
+      background: var(--surface-card);
+      color: var(--earth-deep);
+      font: 700 12px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-ndvi-toggle[aria-pressed="true"] {
+      border-color: var(--patina-green);
+      background: var(--patina-green);
+      color: #FFFFFF;
+    }
+
+    .ndvi-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ndvi-gradient {
+      width: 120px;
+      height: 10px;
+      border: 1px solid rgba(26, 21, 16, 0.18);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #C94735 0%, #E98B3A 25%, #E4C84A 50%, #83A64B 75%, #245C3A 100%);
+    }
+
+    .ndvi-source-note {
+      flex-basis: 100%;
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
 
     .admin-coordinate-actions,
     .admin-form-actions {
@@ -1537,6 +1603,11 @@
             <input class="form-control" id="adminLongitude" type="number" min="25.6" max="44.9" step="any" required>
           </label>
         </div>
+        <div class="admin-parcel-tools">
+          <button type="button" class="btn-coordinate" id="drawParcelButton" onclick="activateParcelDrawing()">Parsel Sınırını Çiz (Poligon)</button>
+          <button type="button" class="btn-reset" id="clearParcelButton" onclick="clearAdminParcel()">Çizimi Temizle</button>
+          <span class="admin-parcel-area" id="adminParcelArea" role="status" aria-live="polite">Alan için haritada parsel sınırını çizin.</span>
+        </div>
         <div class="admin-coordinate-actions">
           <button type="button" class="btn-coordinate" id="fillAdminCoordinates" onclick="fillAdminCoordinatesFromMap()">Haritadan Seçilen Koordinatı Doldur</button>
         </div>
@@ -1657,6 +1728,15 @@
               <div><span id="hudFlowLabel">Debi</span>: <strong style="color:#fff;" id="hudFlowVal">12 L/dk</strong></div>
               <div><span id="hudBatLabel">Batarya</span>: <strong style="color:#74A886;" id="droneBattery">%98</strong></div>
             </div>
+          </div>
+          <div class="map-layer-controls no-print">
+            <button type="button" class="btn-ndvi-toggle" id="ndviToggleButton" aria-pressed="false" onclick="toggleNdviLayer()">Uydu NDVI Katmanı: Aç</button>
+            <div class="ndvi-legend hidden" id="ndviLegend">
+              <span id="ndviLegendLow">0.2 Stresli</span>
+              <div class="ndvi-gradient" aria-hidden="true"></div>
+              <span id="ndviLegendHigh">0.8 Sağlıklı</span>
+            </div>
+            <span class="ndvi-source-note" id="ndviSourceNote">Meteoroloji ve mevsimsel fenoloji modelinden tahmini NDVI; doğrudan uydu ölçümü değildir.</span>
           </div>
         </div>
       </div>
@@ -1830,8 +1910,8 @@
         lblMoisture: "Toprak Nemi (0–7 cm)",
         calculating: "Hesaplanıyor...",
         measuring: "Ölçülüyor...",
-        lblNdvi: "NDVI Bitki Sağlığı",
-        noteNdvi: "Klorofil Yoğunluğu",
+        lblNdvi: "NDVI Bitki Sağlığı (Model Tahmini)",
+        noteNdvi: "Meteoroloji + fenoloji tahmini",
         lblWeather: "Rüzgar & Sıcaklık",
         humidityPrefix: "Bağıl Nem",
         mapSuffix: "Uydu & İHA Telemetrisi",
@@ -1846,6 +1926,27 @@
         east: "D",
         areaLabel: "Alan",
         areaUnit: "Dekar",
+        areaSquareMeters: "m²",
+        drawParcel: "Parsel Sınırını Çiz (Poligon)",
+        clearParcel: "Çizimi Temizle",
+        parcelDrawHint: "Alan ve merkez için haritada parsel sınırını çizin.",
+        parcelDrawUnavailable: "Poligon çizim aracı yüklenemedi.",
+        parcelDrawError: "Parsel poligonu ölçülemedi:",
+        parcelRequired: "Arazi atamak için önce geçerli bir parsel poligonu çizin.",
+        parcelOutsideBounds: "Parsel merkezi Türkiye harita sınırlarının dışında.",
+        parcelDrawActive: "Köşelere tıklayın; poligonu kapatmak için ilk noktaya tıklayın.",
+        parcelAreaSummary: "Alan: {decares} Dekar ({squareMeters} m²) • Merkez koordinatları forma aktarıldı.",
+        ndviToggleOn: "Uydu NDVI Katmanı: Aç",
+        ndviToggleOff: "Uydu NDVI Katmanı: Kapat",
+        ndviLegendLow: "0.2 Stresli",
+        ndviLegendHigh: "0.8 Sağlıklı",
+        ndviSourceNote: "Meteoroloji ve mevsimsel fenoloji modelinden tahmini NDVI; doğrudan uydu ölçümü değildir.",
+        ndviPending: "Hesaplanıyor…",
+        ndviUnavailable: "NDVI tahmini için hava verisi yok",
+        ndviStressSevere: "Yüksek klorofil stresi",
+        ndviStressModerate: "Orta klorofil stresi",
+        ndviStressWatch: "Hafif stres riski",
+        ndviStressHealthy: "Bitki gelişimi sağlıklı",
         btnStartDrone: "İlaçlama Dronunu Başlat",
         btnPauseDrone: "Dronu Duraklat",
         btnResumeDrone: "Devam Et",
@@ -1960,8 +2061,8 @@
         lblMoisture: "Soil Moisture (0–7 cm)",
         calculating: "Calculating...",
         measuring: "Measuring...",
-        lblNdvi: "NDVI Crop Health",
-        noteNdvi: "Chlorophyll Density",
+        lblNdvi: "NDVI Crop Health (Model Estimate)",
+        noteNdvi: "Weather + phenology estimate",
         lblWeather: "Wind & Temperature",
         humidityPrefix: "Rel. Humidity",
         mapSuffix: "Satellite & UAV Telemetry",
@@ -1976,6 +2077,27 @@
         east: "E",
         areaLabel: "Area",
         areaUnit: "Decares",
+        areaSquareMeters: "m²",
+        drawParcel: "Draw Parcel Boundary (Polygon)",
+        clearParcel: "Clear Drawing",
+        parcelDrawHint: "Draw the parcel boundary on the map to calculate its area and center.",
+        parcelDrawUnavailable: "The polygon drawing tool could not be loaded.",
+        parcelDrawError: "Could not measure the parcel polygon:",
+        parcelRequired: "Draw a valid parcel polygon before assigning the field.",
+        parcelOutsideBounds: "The parcel center is outside the Türkiye map bounds.",
+        parcelDrawActive: "Click each corner, then click the first point to close the polygon.",
+        parcelAreaSummary: "Area: {decares} decares ({squareMeters} m²) • Center coordinates filled in the form.",
+        ndviToggleOn: "Satellite NDVI Layer: On",
+        ndviToggleOff: "Satellite NDVI Layer: Off",
+        ndviLegendLow: "0.2 Stressed",
+        ndviLegendHigh: "0.8 Healthy",
+        ndviSourceNote: "NDVI estimate from weather and seasonal phenology model; not a direct satellite observation.",
+        ndviPending: "Calculating…",
+        ndviUnavailable: "Weather data unavailable for NDVI estimate",
+        ndviStressSevere: "High chlorophyll stress",
+        ndviStressModerate: "Moderate chlorophyll stress",
+        ndviStressWatch: "Mild stress risk",
+        ndviStressHealthy: "Crop growth is healthy",
         btnStartDrone: "Launch Spraying Drone",
         btnPauseDrone: "Pause Drone",
         btnResumeDrone: "Resume Flight",
@@ -2409,6 +2531,15 @@
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(map);
 
     let fieldPolygon = null;
+    let adminParcelLayer = null;
+    let adminParcelGeojson = null;
+    let adminParcelMeasurement = null;
+    let parcelDrawHandler = null;
+    let parcelDrawingActive = false;
+    let suppressMapClickUntil = 0;
+    let ndviLayer = null;
+    let ndviLayerEnabled = false;
+    let latestNdvi = null;
     let savedFieldMarker = null;
     let flightPathLine = null;
     let droneMarker = null;
@@ -2511,6 +2642,7 @@
 
     function updateAuthLabels() {
       const t = uiTranslations[currentLang].auth;
+      const pageText = uiTranslations[currentLang];
       document.getElementById('authOpenLabel').textContent = t.open;
       document.getElementById('authSignOutButton').textContent = t.signOut;
       document.querySelectorAll('.auth-close').forEach(button => {
@@ -2528,6 +2660,13 @@
       document.getElementById('assignFieldButton').textContent = t.assignField;
       document.getElementById('adminAssignmentsTitle').textContent = t.assignments;
       document.getElementById('refreshAdminAssignments').textContent = t.refresh;
+      document.getElementById('drawParcelButton').textContent = pageText.drawParcel;
+      document.getElementById('clearParcelButton').textContent = pageText.clearParcel;
+      document.getElementById('ndviToggleButton').textContent =
+        ndviLayerEnabled ? pageText.ndviToggleOff : pageText.ndviToggleOn;
+      document.getElementById('ndviLegendLow').textContent = pageText.ndviLegendLow;
+      document.getElementById('ndviLegendHigh').textContent = pageText.ndviLegendHigh;
+      document.getElementById('ndviSourceNote').textContent = pageText.ndviSourceNote;
       document.getElementById('authModalTitle').textContent = t.title;
       document.getElementById('authEmailLabel').textContent = t.email;
       document.getElementById('authPasswordLabel').textContent = t.password;
@@ -2536,6 +2675,7 @@
       setAuthMode(authMode, false);
       renderAssignedFieldsList();
       renderAdminAssignments();
+      renderAdminParcelArea();
     }
 
     function updateDroneButtonLabel() {
@@ -2665,6 +2805,90 @@
         : '--';
     }
 
+    function normalizeGeojson(geojson) {
+      if (typeof geojson !== 'string') return geojson;
+      try {
+        return JSON.parse(geojson);
+      } catch (error) {
+        console.error('Could not parse saved parcel GeoJSON:', error);
+        return null;
+      }
+    }
+
+    function parcelMeasurement(geojson) {
+      const normalized = normalizeGeojson(geojson);
+      if (!normalized) return null;
+      try {
+        return MECMuaAgriData.measureParcel(normalized);
+      } catch (error) {
+        console.error('Could not measure parcel geometry:', error);
+        return null;
+      }
+    }
+
+    function getCurrentParcelMeasurement() {
+      if (activeAssignedField?.geojson_data) {
+        return parcelMeasurement(activeAssignedField.geojson_data);
+      }
+      return null;
+    }
+
+    function renderAdminParcelArea() {
+      const status = document.getElementById('adminParcelArea');
+      if (!status) return;
+      const t = uiTranslations[currentLang];
+      if (adminParcelMeasurement) {
+        status.textContent = t.parcelAreaSummary
+          .replace('{decares}', formatAgriNumber(adminParcelMeasurement.areaDecares, 2))
+          .replace('{squareMeters}', formatAgriNumber(adminParcelMeasurement.areaM2, 1));
+      } else {
+        status.textContent = parcelDrawingActive ? t.parcelDrawActive : t.parcelDrawHint;
+      }
+    }
+
+    function getNdviGeojson() {
+      if (activeAssignedField?.geojson_data) {
+        return normalizeGeojson(activeAssignedField.geojson_data);
+      }
+      return fieldPolygon?.toGeoJSON() || null;
+    }
+
+    function ndviColor(value) {
+      if (value < 0.3) return '#C62828';
+      if (value < 0.45) return '#EF6C00';
+      if (value < 0.6) return '#F9A825';
+      if (value < 0.72) return '#558B2F';
+      return '#1B5E20';
+    }
+
+    function renderNdviLayer() {
+      if (ndviLayer && map.hasLayer(ndviLayer)) map.removeLayer(ndviLayer);
+      ndviLayer = null;
+      if (!ndviLayerEnabled || !latestNdvi) return;
+      const geojson = getNdviGeojson();
+      if (!geojson) return;
+      const color = ndviColor(latestNdvi.value);
+      ndviLayer = L.geoJSON(geojson, {
+        style: {
+          color,
+          weight: 3,
+          fillColor: color,
+          fillOpacity: 0.58,
+          opacity: 0.95
+        }
+      }).addTo(map);
+    }
+
+    function toggleNdviLayer() {
+      ndviLayerEnabled = !ndviLayerEnabled;
+      const t = uiTranslations[currentLang];
+      const button = document.getElementById('ndviToggleButton');
+      button.setAttribute('aria-pressed', String(ndviLayerEnabled));
+      button.textContent = ndviLayerEnabled ? t.ndviToggleOff : t.ndviToggleOn;
+      document.getElementById('ndviLegend').classList.toggle('hidden', !ndviLayerEnabled);
+      renderNdviLayer();
+    }
+
     function buildLiveRecommendations(forecast) {
       const isTr = currentLang === 'tr';
       if (!forecast) {
@@ -2684,13 +2908,20 @@
         const deficit = Math.max(0, -balance);
         // A 1 mm water layer over 1,000 m² is 1 m³, approximately 1 tonne.
         const deficitTonPerDecare = deficit;
+        const parcel = getCurrentParcelMeasurement();
+        const parcelWaterTonnes = parcel ? deficitTonPerDecare * parcel.areaDecares : null;
+        const parcelWaterDetail = Number.isFinite(parcelWaterTonnes)
+            ? (isTr
+              ? ` Parsel alanı ${formatAgriNumber(parcel.areaDecares, 2)} dekar; tahmini toplam ihtiyaç ${formatAgriNumber(parcelWaterTonnes, 1)} ton.`
+              : ` Parcel area is ${formatAgriNumber(parcel.areaDecares, 2)} decares; estimated total need is ${formatAgriNumber(parcelWaterTonnes, 1)} tonnes.`)
+            : '';
         entries.push({
           title: deficit > 0
             ? (isTr ? 'Sulama açığı' : 'Irrigation deficit')
             : (isTr ? 'Günlük su bilançosu' : 'Daily water balance'),
           detail: isTr
-            ? `Bugün yağış ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Açık: ${formatAgriNumber(deficit)} mm (yaklaşık ${formatAgriNumber(deficitTonPerDecare)} ton/dekar).` : 'Bugünkü bilanço yağış açığı göstermiyor.'}`
-            : `Today: precipitation ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Deficit: ${formatAgriNumber(deficit)} mm (about ${formatAgriNumber(deficitTonPerDecare)} tonnes/decare).` : 'Today’s balance shows no rainfall deficit.'}`
+              ? `Bugün yağış ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Açık: ${formatAgriNumber(deficit)} mm (yaklaşık ${formatAgriNumber(deficitTonPerDecare)} ton/dekar).${parcelWaterDetail}` : 'Bugünkü bilanço yağış açığı göstermiyor.'}`
+              : `Today: precipitation ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Deficit: ${formatAgriNumber(deficit)} mm (about ${formatAgriNumber(deficitTonPerDecare)} tonnes/decare).${parcelWaterDetail}` : 'Today’s balance shows no rainfall deficit.'}`
         });
       } else {
         entries.push({
@@ -2742,13 +2973,22 @@
           ? `${t.humidityPrefix}: %${formatAgriNumber(humidity, 0)}`
           : `${t.humidityPrefix}: ${formatAgriNumber(humidity, 0)}%`)
         : `${t.humidityPrefix}: --`;
-      document.getElementById('statNdvi').textContent = regionsData[currentRegionKey].ndvi;
+      const forecast = latestAgronomyData.forecast;
+      latestNdvi = forecast
+        ? MECMuaAgriData.estimateNdvi(forecast, selectedCoordinates[0], selectedCoordinates[1])
+        : null;
+      document.getElementById('statNdvi').textContent = latestNdvi
+        ? latestNdvi.value.toFixed(2)
+        : '--';
+      document.getElementById('noteNdvi').textContent = latestNdvi
+        ? t[`ndviStress${latestNdvi.stress[0].toUpperCase()}${latestNdvi.stress.slice(1)}`]
+        : (latestAgronomyData.loading ? t.ndviPending : t.ndviUnavailable);
+      renderNdviLayer();
 
       document.getElementById('statMoistureNote').textContent = Number.isFinite(moisture)
         ? (moisture < 20 ? t.moistureLow : (moisture > 36 ? t.moistureHigh : t.moistureOpt))
         : t.measuring;
 
-      const forecast = latestAgronomyData.forecast;
       const windUnsafe = Number.isFinite(forecast?.windSpeedKmh) && forecast.windSpeedKmh > 15;
       document.getElementById('sprayAdvice').textContent = !Number.isFinite(forecast?.windSpeedKmh)
         ? (latestAgronomyData.loading ? t.measuring : t.telemetryError)
@@ -3028,18 +3268,22 @@
       const locData = baseData[currentLang];
       const t = uiTranslations[currentLang];
       const [latitude, longitude] = selectedCoordinates;
+      const parcel = getCurrentParcelMeasurement();
+      const parcelAreaText = parcel
+        ? ` • ${t.areaLabel}: ${formatAgriNumber(parcel.areaDecares, 2)} ${t.areaUnit}`
+        : '';
 
       document.getElementById('mapTitle').textContent = isCustomLocation
         ? `${activeAssignedField?.field_name || t.selectedLocation} - ${locData.name} - ${t.mapSuffix}`
         : `${locData.name} - ${t.mapSuffix}`;
       const locationText = `${t.coordsLabel}: ${latitude.toFixed(5)}° ${t.north}, ${longitude.toFixed(5)}° ${t.east}`;
       document.getElementById('mapCoords').textContent = isCustomLocation
-        ? `${locationText} • ${activeAssignedField?.field_name || t.selectedLocation} • ${t.selectOnMap}`
+        ? `${locationText} • ${activeAssignedField?.field_name || t.selectedLocation}${parcelAreaText} • ${t.selectOnMap}`
         : `${locationText} • ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit} • ${t.selectOnMap}`;
       document.getElementById('latitudeInput').value = latitude.toFixed(5);
       document.getElementById('longitudeInput').value = longitude.toFixed(5);
       document.getElementById('printRegionSubtitle').textContent = isCustomLocation
-        ? `${activeAssignedField?.field_name || locData.name} | ${locationText}`
+        ? `${activeAssignedField?.field_name || locData.name}${parcelAreaText} | ${locationText}`
         : `${locData.name} | ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit}`;
 
       document.getElementById('soilBadge').textContent = locData.soilBadge;
@@ -3151,6 +3395,7 @@
     }
 
     map.on('click', event => {
+      if (parcelDrawingActive || Date.now() < suppressMapClickUntil) return;
       const coordinates = [event.latlng.lat, event.latlng.lng];
       lastMapClickCoordinates = coordinates;
       if (authUserIsAdmin) {
@@ -3386,6 +3631,95 @@
       }
     }
 
+    function stopParcelDrawing() {
+      if (parcelDrawHandler) {
+        parcelDrawHandler.disable();
+        parcelDrawHandler = null;
+      }
+      parcelDrawingActive = false;
+      renderAdminParcelArea();
+    }
+
+    function clearAdminParcel() {
+      stopParcelDrawing();
+      if (adminParcelLayer && map.hasLayer(adminParcelLayer)) {
+        map.removeLayer(adminParcelLayer);
+      }
+      adminParcelLayer = null;
+      adminParcelGeojson = null;
+      adminParcelMeasurement = null;
+      renderAdminParcelArea();
+    }
+
+    function activateParcelDrawing() {
+      if (!authUserIsAdmin || document.getElementById('adminPanel').classList.contains('hidden')) return;
+      const message = document.getElementById('adminAssignmentMessage');
+      if (!window.L?.Draw?.Polygon) {
+        message.className = 'admin-panel-message error';
+        message.textContent = uiTranslations[currentLang].parcelDrawUnavailable;
+        return;
+      }
+
+      clearAdminParcel();
+      message.className = 'admin-panel-message';
+      message.textContent = '';
+      parcelDrawHandler = new L.Draw.Polygon(map, {
+        allowIntersection: false,
+        showArea: true,
+        shapeOptions: {
+          color: '#E5B97B',
+          weight: 3,
+          fillColor: '#3D6B4F',
+          fillOpacity: 0.25
+        }
+      });
+      parcelDrawingActive = true;
+      renderAdminParcelArea();
+      parcelDrawHandler.enable();
+    }
+
+    map.on(L.Draw?.Event?.CREATED || 'draw:created', event => {
+      if (!authUserIsAdmin || !parcelDrawingActive) return;
+      stopParcelDrawing();
+      suppressMapClickUntil = Date.now() + 250;
+      const geojson = event.layer.toGeoJSON();
+
+      try {
+        const measurement = MECMuaAgriData.measureParcel(geojson);
+        if (!turkeyBounds.contains([measurement.latitude, measurement.longitude])) {
+          throw new Error(uiTranslations[currentLang].parcelOutsideBounds);
+        }
+        geojson.properties = {
+          ...(geojson.properties || {}),
+          area_m2: measurement.areaM2,
+          area_decare: measurement.areaDecares
+        };
+        if (adminParcelLayer && map.hasLayer(adminParcelLayer)) {
+          map.removeLayer(adminParcelLayer);
+        }
+        event.layer.addTo(map);
+        adminParcelLayer = event.layer;
+        adminParcelGeojson = geojson;
+        adminParcelMeasurement = measurement;
+        document.getElementById('adminLatitude').value = measurement.latitude.toFixed(6);
+        document.getElementById('adminLongitude').value = measurement.longitude.toFixed(6);
+        lastMapClickCoordinates = [measurement.latitude, measurement.longitude];
+        renderAdminParcelArea();
+        document.getElementById('adminAssignmentMessage').className = 'admin-panel-message';
+        document.getElementById('adminAssignmentMessage').textContent = '';
+      } catch (error) {
+        console.error('Could not measure the drawn parcel:', error);
+        if (map.hasLayer(event.layer)) map.removeLayer(event.layer);
+        adminParcelLayer = null;
+        adminParcelGeojson = null;
+        adminParcelMeasurement = null;
+        renderAdminParcelArea();
+        const status = document.getElementById('adminAssignmentMessage');
+        status.className = 'admin-panel-message error';
+        status.textContent = `${uiTranslations[currentLang].parcelDrawError} ${error.message || String(error)}`;
+      }
+    });
+
     function toggleAdminPanel(forceOpen) {
       if (!authUserIsAdmin) return;
       const panel = document.getElementById('adminPanel');
@@ -3395,7 +3729,12 @@
         : panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !shouldOpen);
       button.setAttribute('aria-expanded', String(shouldOpen));
-      if (shouldOpen) refreshAdminPanelData();
+      if (shouldOpen) {
+        refreshAdminPanelData();
+        activateParcelDrawing();
+      } else {
+        stopParcelDrawing();
+      }
     }
 
     function fillAdminCoordinatesFromMap() {
@@ -3419,19 +3758,24 @@
       if (!authUserIsAdmin) return;
       const t = uiTranslations[currentLang].auth;
       const button = document.getElementById('assignFieldButton');
-      const latitude = Number(document.getElementById('adminLatitude').value);
-      const longitude = Number(document.getElementById('adminLongitude').value);
-      const coordinates = [latitude, longitude];
       const fieldName = document.getElementById('adminFieldName').value.trim();
       const userId = document.getElementById('adminUserSelect').value;
       const message = document.getElementById('adminAssignmentMessage');
 
+      if (!adminParcelGeojson || !adminParcelMeasurement) {
+        message.className = 'admin-panel-message error';
+        message.textContent = uiTranslations[currentLang].parcelRequired;
+        return;
+      }
+      const coordinates = [adminParcelMeasurement.latitude, adminParcelMeasurement.longitude];
       if (!fieldName || !userId || !coordinates.every(Number.isFinite) || !turkeyBounds.contains(coordinates)) {
         message.className = 'admin-panel-message error';
         message.textContent = t.invalidCoordinates;
         return;
       }
 
+      document.getElementById('adminLatitude').value = coordinates[0].toFixed(6);
+      document.getElementById('adminLongitude').value = coordinates[1].toFixed(6);
       button.disabled = true;
       message.className = 'admin-panel-message';
       message.textContent = '';
@@ -3439,12 +3783,13 @@
         await window.MECMuaAuth.assignField({
           user_id: userId,
           field_name: fieldName,
-          latitude,
-          longitude,
-          geojson_data: null,
+          latitude: coordinates[0],
+          longitude: coordinates[1],
+          geojson_data: adminParcelGeojson,
           rotation_plan: null
         });
         document.getElementById('adminFieldName').value = '';
+        clearAdminParcel();
         const refreshError = await refreshAdminPanelData();
         if (userId === window.MECMuaAuth.user?.id) {
           await refreshAssignedFields();
@@ -3537,19 +3882,25 @@
     }
 
     async function loadAssignedField(field) {
-      const latitude = Number(field.latitude);
-      const longitude = Number(field.longitude);
+      let latitude = Number(field.latitude);
+      let longitude = Number(field.longitude);
+      const savedGeojson = normalizeGeojson(field.geojson_data);
+      const savedMeasurement = savedGeojson ? parcelMeasurement(savedGeojson) : null;
+      if (savedMeasurement) {
+        latitude = savedMeasurement.latitude;
+        longitude = savedMeasurement.longitude;
+      }
       const coordinates = [latitude, longitude];
       if (!coordinates.every(Number.isFinite) || !turkeyBounds.contains(coordinates)) {
         throw new Error(uiTranslations[currentLang].auth.invalidAssignedField);
       }
 
       const regionKey = nearestRegionKey(latitude, longitude);
-      activeAssignedField = field;
+      activeAssignedField = { ...field, geojson_data: savedGeojson };
       const refreshPromise = selectLocation(regionKey, coordinates, true, true, true);
 
-      if (field.geojson_data) {
-        const savedGeometry = L.geoJSON(field.geojson_data, {
+      if (savedGeojson) {
+        const savedGeometry = L.geoJSON(savedGeojson, {
           style: {
             color: '#E5B97B',
             weight: 3,
@@ -3559,6 +3910,14 @@
         });
         if (fieldPolygon) map.removeLayer(fieldPolygon);
         fieldPolygon = savedGeometry.addTo(map);
+        if (savedMeasurement) {
+          map.fitBounds(savedGeometry.getBounds(), {
+            padding: [24, 24],
+            maxZoom: 17,
+            animate: true,
+            duration: 1.2
+          });
+        }
       }
 
       if (savedFieldMarker) map.removeLayer(savedFieldMarker);

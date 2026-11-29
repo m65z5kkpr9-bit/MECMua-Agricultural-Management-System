@@ -37,6 +37,155 @@
     return url.toString();
   }
 
+  function clamp(value, minimum, maximum) {
+    return Math.min(maximum, Math.max(minimum, value));
+  }
+
+  function estimateNdvi(forecast, latitude, longitude, date = new Date()) {
+    if (!forecast
+      || !Number.isFinite(latitude)
+      || !Number.isFinite(longitude)
+      || !Number.isFinite(forecast.radiation)
+      || !Number.isFinite(forecast.soilMoisturePercent)
+      || !Number.isFinite(forecast.evapotranspirationMm)
+      || !(date instanceof Date)
+      || !Number.isFinite(date.getTime())) {
+      return null;
+    }
+
+    const localSolarDate = new Date(date.getTime() + longitude * 240000);
+    const startOfYear = new Date(localSolarDate.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((localSolarDate - startOfYear) / 86400000);
+    const seasonalOffset = (latitude - 40) * 1.5;
+    const seasonalPhase = (dayOfYear - (190 + seasonalOffset)) / 365.25;
+    const phenology = (Math.cos(2 * Math.PI * seasonalPhase) + 1) / 2;
+    const radiation = clamp(forecast.radiation / 650, 0, 1);
+    const moisture = clamp((forecast.soilMoisturePercent - 8) / 37, 0, 1);
+    const deficitStress = Number.isFinite(forecast.waterBalanceMm)
+      ? clamp(-forecast.waterBalanceMm / 8, 0, 1)
+      : 0;
+    const evapotranspirationStress = clamp((forecast.evapotranspirationMm - 2) / 5, 0, 1);
+    const value = clamp(
+      0.15 + phenology * 0.35 + radiation * 0.18 + moisture * 0.16
+        - deficitStress * 0.08 - evapotranspirationStress * 0.06,
+      0.15,
+      0.88
+    );
+    const stress = value < 0.3 ? "severe"
+      : value < 0.45 ? "moderate"
+        : value < 0.6 ? "watch"
+          : "healthy";
+
+    return {
+      value: Number(value.toFixed(3)),
+      stress,
+      source: "weather-phenology-estimate"
+    };
+  }
+
+  function polygonCoordinates(geojson) {
+    if (!geojson || typeof geojson !== "object") {
+      throw new Error("Parcel geometry is missing.");
+    }
+    if (geojson.type === "Feature") {
+      return polygonCoordinates(geojson.geometry);
+    }
+    if (geojson.type === "FeatureCollection") {
+      return geojson.features.flatMap(polygonCoordinates);
+    }
+    if (geojson.type === "Polygon") return [geojson.coordinates];
+    if (geojson.type === "MultiPolygon") return geojson.coordinates;
+    throw new Error("Parcel geometry must be a GeoJSON Polygon or MultiPolygon.");
+  }
+
+  function sphericalRingArea(ring) {
+    if (!Array.isArray(ring) || ring.length < 4) {
+      throw new Error("Parcel polygon ring is incomplete.");
+    }
+
+    const radians = Math.PI / 180;
+    let total = 0;
+    for (let index = 0; index < ring.length; index++) {
+      const current = ring[index];
+      const next = ring[(index + 1) % ring.length];
+      if (!Array.isArray(current) || !Array.isArray(next)
+        || !Number.isFinite(current[0]) || !Number.isFinite(current[1])
+        || !Number.isFinite(next[0]) || !Number.isFinite(next[1])) {
+        throw new Error("Parcel polygon contains invalid coordinates.");
+      }
+      total += (next[0] - current[0]) * radians
+        * (2 + Math.sin(current[1] * radians) + Math.sin(next[1] * radians));
+    }
+    return Math.abs(total * 6371008.8 ** 2 / 2);
+  }
+
+  function planarRingCentroid(ring) {
+    const points = ring.slice(0, -1);
+    let crossSum = 0;
+    let longitudeSum = 0;
+    let latitudeSum = 0;
+    for (let index = 0; index < points.length; index++) {
+      const current = points[index];
+      const next = points[(index + 1) % points.length];
+      const cross = current[0] * next[1] - next[0] * current[1];
+      crossSum += cross;
+      longitudeSum += (current[0] + next[0]) * cross;
+      latitudeSum += (current[1] + next[1]) * cross;
+    }
+    if (Math.abs(crossSum) < Number.EPSILON) {
+      const sum = points.reduce((total, point) => ({
+        longitude: total.longitude + point[0],
+        latitude: total.latitude + point[1]
+      }), { longitude: 0, latitude: 0 });
+      return {
+        longitude: sum.longitude / points.length,
+        latitude: sum.latitude / points.length
+      };
+    }
+    return {
+      longitude: longitudeSum / (3 * crossSum),
+      latitude: latitudeSum / (3 * crossSum)
+    };
+  }
+
+  function measureParcel(geojson) {
+    const polygons = polygonCoordinates(geojson);
+    let areaM2 = 0;
+    let weightedLongitude = 0;
+    let weightedLatitude = 0;
+
+    polygons.forEach(rings => {
+      if (!Array.isArray(rings) || rings.length === 0) {
+        throw new Error("Parcel polygon has no outer boundary.");
+      }
+      let polygonArea = 0;
+      let polygonLongitude = 0;
+      let polygonLatitude = 0;
+      rings.forEach((ring, index) => {
+        const area = sphericalRingArea(ring);
+        const centroid = planarRingCentroid(ring);
+        const weight = index === 0 ? area : -area;
+        polygonArea += weight;
+        polygonLongitude += centroid.longitude * weight;
+        polygonLatitude += centroid.latitude * weight;
+      });
+      if (!Number.isFinite(polygonArea) || polygonArea <= 0) {
+        throw new Error("Parcel polygon has no measurable area.");
+      }
+      areaM2 += polygonArea;
+      weightedLongitude += polygonLongitude;
+      weightedLatitude += polygonLatitude;
+    });
+
+    if (areaM2 <= 0) throw new Error("Parcel geometry has no measurable area.");
+    return {
+      areaM2,
+      areaDecares: areaM2 / 1000,
+      latitude: weightedLatitude / areaM2,
+      longitude: weightedLongitude / areaM2
+    };
+  }
+
   async function fetchForecast(latitude, longitude) {
     const payload = await requestJson(buildUrl(FORECAST_URL, {
       latitude,
@@ -191,6 +340,8 @@
   window.MECMuaAgriData = Object.freeze({
     fetchForecast,
     fetchHistoricalClimate,
-    fetchSoil
+    fetchSoil,
+    estimateNdvi,
+    measureParcel
   });
 })();
