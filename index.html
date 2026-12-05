@@ -2015,6 +2015,7 @@
         <p class="camera-status" id="cameraStatus" role="status" aria-live="polite"></p>
         <div class="camera-modal-actions">
           <button type="button" class="btn-coordinate" id="downloadCameraFrameButton" onclick="downloadCameraFrame()" disabled>Anlık Kare İndir (PNG)</button>
+          <button type="button" class="btn-admin-delete" id="removeCameraButton" onclick="removeSelectedCamera()" disabled>Seçili Kamerayı Sil</button>
         </div>
         <form class="camera-add-form" id="cameraAddForm" onsubmit="addFieldCamera(event)">
           <input class="form-control" id="cameraNameInput" type="text" maxlength="100" placeholder="Kamera adı" required>
@@ -2149,6 +2150,10 @@
           cameraLoadError: "Kamera yayını açılamadı:",
           cameraAdded: "Kamera bu parsele kaydedildi.",
           cameraAddError: "Kamera kaydedilemedi:",
+          cameraDeleted: "Kamera yayını bu tarladan silindi.",
+          cameraDeleteError: "Kamera silinemedi:",
+          confirmCameraDelete: "Seçili kamera yayınını bu tarladan silmek istiyor musunuz?",
+          removeCamera: "Seçili Kamerayı Sil",
           cameraLimit: "Bir parsele en fazla 25 kamera eklenebilir.",
           frameDownload: "Anlık Kare İndir (PNG)",
           cameraNamePlaceholder: "Kamera adı",
@@ -2332,6 +2337,10 @@
           cameraLoadError: "Could not open camera stream:",
           cameraAdded: "Camera saved to this field.",
           cameraAddError: "Could not save camera:",
+          cameraDeleted: "Camera stream removed from this field.",
+          cameraDeleteError: "Could not delete camera:",
+          confirmCameraDelete: "Remove the selected camera stream from this field?",
+          removeCamera: "Delete Selected Camera",
           cameraLimit: "A field can have at most 25 cameras.",
           frameDownload: "Download Current Frame (PNG)",
           cameraNamePlaceholder: "Camera name",
@@ -2951,6 +2960,7 @@
       document.getElementById('cameraModalClose').setAttribute('aria-label', t.close);
       document.getElementById('cameraSelect').setAttribute('aria-label', t.selectCamera);
       document.getElementById('downloadCameraFrameButton').textContent = t.frameDownload;
+      document.getElementById('removeCameraButton').textContent = t.removeCamera;
       document.getElementById('cameraNameInput').placeholder = t.cameraNamePlaceholder;
       document.getElementById('cameraTypeInput').setAttribute('aria-label', t.cameraTypeLabel);
       document.getElementById('cameraUrlInput').placeholder = t.cameraUrlPlaceholder;
@@ -4183,6 +4193,7 @@
       const select = document.getElementById('cameraSelect');
       const t = uiTranslations[currentLang].camera;
       const cameras = getValidFieldCameras(cameraTargetField);
+      const removeButton = document.getElementById('removeCameraButton');
       select.replaceChildren();
       const placeholder = document.createElement('option');
       placeholder.value = '';
@@ -4200,6 +4211,7 @@
         select.value = selectedId;
       }
       select.onchange = () => {
+        removeButton.disabled = !select.value;
         const selected = cameras.find(camera => camera.id === select.value);
         if (selected) startLiveCamera(selected);
       };
@@ -4209,6 +4221,36 @@
       } else if (!cameras.length) {
         stopLiveCamera();
         setCameraStatus(t.noCameras);
+      }
+      removeButton.disabled = !select.value;
+    }
+
+    async function removeSelectedCamera() {
+      if (!cameraTargetField?.id || !window.MECMuaAuth?.user) return;
+      const cameraId = document.getElementById('cameraSelect').value;
+      const t = uiTranslations[currentLang].camera;
+      if (!cameraId || !window.confirm(t.confirmCameraDelete)) return;
+
+      const button = document.getElementById('removeCameraButton');
+      button.disabled = true;
+      try {
+        const cameras = getValidFieldCameras(cameraTargetField)
+          .filter(camera => camera.id !== cameraId);
+        await window.MECMuaAuth.updateFieldCameras(cameraTargetField.id, cameras);
+        cameraTargetField.cameras = cameras;
+        assignedFields = assignedFields.map(field => field.id === cameraTargetField.id
+          ? { ...field, cameras }
+          : field);
+        adminAssignments = adminAssignments.map(field => field.id === cameraTargetField.id
+          ? { ...field, cameras }
+          : field);
+        renderCameraList();
+        setCameraStatus(t.cameraDeleted);
+        renderAdminAssignments();
+      } catch (error) {
+        console.error('Could not delete field camera:', error);
+        setCameraStatus(`${t.cameraDeleteError} ${error.message || String(error)}`, true);
+        button.disabled = false;
       }
     }
 
