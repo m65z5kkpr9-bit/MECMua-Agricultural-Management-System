@@ -472,7 +472,7 @@
 
     .admin-assignment-row {
       display: grid;
-      grid-template-columns: minmax(120px, 1fr) minmax(150px, 1.4fr) minmax(130px, 1fr) auto;
+      grid-template-columns: minmax(120px, 1fr) minmax(150px, 1.4fr) minmax(130px, 1fr) auto auto;
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
@@ -575,6 +575,141 @@
       border-radius: 16px;
       background: var(--surface-card);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+    }
+
+    .camera-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2100;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(26, 21, 16, 0.72);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .camera-modal {
+      width: min(760px, 100%);
+      max-height: min(90dvh, 900px);
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid var(--copper-border);
+      border-radius: 16px;
+      background: var(--surface-card);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+    }
+
+    .camera-modal-header,
+    .camera-modal-actions,
+    .camera-add-form,
+    .camera-photo-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .camera-modal-header {
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .camera-modal-title {
+      color: var(--earth-deep);
+      font: 800 20px 'Playfair Display', Georgia, serif;
+    }
+
+    .camera-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 4px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .camera-tab {
+      padding: 9px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-muted);
+      font: 700 13px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+
+    .camera-tab.active {
+      background: var(--patina-green);
+      color: #FFFFFF;
+    }
+
+    .camera-section {
+      display: grid;
+      gap: 12px;
+    }
+
+    .camera-picker {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      font: 600 13px 'DM Sans', sans-serif;
+    }
+
+    .camera-player,
+    .camera-photo-preview {
+      display: block;
+      width: 100%;
+      max-height: min(52dvh, 520px);
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border-sketch);
+      border-radius: 10px;
+      background: #17231C;
+      object-fit: contain;
+    }
+
+    .camera-status {
+      min-height: 20px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .camera-add-form {
+      align-items: stretch;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-sketch);
+    }
+
+    .camera-add-form .form-control {
+      min-width: 140px;
+      flex: 1 1 170px;
+    }
+
+    .camera-photo-actions {
+      flex-wrap: wrap;
+    }
+
+    .camera-note {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .camera-local-note {
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 560px) {
+      .camera-modal { padding: 16px; }
+      .camera-add-form,
+      .camera-photo-actions { align-items: stretch; }
+      .camera-add-form > *,
+      .camera-photo-actions > * { width: 100%; }
     }
 
     .auth-modal-header {
@@ -1652,9 +1787,9 @@
           <i data-lucide="leaf" style="width:24px;height:24px;"></i>
         </div>
         <div>
-          <p class="stat-label" id="lblNdvi">NDVI Bitki Sağlığı</p>
+          <p class="stat-label" id="lblNdvi">NDVI Bitki Sağlığı (Model Tahmini)</p>
           <p class="stat-value" id="statNdvi">--</p>
-          <p class="stat-note" id="noteNdvi">Klorofil Yoğunluğu</p>
+          <p class="stat-note" id="noteNdvi">Meteoroloji + fenoloji tahmini</p>
         </div>
       </div>
 
@@ -1750,6 +1885,11 @@
             </h3>
             <span class="pill-sage" id="soilBadge">--</span>
           </div>
+
+          <button type="button" class="btn-coordinate camera-panel-trigger hidden" id="openCameraModalButton" onclick="openCameraModal()">
+            <i data-lucide="video" style="width:15px;height:15px;"></i>
+            <span id="openCameraModalLabel">Canlı Kameralar</span>
+          </button>
 
           <div>
             <div class="info-row">
@@ -1855,6 +1995,57 @@
 
   </main>
 
+  <div class="camera-modal-backdrop hidden" id="cameraModal" onclick="handleCameraBackdrop(event)">
+    <section class="camera-modal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+      <div class="camera-modal-header">
+        <div>
+          <h2 class="camera-modal-title" id="cameraModalTitle">Canlı Kameralar</h2>
+          <p class="section-sub" id="cameraFieldName"></p>
+        </div>
+        <button type="button" class="auth-close" id="cameraModalClose" aria-label="Kapat" onclick="closeCameraModal()">×</button>
+      </div>
+      <div class="camera-tabs" role="tablist">
+        <button type="button" class="camera-tab active" id="cameraTabLive" role="tab" aria-selected="true" onclick="setCameraTab('live')">Canlı Kameralar</button>
+        <button type="button" class="camera-tab" id="cameraTabPhoto" role="tab" aria-selected="false" onclick="setCameraTab('photo')">Saha Fotoğrafı Çek</button>
+      </div>
+      <div id="cameraLivePanel" class="camera-section">
+        <select class="camera-picker" id="cameraSelect" aria-label="Kayıtlı kamera seçin"></select>
+        <video class="camera-player hidden" id="cameraVideo" controls playsinline></video>
+        <img class="camera-player hidden" id="cameraMjpeg" alt="Canlı MJPEG kamera yayını">
+        <p class="camera-status" id="cameraStatus" role="status" aria-live="polite"></p>
+        <div class="camera-modal-actions">
+          <button type="button" class="btn-coordinate" id="downloadCameraFrameButton" onclick="downloadCameraFrame()" disabled>Anlık Kare İndir (PNG)</button>
+        </div>
+        <form class="camera-add-form" id="cameraAddForm" onsubmit="addFieldCamera(event)">
+          <input class="form-control" id="cameraNameInput" type="text" maxlength="100" placeholder="Kamera adı" required>
+          <select class="form-control" id="cameraTypeInput" aria-label="Yayın türü">
+            <option value="hls">HLS (.m3u8)</option>
+            <option value="mjpeg">MJPEG</option>
+          </select>
+          <input class="form-control" id="cameraUrlInput" type="url" maxlength="2048" placeholder="https://... yayın URL'si" required>
+          <button type="submit" class="btn-coordinate" id="addCameraButton">Yeni Kamera Ekle</button>
+        </form>
+      </div>
+      <div id="cameraPhotoPanel" class="camera-section hidden">
+        <video class="camera-player hidden" id="photoVideo" autoplay playsinline muted></video>
+        <img class="camera-photo-preview hidden" id="photoPreview" alt="Filigranlı saha fotoğrafı önizlemesi">
+        <input id="photoFileInput" type="file" accept="image/*" capture="environment" onchange="loadPhotoFile(event)" hidden>
+        <div class="camera-photo-actions">
+          <button type="button" class="btn-coordinate" id="startPhotoCameraButton" onclick="startPhotoCamera()">Kamerayı Aç</button>
+          <button type="button" class="btn-auth-secondary" id="choosePhotoButton" onclick="document.getElementById('photoFileInput').click()">Dosya / Galeri Seç</button>
+          <button type="button" class="btn-coordinate" id="capturePhotoButton" onclick="captureFieldPhoto()" disabled>Fotoğraf Çek</button>
+        </div>
+        <textarea class="form-control camera-note" id="photoNoteInput" maxlength="240" placeholder="Fotoğraf notu (isteğe bağlı)"></textarea>
+        <div class="camera-photo-actions">
+          <button type="button" class="btn-auth-secondary" id="downloadPhotoButton" onclick="downloadFieldPhoto()" disabled>Filigranlı Fotoğrafı İndir</button>
+          <button type="button" class="btn-coordinate" id="savePhotoNoteButton" onclick="saveFieldPhotoNote()" disabled>Notla Kaydet</button>
+        </div>
+        <p class="camera-local-note" id="photoLocalNote">Fotoğraf ve not bu cihazda saklanır.</p>
+        <p class="camera-status" id="photoStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
   <div class="auth-modal-backdrop hidden" id="authModal" onclick="handleAuthBackdrop(event)">
     <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
       <div class="auth-modal-header">
@@ -1877,6 +2068,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="agronomy-data.js"></script>
   <script src="auth-service.js"></script>
   <script>
@@ -1947,6 +2139,38 @@
         ndviStressModerate: "Orta klorofil stresi",
         ndviStressWatch: "Hafif stres riski",
         ndviStressHealthy: "Bitki gelişimi sağlıklı",
+        camera: {
+          open: "Canlı Kameralar",
+          liveTab: "Canlı Kameralar",
+          photoTab: "Saha Fotoğrafı Çek",
+          selectCamera: "Kayıtlı kamera seçin",
+          noCameras: "Bu tarla için kayıtlı kamera yok.",
+          cameraUnavailable: "Kamera oynatımı bu tarayıcıda desteklenmiyor.",
+          cameraLoadError: "Kamera yayını açılamadı:",
+          cameraAdded: "Kamera bu parsele kaydedildi.",
+          cameraAddError: "Kamera kaydedilemedi:",
+          cameraLimit: "Bir parsele en fazla 25 kamera eklenebilir.",
+          frameDownload: "Anlık Kare İndir (PNG)",
+          cameraNamePlaceholder: "Kamera adı",
+          cameraUrlPlaceholder: "https://... yayın URL'si",
+          cameraTypeLabel: "Yayın türü",
+          addCamera: "Yeni Kamera Ekle",
+          startCamera: "Kamerayı Aç",
+          choosePhoto: "Dosya / Galeri Seç",
+          capturePhoto: "Fotoğraf Çek",
+          downloadPhoto: "Filigranlı Fotoğrafı İndir",
+          saveNote: "Notla Kaydet",
+          notePlaceholder: "Fotoğraf notu (isteğe bağlı)",
+          localNote: "Fotoğraf ve not bu cihazda saklanır.",
+          photoReady: "Fotoğraf hazır. İndirebilir veya notla bu cihaza kaydedebilirsiniz.",
+          photoSaved: "Fotoğraf ve not bu cihazda kaydedildi.",
+          photoError: "Fotoğraf işlenemedi:",
+          cameraPermissionError: "Kamera açılamadı. Dosya/galeri seçeneğini kullanabilirsiniz.",
+          cameraCanvasBlocked: "Yayın sunucusu filigranlı kare almaya izin vermiyor (CORS).",
+          noFrame: "İndirilecek hazır bir kamera karesi yok.",
+          saving: "Kaydediliyor…",
+          close: "Kapat"
+        },
         btnStartDrone: "İlaçlama Dronunu Başlat",
         btnPauseDrone: "Dronu Duraklat",
         btnResumeDrone: "Devam Et",
@@ -2098,6 +2322,38 @@
         ndviStressModerate: "Moderate chlorophyll stress",
         ndviStressWatch: "Mild stress risk",
         ndviStressHealthy: "Crop growth is healthy",
+        camera: {
+          open: "Live Cameras",
+          liveTab: "Live Cameras",
+          photoTab: "Take Field Photo",
+          selectCamera: "Select a saved camera",
+          noCameras: "No cameras are saved for this field.",
+          cameraUnavailable: "Camera playback is not supported in this browser.",
+          cameraLoadError: "Could not open camera stream:",
+          cameraAdded: "Camera saved to this field.",
+          cameraAddError: "Could not save camera:",
+          cameraLimit: "A field can have at most 25 cameras.",
+          frameDownload: "Download Current Frame (PNG)",
+          cameraNamePlaceholder: "Camera name",
+          cameraUrlPlaceholder: "https://... stream URL",
+          cameraTypeLabel: "Stream type",
+          addCamera: "Add New Camera",
+          startCamera: "Open Camera",
+          choosePhoto: "Choose File / Gallery",
+          capturePhoto: "Take Photo",
+          downloadPhoto: "Download Watermarked Photo",
+          saveNote: "Save with Note",
+          notePlaceholder: "Photo note (optional)",
+          localNote: "Photo and note are stored on this device.",
+          photoReady: "Photo is ready. Download it or save it on this device with a note.",
+          photoSaved: "Photo and note saved on this device.",
+          photoError: "Could not process photo:",
+          cameraPermissionError: "Could not open camera. You can choose a file or gallery photo.",
+          cameraCanvasBlocked: "The stream host does not allow watermarked frame capture (CORS).",
+          noFrame: "No camera frame is ready to download.",
+          saving: "Saving…",
+          close: "Close"
+        },
         btnStartDrone: "Launch Spraying Drone",
         btnPauseDrone: "Pause Drone",
         btnResumeDrone: "Resume Flight",
@@ -2496,6 +2752,7 @@
     let lastMapClickCoordinates = [...selectedCoordinates];
     let isCustomLocation = false;
     let activeAssignedField = null;
+    let cameraTargetField = null;
     let assignedFields = [];
     let assignedFieldsError = null;
     let assignedFieldsLoading = false;
@@ -2540,6 +2797,12 @@
     let ndviLayer = null;
     let ndviLayerEnabled = false;
     let latestNdvi = null;
+    let activeHlsPlayer = null;
+    let photoCameraStream = null;
+    let photoSource = null;
+    let photoSourceObjectUrl = null;
+    let currentWatermarkedPhoto = null;
+    let currentWatermarkedPhotoUrl = null;
     let savedFieldMarker = null;
     let flightPathLine = null;
     let droneMarker = null;
@@ -2667,6 +2930,7 @@
       document.getElementById('ndviLegendLow').textContent = pageText.ndviLegendLow;
       document.getElementById('ndviLegendHigh').textContent = pageText.ndviLegendHigh;
       document.getElementById('ndviSourceNote').textContent = pageText.ndviSourceNote;
+      updateCameraLabels();
       document.getElementById('authModalTitle').textContent = t.title;
       document.getElementById('authEmailLabel').textContent = t.email;
       document.getElementById('authPasswordLabel').textContent = t.password;
@@ -2676,6 +2940,30 @@
       renderAssignedFieldsList();
       renderAdminAssignments();
       renderAdminParcelArea();
+    }
+
+    function updateCameraLabels() {
+      const t = uiTranslations[currentLang].camera;
+      document.getElementById('openCameraModalLabel').textContent = t.open;
+      document.getElementById('cameraModalTitle').textContent = t.open;
+      document.getElementById('cameraTabLive').textContent = t.liveTab;
+      document.getElementById('cameraTabPhoto').textContent = t.photoTab;
+      document.getElementById('cameraModalClose').setAttribute('aria-label', t.close);
+      document.getElementById('cameraSelect').setAttribute('aria-label', t.selectCamera);
+      document.getElementById('downloadCameraFrameButton').textContent = t.frameDownload;
+      document.getElementById('cameraNameInput').placeholder = t.cameraNamePlaceholder;
+      document.getElementById('cameraTypeInput').setAttribute('aria-label', t.cameraTypeLabel);
+      document.getElementById('cameraUrlInput').placeholder = t.cameraUrlPlaceholder;
+      document.getElementById('addCameraButton').textContent = t.addCamera;
+      document.getElementById('startPhotoCameraButton').textContent = t.startCamera;
+      document.getElementById('choosePhotoButton').textContent = t.choosePhoto;
+      document.getElementById('capturePhotoButton').textContent = t.capturePhoto;
+      document.getElementById('downloadPhotoButton').textContent = t.downloadPhoto;
+      document.getElementById('savePhotoNoteButton').textContent = t.saveNote;
+      document.getElementById('photoNoteInput').placeholder = t.notePlaceholder;
+      document.getElementById('photoLocalNote').textContent = t.localNote;
+      document.getElementById('cameraTypeInput').options[0].text = 'HLS (.m3u8)';
+      document.getElementById('cameraTypeInput').options[1].text = 'MJPEG';
     }
 
     function updateDroneButtonLabel() {
@@ -2911,17 +3199,17 @@
         const parcel = getCurrentParcelMeasurement();
         const parcelWaterTonnes = parcel ? deficitTonPerDecare * parcel.areaDecares : null;
         const parcelWaterDetail = Number.isFinite(parcelWaterTonnes)
-            ? (isTr
-              ? ` Parsel alanı ${formatAgriNumber(parcel.areaDecares, 2)} dekar; tahmini toplam ihtiyaç ${formatAgriNumber(parcelWaterTonnes, 1)} ton.`
-              : ` Parcel area is ${formatAgriNumber(parcel.areaDecares, 2)} decares; estimated total need is ${formatAgriNumber(parcelWaterTonnes, 1)} tonnes.`)
-            : '';
+          ? (isTr
+            ? ` Parsel alanı ${formatAgriNumber(parcel.areaDecares, 2)} dekar; tahmini toplam ihtiyaç ${formatAgriNumber(parcelWaterTonnes, 1)} ton.`
+            : ` Parcel area is ${formatAgriNumber(parcel.areaDecares, 2)} decares; estimated total need is ${formatAgriNumber(parcelWaterTonnes, 1)} tonnes.`)
+          : '';
         entries.push({
           title: deficit > 0
             ? (isTr ? 'Sulama açığı' : 'Irrigation deficit')
             : (isTr ? 'Günlük su bilançosu' : 'Daily water balance'),
           detail: isTr
-              ? `Bugün yağış ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Açık: ${formatAgriNumber(deficit)} mm (yaklaşık ${formatAgriNumber(deficitTonPerDecare)} ton/dekar).${parcelWaterDetail}` : 'Bugünkü bilanço yağış açığı göstermiyor.'}`
-              : `Today: precipitation ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Deficit: ${formatAgriNumber(deficit)} mm (about ${formatAgriNumber(deficitTonPerDecare)} tonnes/decare).${parcelWaterDetail}` : 'Today’s balance shows no rainfall deficit.'}`
+            ? `Bugün yağış ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Açık: ${formatAgriNumber(deficit)} mm (yaklaşık ${formatAgriNumber(deficitTonPerDecare)} ton/dekar).${parcelWaterDetail}` : 'Bugünkü bilanço yağış açığı göstermiyor.'}`
+            : `Today: precipitation ${formatAgriNumber(forecast.precipitationMm)} mm − ET₀ ${formatAgriNumber(forecast.evapotranspirationMm)} mm = ${formatAgriNumber(balance)} mm. ${deficit > 0 ? `Deficit: ${formatAgriNumber(deficit)} mm (about ${formatAgriNumber(deficitTonPerDecare)} tonnes/decare).${parcelWaterDetail}` : 'Today’s balance shows no rainfall deficit.'}`
         });
       } else {
         entries.push({
@@ -3290,6 +3578,7 @@
       document.getElementById('currentCrop').textContent = locData.currentCrop;
       document.getElementById('soilPhOrganic').textContent = locData.soilPhOrganic;
       document.getElementById('adviceRegionTag').textContent = activeAssignedField?.field_name || locData.tag;
+      updateCameraTrigger();
 
       document.getElementById('regionalCropsList').innerHTML = locData.cropsVariety.map(crop => `
         <span class="crop-chip">${crop}</span>
@@ -3441,7 +3730,9 @@
       if (!signedIn) {
         document.getElementById('assignedFieldsMenu').classList.add('hidden');
         document.getElementById('assignedFieldsButton').setAttribute('aria-expanded', 'false');
+        closeCameraModal();
       }
+      updateCameraTrigger();
     }
 
     function renderAssignedFieldsList() {
@@ -3589,7 +3880,13 @@
         deleteButton.textContent = t.delete;
         deleteButton.addEventListener('click', () => deleteAssignedField(field));
 
-        row.append(fieldName, email, coordinates, deleteButton);
+        const camerasButton = document.createElement('button');
+        camerasButton.type = 'button';
+        camerasButton.className = 'btn-auth-secondary';
+        camerasButton.textContent = uiTranslations[currentLang].camera.open;
+        camerasButton.addEventListener('click', () => openCameraModal(field));
+
+        row.append(fieldName, email, coordinates, camerasButton, deleteButton);
         list.append(row);
       });
     }
@@ -3831,6 +4128,457 @@
       }
     }
 
+    function updateCameraTrigger() {
+      const button = document.getElementById('openCameraModalButton');
+      if (!button) return;
+      button.classList.toggle(
+        'hidden',
+        !window.MECMuaAuth?.user || !activeAssignedField?.id
+      );
+    }
+
+    function createLocalId(prefix) {
+      const suffix = window.crypto?.randomUUID?.()
+        || `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      return `${prefix}_${suffix}`;
+    }
+
+    function getValidFieldCameras(field) {
+      if (!Array.isArray(field?.cameras)) return [];
+      return field.cameras.flatMap(camera => {
+        try {
+          return [MECMuaAgriData.validateCamera(camera)];
+        } catch (error) {
+          console.error('Skipping invalid saved camera entry:', error);
+          return [];
+        }
+      });
+    }
+
+    function setCameraStatus(message, isError = false) {
+      const status = document.getElementById('cameraStatus');
+      status.textContent = message;
+      status.classList.toggle('error', isError);
+    }
+
+    function stopLiveCamera() {
+      if (activeHlsPlayer) {
+        activeHlsPlayer.destroy();
+        activeHlsPlayer = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      video.onloadeddata = null;
+      video.onerror = null;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      const image = document.getElementById('cameraMjpeg');
+      image.onload = null;
+      image.onerror = null;
+      image.removeAttribute('src');
+      document.getElementById('downloadCameraFrameButton').disabled = true;
+    }
+
+    function renderCameraList(selectedId = '') {
+      const select = document.getElementById('cameraSelect');
+      const t = uiTranslations[currentLang].camera;
+      const cameras = getValidFieldCameras(cameraTargetField);
+      select.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = cameras.length ? t.selectCamera : t.noCameras;
+      placeholder.disabled = true;
+      placeholder.selected = !selectedId;
+      select.append(placeholder);
+      cameras.forEach(camera => {
+        const option = document.createElement('option');
+        option.value = camera.id;
+        option.textContent = `${camera.name} (${camera.type.toUpperCase()})`;
+        select.append(option);
+      });
+      if (selectedId && cameras.some(camera => camera.id === selectedId)) {
+        select.value = selectedId;
+      }
+      select.onchange = () => {
+        const selected = cameras.find(camera => camera.id === select.value);
+        if (selected) startLiveCamera(selected);
+      };
+      if (cameras.length && !selectedId) {
+        select.value = cameras[0].id;
+        startLiveCamera(cameras[0]);
+      } else if (!cameras.length) {
+        stopLiveCamera();
+        setCameraStatus(t.noCameras);
+      }
+    }
+
+    function startLiveCamera(camera) {
+      stopLiveCamera();
+      setCameraStatus('');
+      const video = document.getElementById('cameraVideo');
+      const image = document.getElementById('cameraMjpeg');
+      const snapshotButton = document.getElementById('downloadCameraFrameButton');
+
+      if (camera.type === 'mjpeg') {
+        image.classList.remove('hidden');
+        video.classList.add('hidden');
+        image.crossOrigin = 'anonymous';
+        image.onload = () => {
+          snapshotButton.disabled = false;
+          setCameraStatus(camera.name);
+        };
+        image.onerror = () => {
+          snapshotButton.disabled = true;
+          setCameraStatus(`${uiTranslations[currentLang].camera.cameraLoadError} ${camera.name}`, true);
+        };
+        image.src = camera.url;
+        return;
+      }
+
+      image.classList.add('hidden');
+      video.classList.remove('hidden');
+      video.crossOrigin = 'anonymous';
+      video.onloadeddata = () => {
+        snapshotButton.disabled = false;
+        setCameraStatus(camera.name);
+      };
+      video.onerror = () => {
+        snapshotButton.disabled = true;
+        setCameraStatus(`${uiTranslations[currentLang].camera.cameraLoadError} ${camera.name}`, true);
+      };
+
+      if (window.Hls?.isSupported()) {
+        activeHlsPlayer = new window.Hls();
+        activeHlsPlayer.loadSource(camera.url);
+        activeHlsPlayer.attachMedia(video);
+        activeHlsPlayer.on(window.Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) {
+            snapshotButton.disabled = true;
+            setCameraStatus(
+              `${uiTranslations[currentLang].camera.cameraLoadError} ${data.details || data.type}`,
+              true
+            );
+            stopLiveCamera();
+          }
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = camera.url;
+      } else {
+        setCameraStatus(uiTranslations[currentLang].camera.cameraUnavailable, true);
+        return;
+      }
+      video.play().catch(error => {
+        console.warn('Camera playback requires user interaction:', error);
+      });
+    }
+
+    function openCameraModal(field = activeAssignedField) {
+      if (!window.MECMuaAuth?.user || !field?.id) return;
+      cameraTargetField = { ...field, cameras: Array.isArray(field.cameras) ? field.cameras : [] };
+      document.getElementById('cameraFieldName').textContent = field.field_name || '';
+      document.getElementById('cameraModal').classList.remove('hidden');
+      setCameraTab('live');
+      renderCameraList();
+    }
+
+    function setCameraTab(tab) {
+      const photoTab = tab === 'photo';
+      document.getElementById('cameraTabLive').classList.toggle('active', !photoTab);
+      document.getElementById('cameraTabLive').setAttribute('aria-selected', String(!photoTab));
+      document.getElementById('cameraTabPhoto').classList.toggle('active', photoTab);
+      document.getElementById('cameraTabPhoto').setAttribute('aria-selected', String(photoTab));
+      document.getElementById('cameraLivePanel').classList.toggle('hidden', photoTab);
+      document.getElementById('cameraPhotoPanel').classList.toggle('hidden', !photoTab);
+      if (photoTab) stopLiveCamera();
+      else stopPhotoCamera();
+    }
+
+    function handleCameraBackdrop(event) {
+      if (event.target.id === 'cameraModal') closeCameraModal();
+    }
+
+    function closeCameraModal() {
+      document.getElementById('cameraModal').classList.add('hidden');
+      stopLiveCamera();
+      stopPhotoCamera();
+      if (currentWatermarkedPhotoUrl) URL.revokeObjectURL(currentWatermarkedPhotoUrl);
+      currentWatermarkedPhotoUrl = null;
+      currentWatermarkedPhoto = null;
+      cameraTargetField = null;
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('downloadPhotoButton').disabled = true;
+      document.getElementById('savePhotoNoteButton').disabled = true;
+      if (photoSourceObjectUrl) URL.revokeObjectURL(photoSourceObjectUrl);
+      photoSourceObjectUrl = null;
+      photoSource = null;
+    }
+
+    async function addFieldCamera(event) {
+      event.preventDefault();
+      if (!cameraTargetField?.id || !window.MECMuaAuth?.user) return;
+      const submit = document.getElementById('addCameraButton');
+      const t = uiTranslations[currentLang].camera;
+      try {
+        const camera = MECMuaAgriData.validateCamera({
+          id: createLocalId('cam'),
+          name: document.getElementById('cameraNameInput').value,
+          type: document.getElementById('cameraTypeInput').value,
+          url: document.getElementById('cameraUrlInput').value
+        });
+        const savedCameras = getValidFieldCameras(cameraTargetField);
+        if (savedCameras.length >= 25) {
+          setCameraStatus(t.cameraLimit, true);
+          return;
+        }
+        const cameras = [...savedCameras, camera];
+        submit.disabled = true;
+        await window.MECMuaAuth.updateFieldCameras(cameraTargetField.id, cameras);
+        cameraTargetField.cameras = cameras;
+        assignedFields = assignedFields.map(field => field.id === cameraTargetField.id
+          ? { ...field, cameras }
+          : field);
+        adminAssignments = adminAssignments.map(field => field.id === cameraTargetField.id
+          ? { ...field, cameras }
+          : field);
+        document.getElementById('cameraAddForm').reset();
+        setCameraStatus(t.cameraAdded);
+        renderCameraList(camera.id);
+        renderAdminAssignments();
+      } catch (error) {
+        console.error('Could not save field camera:', error);
+        setCameraStatus(`${t.cameraAddError} ${error.message || String(error)}`, true);
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function safeFilePart(value) {
+      return String(value || 'field')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'field';
+    }
+
+    async function downloadCameraFrame() {
+      const video = document.getElementById('cameraVideo');
+      const image = document.getElementById('cameraMjpeg');
+      const source = !video.classList.contains('hidden') ? video : image;
+      try {
+        const blob = await MECMuaAgriData.createWatermarkedImage(source, {
+          fieldName: cameraTargetField?.field_name,
+          latitude: Number(cameraTargetField?.latitude),
+          longitude: Number(cameraTargetField?.longitude),
+          locale: currentLang === 'tr' ? 'tr-TR' : 'en-US'
+        });
+        downloadBlob(blob, `${safeFilePart(cameraTargetField?.field_name)}-kamera-${Date.now()}.png`);
+        setCameraStatus('');
+      } catch (error) {
+        console.error('Could not export camera frame:', error);
+        setCameraStatus(
+          error.message.includes('cross-origin')
+            ? uiTranslations[currentLang].camera.cameraCanvasBlocked
+            : `${uiTranslations[currentLang].camera.cameraLoadError} ${error.message || String(error)}`,
+          true
+        );
+      }
+    }
+
+    function stopPhotoCamera() {
+      if (photoCameraStream) {
+        photoCameraStream.getTracks().forEach(track => track.stop());
+        photoCameraStream = null;
+      }
+      const video = document.getElementById('photoVideo');
+      video.pause();
+      video.srcObject = null;
+      video.classList.add('hidden');
+      document.getElementById('capturePhotoButton').disabled = true;
+    }
+
+    function clearCapturedPhoto() {
+      if (currentWatermarkedPhotoUrl) URL.revokeObjectURL(currentWatermarkedPhotoUrl);
+      currentWatermarkedPhotoUrl = null;
+      currentWatermarkedPhoto = null;
+      const preview = document.getElementById('photoPreview');
+      preview.removeAttribute('src');
+      preview.classList.add('hidden');
+      document.getElementById('downloadPhotoButton').disabled = true;
+      document.getElementById('savePhotoNoteButton').disabled = true;
+    }
+
+    async function startPhotoCamera() {
+      const t = uiTranslations[currentLang].camera;
+      document.getElementById('photoStatus').textContent = '';
+      clearCapturedPhoto();
+      if (!navigator.mediaDevices?.getUserMedia) {
+        document.getElementById('photoStatus').textContent = t.cameraPermissionError;
+        document.getElementById('photoFileInput').click();
+        return;
+      }
+      try {
+        stopPhotoCamera();
+        if (photoSourceObjectUrl) URL.revokeObjectURL(photoSourceObjectUrl);
+        photoSourceObjectUrl = null;
+        photoSource = null;
+        photoCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        const video = document.getElementById('photoVideo');
+        video.srcObject = photoCameraStream;
+        video.classList.remove('hidden');
+        document.getElementById('photoPreview').classList.add('hidden');
+        await video.play();
+        photoSource = video;
+        document.getElementById('capturePhotoButton').disabled = false;
+      } catch (error) {
+        console.warn('Could not access device camera:', error);
+        stopPhotoCamera();
+        document.getElementById('photoStatus').textContent = t.cameraPermissionError;
+        document.getElementById('photoFileInput').click();
+      }
+    }
+
+    function loadPhotoFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        document.getElementById('photoStatus').textContent =
+          uiTranslations[currentLang].camera.photoError + ' Unsupported file type.';
+        return;
+      }
+      clearCapturedPhoto();
+      stopPhotoCamera();
+      if (photoSourceObjectUrl) URL.revokeObjectURL(photoSourceObjectUrl);
+      photoSourceObjectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        photoSource = image;
+        document.getElementById('photoPreview').classList.add('hidden');
+        document.getElementById('capturePhotoButton').disabled = false;
+        document.getElementById('photoStatus').textContent = '';
+      };
+      image.onerror = () => {
+        document.getElementById('photoStatus').textContent =
+          uiTranslations[currentLang].camera.photoError + ' Could not read selected image.';
+      };
+      image.src = photoSourceObjectUrl;
+      event.target.value = '';
+    }
+
+    async function captureFieldPhoto() {
+      if (!photoSource || !cameraTargetField) return;
+      const t = uiTranslations[currentLang].camera;
+      const latitude = Number(cameraTargetField.latitude);
+      const longitude = Number(cameraTargetField.longitude);
+      try {
+        const blob = await MECMuaAgriData.createWatermarkedImage(photoSource, {
+          fieldName: cameraTargetField.field_name,
+          latitude,
+          longitude,
+          locale: currentLang === 'tr' ? 'tr-TR' : 'en-US'
+        });
+        currentWatermarkedPhoto = blob;
+        if (currentWatermarkedPhotoUrl) URL.revokeObjectURL(currentWatermarkedPhotoUrl);
+        currentWatermarkedPhotoUrl = URL.createObjectURL(blob);
+        const preview = document.getElementById('photoPreview');
+        preview.src = currentWatermarkedPhotoUrl;
+        preview.classList.remove('hidden');
+        document.getElementById('downloadPhotoButton').disabled = false;
+        document.getElementById('savePhotoNoteButton').disabled = false;
+        document.getElementById('photoStatus').textContent = t.photoReady;
+      } catch (error) {
+        console.error('Could not create watermarked field photo:', error);
+        document.getElementById('photoStatus').textContent =
+          `${t.photoError} ${error.message || String(error)}`;
+      }
+    }
+
+    function downloadFieldPhoto() {
+      if (!currentWatermarkedPhoto) return;
+      downloadBlob(
+        currentWatermarkedPhoto,
+        `${safeFilePart(cameraTargetField?.field_name)}-saha-${Date.now()}.png`
+      );
+    }
+
+    function savePhotoRecord(record) {
+      if (!window.indexedDB) {
+        return Promise.reject(new Error('This browser does not support local photo storage.'));
+      }
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('mecmua-field-media', 1);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains('photos')) {
+            database.createObjectStore('photos', { keyPath: 'id' });
+          }
+        };
+        request.onerror = () => reject(request.error || new Error('Could not open local photo storage.'));
+        request.onsuccess = () => {
+          const database = request.result;
+          const transaction = database.transaction('photos', 'readwrite');
+          transaction.objectStore('photos').put(record);
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+          transaction.onerror = () => {
+            const error = transaction.error || new Error('Could not save photo locally.');
+            database.close();
+            reject(error);
+          };
+          transaction.onabort = () => {
+            const error = transaction.error || new Error('Local photo save was cancelled.');
+            database.close();
+            reject(error);
+          };
+        };
+      });
+    }
+
+    async function saveFieldPhotoNote() {
+      if (!currentWatermarkedPhoto || !cameraTargetField?.id) return;
+      const button = document.getElementById('savePhotoNoteButton');
+      const t = uiTranslations[currentLang].camera;
+      button.disabled = true;
+      button.textContent = t.saving;
+      try {
+        const createdAt = new Date().toISOString();
+        await savePhotoRecord({
+          id: createLocalId('photo'),
+          fieldId: cameraTargetField.id,
+          fieldName: cameraTargetField.field_name,
+          note: document.getElementById('photoNoteInput').value.trim(),
+          latitude: Number(cameraTargetField.latitude),
+          longitude: Number(cameraTargetField.longitude),
+          createdAt,
+          image: currentWatermarkedPhoto
+        });
+        document.getElementById('photoStatus').textContent = t.photoSaved;
+      } catch (error) {
+        console.error('Could not save photo note locally:', error);
+        document.getElementById('photoStatus').textContent =
+          `${t.photoError} ${error.message || String(error)}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = t.saveNote;
+      }
+    }
+
     function openAuthModal() {
       setAuthMode('signin');
       document.getElementById('authModal').classList.remove('hidden');
@@ -3993,6 +4741,9 @@
     if (initialAuthUser) handleAuthStateChange(initialAuthUser);
     window.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
+      if (!document.getElementById('cameraModal').classList.contains('hidden')) {
+        closeCameraModal();
+      }
       if (!document.getElementById('authModal').classList.contains('hidden')) {
         closeAuthModal();
       }

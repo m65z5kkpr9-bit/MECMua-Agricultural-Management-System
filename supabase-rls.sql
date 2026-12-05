@@ -5,7 +5,8 @@ create table if not exists public.user_profiles (
 
 alter table public.user_fields
   alter column id set default gen_random_uuid(),
-  alter column created_at set default now();
+  alter column created_at set default now(),
+  add column if not exists cameras jsonb not null default '[]'::jsonb;
 
 alter table public.user_profiles enable row level security;
 alter table public.admin_users enable row level security;
@@ -117,3 +118,58 @@ select id, email
 from auth.users
 on conflict (id) do update
   set email = excluded.email;
+
+create or replace function public.update_field_cameras(p_field_id uuid, p_cameras jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  saved_cameras jsonb;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication is required to update field cameras.';
+  end if;
+
+  if jsonb_typeof(p_cameras) is distinct from 'array'
+    or jsonb_array_length(p_cameras) > 25 then
+    raise exception 'Camera list must be a JSON array containing at most 25 entries.';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_array_elements(p_cameras) as item(camera)
+    where jsonb_typeof(item.camera) is distinct from 'object'
+      or coalesce(item.camera ->> 'id', '') !~ '^[A-Za-z0-9_-]{1,80}$'
+      or length(coalesce(item.camera ->> 'name', '')) not between 1 and 100
+      or coalesce(item.camera ->> 'type', '') not in ('hls', 'mjpeg')
+      or length(coalesce(item.camera ->> 'url', '')) not between 1 and 2048
+      or coalesce(item.camera ->> 'url', '') !~* '^https?://'
+  ) then
+    raise exception 'Camera list contains an invalid entry.';
+  end if;
+
+  update public.user_fields as field
+  set cameras = p_cameras
+  where field.id = p_field_id
+    and (
+      field.user_id = auth.uid()
+      or exists (
+        select 1
+        from public.admin_users
+        where admin_users.user_id = auth.uid()
+      )
+    )
+  returning field.cameras into saved_cameras;
+
+  if not found then
+    raise exception 'Field not found or camera update is not authorized.';
+  end if;
+
+  return saved_cameras;
+end;
+$$;
+
+revoke all on function public.update_field_cameras(uuid, jsonb) from public;
+grant execute on function public.update_field_cameras(uuid, jsonb) to authenticated;

@@ -186,6 +186,100 @@
     };
   }
 
+  function validateCamera(camera) {
+    if (!camera || typeof camera !== "object") {
+      throw new Error("Camera details are required.");
+    }
+    const name = typeof camera.name === "string" ? camera.name.trim() : "";
+    const type = camera.type;
+    const rawUrl = typeof camera.url === "string" ? camera.url.trim() : "";
+    if (!name || name.length > 100) {
+      throw new Error("Camera name must be between 1 and 100 characters.");
+    }
+    if (type !== "hls" && type !== "mjpeg") {
+      throw new Error("Camera type must be HLS or MJPEG.");
+    }
+    if (!rawUrl || rawUrl.length > 2048) {
+      throw new Error("A valid camera stream URL is required.");
+    }
+    let url;
+    try {
+      url = new URL(rawUrl);
+    } catch (error) {
+      throw new Error("Camera URL is invalid.", { cause: error });
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new Error("Camera URL must use HTTP or HTTPS.");
+    }
+    return {
+      id: typeof camera.id === "string" && camera.id.trim()
+        ? camera.id.trim()
+        : `cam_${window.crypto?.randomUUID?.() || `${Date.now()}_${Math.random().toString(36).slice(2)}`}`,
+      name,
+      type,
+      url: url.toString()
+    };
+  }
+
+  function createWatermarkedImage(source, metadata = {}) {
+    const width = source?.videoWidth || source?.naturalWidth;
+    const height = source?.videoHeight || source?.naturalHeight;
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+      return Promise.reject(new Error("No camera image is available yet."));
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) return Promise.reject(new Error("Could not create an image canvas."));
+    context.drawImage(source, 0, 0, width, height);
+
+    const scale = Math.max(1, width / 1000);
+    const padding = 14 * scale;
+    const fontSize = Math.max(13, 16 * scale);
+    const title = String(metadata.fieldName || "MECMua").slice(0, 120);
+    const timestamp = new Date(metadata.timestamp || Date.now()).toLocaleString(
+      metadata.locale || "tr-TR"
+    );
+    const latitude = Number(metadata.latitude);
+    const longitude = Number(metadata.longitude);
+    const coordinates = Number.isFinite(latitude) && Number.isFinite(longitude)
+      ? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
+      : "GPS unavailable";
+    const lines = [title, `${timestamp}  •  ${coordinates}`];
+    const lineHeight = fontSize * 1.4;
+    const stripeHeight = padding * 2 + lines.length * lineHeight;
+
+    context.fillStyle = "rgba(22, 35, 28, 0.78)";
+    context.fillRect(0, height - stripeHeight, width, stripeHeight);
+    context.font = `600 ${fontSize}px system-ui, sans-serif`;
+    context.textBaseline = "top";
+    context.fillStyle = "#FFFFFF";
+    lines.forEach((line, index) => {
+      const maxWidth = width - padding * 2;
+      let text = line;
+      while (text.length > 1 && context.measureText(text).width > maxWidth) {
+        text = `${text.slice(0, -2)}…`;
+      }
+      context.fillText(text, padding, height - stripeHeight + padding + index * lineHeight);
+    });
+
+    return new Promise((resolve, reject) => {
+      try {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error("The browser could not encode the image."));
+        }, "image/png");
+      } catch (error) {
+        reject(new Error(
+          "The stream blocks snapshots because its server does not allow cross-origin canvas access.",
+          { cause: error }
+        ));
+      }
+    });
+  }
+
   async function fetchForecast(latitude, longitude) {
     const payload = await requestJson(buildUrl(FORECAST_URL, {
       latitude,
@@ -342,6 +436,8 @@
     fetchHistoricalClimate,
     fetchSoil,
     estimateNdvi,
-    measureParcel
+    measureParcel,
+    validateCamera,
+    createWatermarkedImage
   });
 })();

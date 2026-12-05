@@ -16,6 +16,7 @@
       listProfiles: async () => { throw sdkError; },
       listAllFields: async () => { throw sdkError; },
       assignField: async () => { throw sdkError; },
+      updateFieldCameras: async () => { throw sdkError; },
       deleteField: async () => { throw sdkError; }
     };
     return;
@@ -76,7 +77,7 @@
       if (!currentUser) throw new Error('Sign in to view assigned fields.');
       const { data, error } = await client
         .from('user_fields')
-        .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
+        .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,cameras,created_at')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -95,7 +96,7 @@
       await requireAdmin();
       const { data, error } = await client
         .from('user_fields')
-        .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
+        .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,cameras,created_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
@@ -110,10 +111,20 @@
           latitude: field.latitude,
           longitude: field.longitude,
           geojson_data: field.geojson_data ?? null,
-          rotation_plan: field.rotation_plan ?? null
+          rotation_plan: field.rotation_plan ?? null,
+          cameras: field.cameras ?? []
         })
-        .select('id,field_name,latitude,longitude,geojson_data,rotation_plan,created_at')
+        .select('id,field_name,latitude,longitude,geojson_data,rotation_plan,cameras,created_at')
         .single();
+      if (error) throw error;
+      return data;
+    },
+    async updateFieldCameras(fieldId, cameras) {
+      if (!currentUser) throw new Error('Sign in to update field cameras.');
+      const { data, error } = await client.rpc('update_field_cameras', {
+        p_field_id: fieldId,
+        p_cameras: cameras
+      });
       if (error) throw error;
       return data;
     },
