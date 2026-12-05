@@ -52,16 +52,47 @@
     get user() {
       return currentUser;
     },
-    async signIn(email, password) {
+    async signIn(identifier, password) {
+      const submittedIdentifier = identifier.trim();
+      let email = submittedIdentifier;
+      if (!submittedIdentifier.includes('@')) {
+        const { data, error } = await client.rpc('resolve_login_email', {
+          identifier: submittedIdentifier.toLowerCase()
+        });
+        if (error) throw error;
+        if (typeof data !== 'string' || !data) {
+          const invalidCredentials = new Error('Kullanıcı adı veya şifre hatalı.');
+          invalidCredentials.code = 'invalid_credentials';
+          throw invalidCredentials;
+        }
+        email = data;
+      }
+
       const { data, error } = await client.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      if (error) {
+        if (error.code === 'invalid_credentials') {
+          const invalidCredentials = new Error('Kullanıcı adı veya şifre hatalı.');
+          invalidCredentials.code = 'invalid_credentials';
+          throw invalidCredentials;
+        }
+        throw error;
+      }
       return data;
     },
-    async signUp(email, password) {
+    async signUp(email, password, username) {
+      const normalizedUsername = typeof username === 'string'
+        ? username.trim().toLowerCase()
+        : '';
+      if (!/^[a-z0-9_.]{3,24}$/.test(normalizedUsername)) {
+        throw new Error('Kullanıcı adı 3-24 karakter olmalı; yalnızca küçük harf, rakam, nokta ve alt çizgi kullanılabilir.');
+      }
       const { data, error } = await client.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.href.split('#')[0] }
+        options: {
+          emailRedirectTo: window.location.href.split('#')[0],
+          data: { username: normalizedUsername }
+        }
       });
       if (error) throw error;
       return data;
@@ -87,7 +118,7 @@
       await requireAdmin();
       const { data, error } = await client
         .from('user_profiles')
-        .select('id,email')
+        .select('id,email,username')
         .order('email', { ascending: true });
       if (error) throw error;
       return data;

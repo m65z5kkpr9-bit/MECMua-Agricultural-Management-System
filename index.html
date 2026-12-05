@@ -2058,8 +2058,10 @@
         <button type="button" class="auth-tab" id="authSignupTab" role="tab" aria-selected="false" onclick="setAuthMode('signup')">Kayıt Ol</button>
       </div>
       <form class="auth-form" id="authForm" onsubmit="submitAuth(event)">
-        <label for="authEmail" id="authEmailLabel">E-posta</label>
-        <input class="auth-input" id="authEmail" type="email" autocomplete="email" required>
+        <label for="authUsername" id="authUsernameLabel" class="hidden">Kullanıcı Adı</label>
+        <input class="auth-input hidden" id="authUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.toLowerCase()">
+        <label for="authEmail" id="authEmailLabel">Kullanıcı Adı veya E-posta</label>
+        <input class="auth-input" id="authEmail" type="text" autocomplete="username" placeholder="Kullanıcı Adı veya E-posta" required>
         <label for="authPassword" id="authPasswordLabel">Şifre</label>
         <input class="auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
@@ -2246,11 +2248,15 @@
           signup: "Kayıt Ol",
           title: "MECMua hesabı",
           email: "E-posta",
+          loginIdentifier: "Kullanıcı Adı veya E-posta",
+          username: "Kullanıcı Adı",
+          usernamePlaceholder: "küçük harf, rakam, _ veya . (3-24 karakter)",
           password: "Şifre",
           assignedFieldsEmpty: "Hesabınıza henüz yönetici tarafından arazi tanımlanmadı.",
           assignedFieldsLoading: "Atanan araziler yükleniyor…",
           assignedFieldsUnavailable: "Atanan araziler yüklenemedi.",
           authSuccess: "Giriş başarılı.",
+          invalidLogin: "Kullanıcı adı veya şifre hatalı.",
           signupSuccess: "Kayıt başarılı. E-posta onayı gerekiyorsa gelen kutunuzu kontrol edin.",
           invalidAssignedField: "Atanan tarlanın koordinatları harita sınırlarının dışında.",
           adminPanel: "Admin Arazi Atama Paneli",
@@ -2433,11 +2439,15 @@
           signup: "Sign Up",
           title: "MECMua account",
           email: "Email",
+          loginIdentifier: "Username or Email",
+          username: "Username",
+          usernamePlaceholder: "lowercase letters, digits, _ or . (3-24 characters)",
           password: "Password",
           assignedFieldsEmpty: "No fields have been assigned to your account by an administrator yet.",
           assignedFieldsLoading: "Loading assigned fields…",
           assignedFieldsUnavailable: "Could not load assigned fields.",
           authSuccess: "Signed in successfully.",
+          invalidLogin: "Incorrect username/email or password.",
           signupSuccess: "Sign-up successful. Check your inbox if email confirmation is required.",
           invalidAssignedField: "Assigned field coordinates are outside the map coverage.",
           adminPanel: "Admin Field Assignment Panel",
@@ -2941,7 +2951,8 @@
       document.getElementById('ndviSourceNote').textContent = pageText.ndviSourceNote;
       updateCameraLabels();
       document.getElementById('authModalTitle').textContent = t.title;
-      document.getElementById('authEmailLabel').textContent = t.email;
+      document.getElementById('authUsernameLabel').textContent = t.username;
+      document.getElementById('authUsername').placeholder = t.usernamePlaceholder;
       document.getElementById('authPasswordLabel').textContent = t.password;
       document.getElementById('authPassword').autocomplete =
         authMode === 'signup' ? 'new-password' : 'current-password';
@@ -3722,6 +3733,16 @@
       document.getElementById('authLoginTab').setAttribute('aria-selected', String(!isSignup));
       document.getElementById('authSignupTab').setAttribute('aria-selected', String(isSignup));
       document.getElementById('authSubmitButton').textContent = isSignup ? t.signup : t.login;
+      const usernameInput = document.getElementById('authUsername');
+      usernameInput.classList.toggle('hidden', !isSignup);
+      document.getElementById('authUsernameLabel').classList.toggle('hidden', !isSignup);
+      usernameInput.required = isSignup;
+      const identifierInput = document.getElementById('authEmail');
+      identifierInput.type = isSignup ? 'email' : 'text';
+      identifierInput.autocomplete = isSignup ? 'email' : 'username';
+      identifierInput.placeholder = isSignup ? t.email : t.loginIdentifier;
+      document.getElementById('authEmailLabel').textContent =
+        isSignup ? t.email : t.loginIdentifier;
       document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
       if (clearMessage) setAuthMessage('authMessage', '');
     }
@@ -3845,7 +3866,7 @@
       adminProfiles.forEach(profile => {
         const option = document.createElement('option');
         option.value = profile.id;
-        option.textContent = profile.email || profile.id;
+        option.textContent = `${profile.username || '—'} (${profile.email || profile.id})`;
         select.append(option);
       });
 
@@ -4637,7 +4658,8 @@
 
     async function submitAuth(event) {
       event.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
+      const identifier = document.getElementById('authEmail').value.trim();
+      const username = document.getElementById('authUsername').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
       const submitButton = document.getElementById('authSubmitButton');
       submitButton.disabled = true;
@@ -4645,8 +4667,8 @@
 
       try {
         const result = authMode === 'signup'
-          ? await window.MECMuaAuth.signUp(email, password)
-          : await window.MECMuaAuth.signIn(email, password);
+          ? await window.MECMuaAuth.signUp(identifier, password, username)
+          : await window.MECMuaAuth.signIn(identifier, password);
         if (authMode === 'signup' && !result.session) {
           setAuthMessage('authMessage', uiTranslations[currentLang].auth.signupSuccess, true);
           return;
@@ -4655,7 +4677,10 @@
         closeAuthModal();
       } catch (error) {
         console.error('Authentication failed:', error);
-        setAuthMessage('authMessage', error.message || 'Authentication failed.');
+        const message = error.code === 'invalid_credentials'
+          ? uiTranslations[currentLang].auth.invalidLogin
+          : (error.message || 'Authentication failed.');
+        setAuthMessage('authMessage', message);
       } finally {
         submitButton.disabled = false;
       }

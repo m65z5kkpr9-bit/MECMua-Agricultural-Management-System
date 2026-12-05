@@ -1,7 +1,15 @@
 create table if not exists public.user_profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  email text
+  email text,
+  username text
 );
+
+alter table public.user_profiles
+  add column if not exists username text;
+
+create unique index if not exists user_profiles_username_ci_key
+  on public.user_profiles (lower(username))
+  where username is not null;
 
 alter table public.user_fields
   alter column id set default gen_random_uuid(),
@@ -99,11 +107,20 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  profile_username text;
 begin
-  insert into public.user_profiles (id, email)
-  values (new.id, new.email)
+  profile_username := nullif(lower(btrim(new.raw_user_meta_data ->> 'username')), '');
+  if profile_username is not null
+    and profile_username !~ '^[a-z0-9_.]{3,24}$' then
+    raise exception 'Username must be 3-24 lowercase letters, digits, dots, or underscores.';
+  end if;
+
+  insert into public.user_profiles (id, email, username)
+  values (new.id, new.email, profile_username)
   on conflict (id) do update
-    set email = excluded.email;
+    set email = excluded.email,
+        username = coalesce(excluded.username, user_profiles.username);
   return new;
 end;
 $$;
@@ -113,11 +130,32 @@ create trigger sync_user_profile_after_auth_change
   after insert or update on auth.users
   for each row execute function public.sync_user_profile();
 
-insert into public.user_profiles (id, email)
-select id, email
+insert into public.user_profiles (id, email, username)
+select
+  id,
+  email,
+  nullif(lower(btrim(raw_user_meta_data ->> 'username')), '')
 from auth.users
 on conflict (id) do update
-  set email = excluded.email;
+  set email = excluded.email,
+      username = coalesce(excluded.username, user_profiles.username);
+
+create or replace function public.resolve_login_email(identifier text)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select profile.email
+  from public.user_profiles as profile
+  where profile.username = lower(btrim(identifier))
+    and profile.email is not null
+  limit 1
+$$;
+
+revoke all on function public.resolve_login_email(text) from public;
+grant execute on function public.resolve_login_email(text) to anon, authenticated;
 
 create or replace function public.update_field_cameras(p_field_id uuid, p_cameras jsonb)
 returns jsonb

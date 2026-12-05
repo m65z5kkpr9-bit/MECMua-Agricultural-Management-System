@@ -37,7 +37,7 @@ The application has no custom backend server. Supabase provides authentication, 
   - Safe operating conditions for autonomous drone operations
 
 - **Supabase accounts and admin-assigned fields**
-  - Browser-based email sign-up/sign-in with Supabase Auth
+  - Supabase Auth sign-up with a unique username and sign-in using username or email
   - Admins assign fields to registered accounts through the admin panel
   - Users can view only their assigned fields; field coordinates open the live map and analysis
   - Assigned-field HLS/MJPEG camera streams, watermarked frame downloads, and field-photo capture
@@ -64,7 +64,7 @@ The application has no custom backend server. Supabase provides authentication, 
 ## Usage
 
 1. Clone the repository.
-2. Ensure Supabase has `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) and `admin_users` (`user_id`, `email`) tables, then run `supabase-rls.sql` in the SQL Editor. It adds `user_fields.cameras`, creates a restricted camera-update RPC, creates/synchronizes `user_profiles`, backfills existing users, and configures row-level security. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; RLS is required to protect assignments.
+2. Ensure Supabase has `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) and `admin_users` (`user_id`, `email`) tables, then run `supabase-rls.sql` in the SQL Editor. It adds the `user_profiles.username` field and unique index, creates the `resolve_login_email` RPC, adds `user_fields.cameras`, and configures row-level security. The username resolver is callable before login and returns the matching email, so usernames should not be treated as secret. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; RLS is required to protect assignments.
 3. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
 4. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
 5. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
@@ -187,7 +187,7 @@ Uygulamanın özel bir backend sunucusu yoktur. Kimlik doğrulama, atanan arazi 
   - Otonom drone operasyonu için güvenli çalışma koşulları
 
 - Supabase hesapları ve yönetici tarafından atanan araziler
-  - Supabase Auth ile tarayıcı üzerinden e-posta kayıt/giriş
+  - Benzersiz kullanıcı adıyla kayıt; kullanıcı adı veya e-posta ile Supabase Auth girişi
   - Admin panelinden kayıtlı kullanıcılara arazi atama ve atamaları silme
   - Kullanıcıların yalnızca kendilerine atanmış arazileri ve canlı analizleri görüntülemesi
   - Atanan parsele HLS/MJPEG kamera ekleme, filigranlı kare indirme ve saha fotoğrafı çekme
@@ -214,7 +214,7 @@ Teknolojiler
 Kullanım
 
 1. Repository’yi klonlayın.
-2. Supabase’te `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) ve `admin_users` (`user_id`, `email`) tablolarının bulunduğunu doğrulayıp SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Dosya `user_fields.cameras` alanını ve yalnızca tarla sahibi/adminin kamera listesini değiştirebildiği RPC’yi ekler; ayrıca `user_profiles` tablosunu oluşturur/senkronize eder, mevcut kullanıcıları aktarır ve RLS politikalarını kurar. Yerel ve yayınlanan adresleri Supabase Auth izin verilen yönlendirme URL’lerine ekleyin.
+2. Supabase’te `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) ve `admin_users` (`user_id`, `email`) tablolarının bulunduğunu doğrulayıp SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Dosya `user_profiles.username` sütununu ve benzersiz indeksini, giriş öncesi kullanıcı adını e-postaya çözen `resolve_login_email` RPC’sini, `user_fields.cameras` alanını ve kamera güncelleme RPC’sini ekler; mevcut kullanıcı profillerini de aktarır. Kullanıcı adı çözümleme fonksiyonu eşleşen e-postayı döndürdüğünden kullanıcı adlarını gizli bilgi kabul etmeyin. Yerel ve yayınlanan adresleri Supabase Auth izin verilen yönlendirme URL’lerine ekleyin.
 3. Proje klasöründe `python3 -m http.server 8000` gibi bir komutla HTTP/HTTPS sunucusu başlatın; HTML dosyasını doğrudan `file://` ile açmak tarayıcı CORS kısıtlamaları nedeniyle API çağrılarını engelleyebilir.
 4. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır. Kullanıcı kayıtları tamamlandıktan sonra Admin UUID/e-posta satırlarını Supabase’te `admin_users` tablosuna elle ekleyin; yalnızca bu hesaplar arazi atayıp silebilir.
 5. Bölgeyi değiştirin, koordinat girin veya haritaya tıklayarak yeni konum seçin; tahmin, iklim geçmişi ve toprak analizi otomatik yenilenir. Pilot bölgeler seçim listesinde korunur.
