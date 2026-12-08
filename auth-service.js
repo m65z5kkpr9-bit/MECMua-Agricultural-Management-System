@@ -48,6 +48,23 @@
     }
   }
 
+  function copyFieldGeojson(geojson) {
+    if (geojson === null || geojson === undefined) return null;
+    const feature = typeof geojson === 'string' ? JSON.parse(geojson) : geojson;
+    if (!feature || typeof feature !== 'object' || Array.isArray(feature)) {
+      throw new Error('Field geometry must be a GeoJSON object.');
+    }
+    if (feature.type !== 'Feature') return feature;
+
+    return {
+      ...feature,
+      properties: feature.properties && typeof feature.properties === 'object'
+        && !Array.isArray(feature.properties)
+        ? { ...feature.properties }
+        : {}
+    };
+  }
+
   window.MECMuaAuth = {
     get user() {
       return currentUser;
@@ -141,7 +158,7 @@
           field_name: field.field_name,
           latitude: field.latitude,
           longitude: field.longitude,
-          geojson_data: field.geojson_data ?? null,
+          geojson_data: copyFieldGeojson(field.geojson_data),
           rotation_plan: field.rotation_plan ?? null,
           cameras: field.cameras ?? []
         })

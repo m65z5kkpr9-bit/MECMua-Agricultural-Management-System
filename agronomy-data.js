@@ -186,6 +186,498 @@
     };
   }
 
+  function normalizeCadastralProperties(properties = {}) {
+    const aliases = {
+      il: ["il", "iladi", "province", "city"],
+      ilce: ["ilce", "ilceadi", "district", "county"],
+      mahalle: ["mahalle", "mahalleadi", "mahallekoy", "mahallekoyadi", "koy", "koyadi", "neighborhood", "village"],
+      ada_no: ["adano", "ada", "block", "blockno"],
+      parsel_no: ["parselno", "parsel", "parcel", "parcelno"]
+    };
+    const normalizedKey = key => String(key)
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ı/g, "i")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+    const result = { ...properties };
+
+    Object.entries(aliases).forEach(([canonical, names]) => {
+      const entries = Object.entries(properties);
+      const match = entries.find(([key, value]) =>
+        names.includes(normalizedKey(key)) && value !== null && value !== undefined
+      );
+      entries.forEach(([key]) => {
+        const normalized = normalizedKey(key);
+        if (names.includes(normalized) && normalized !== canonical) delete result[key];
+      });
+      if (match) result[canonical] = String(match[1]).trim();
+    });
+
+    return result;
+  }
+
+  function normalizeParcelFeature(input) {
+    let feature;
+    if (input?.type === "Feature") {
+      feature = input;
+    } else if (input?.type === "FeatureCollection") {
+      const features = (Array.isArray(input.features) ? input.features : []).filter(item =>
+        item?.type === "Feature" && ["Polygon", "MultiPolygon"].includes(item.geometry?.type)
+      );
+      if (features.length !== 1) {
+        throw new Error("GeoJSON must contain exactly one parcel feature.");
+      }
+      feature = features[0];
+    } else if (["Polygon", "MultiPolygon"].includes(input?.type)) {
+      feature = { type: "Feature", properties: {}, geometry: input };
+    } else {
+      throw new Error("GeoJSON must contain a Polygon or MultiPolygon parcel.");
+    }
+
+    if (!["Polygon", "MultiPolygon"].includes(feature.geometry?.type)) {
+      throw new Error("GeoJSON must contain a Polygon or MultiPolygon parcel.");
+    }
+
+    return {
+      ...feature,
+      properties: {
+        ...normalizeCadastralProperties(
+          feature.properties && typeof feature.properties === "object"
+            && !Array.isArray(feature.properties)
+            ? feature.properties
+            : {}
+        ),
+        tkgm_source: true
+      }
+    };
+  }
+
+  function closeLinearRing(ring) {
+    if (!Array.isArray(ring) || ring.length < 3) {
+      throw new Error("KML parcel boundary must contain at least three coordinates.");
+    }
+    const coordinates = ring.map(point => {
+      if (!Array.isArray(point) || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
+        throw new Error("KML parcel boundary contains invalid coordinates.");
+      }
+      return [point[0], point[1]];
+    });
+    const first = coordinates[0];
+    const last = coordinates[coordinates.length - 1];
+    if (first[0] !== last[0] || first[1] !== last[1]) coordinates.push([...first]);
+    if (coordinates.length < 4) {
+      throw new Error("KML parcel boundary must contain at least three distinct coordinates.");
+    }
+    return coordinates;
+  }
+
+  function parseKmlCoordinates(value) {
+    const points = String(value || "").trim().split(/\s+/).filter(Boolean).map(tuple => {
+      const [longitude, latitude] = tuple.split(",").map(Number);
+      if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
+        throw new Error("KML contains an invalid coordinate tuple.");
+      }
+      return [longitude, latitude];
+    });
+    return closeLinearRing(points);
+  }
+
+  function elementName(element) {
+    return (element.localName || element.nodeName || "").split(":").pop().toLowerCase();
+  }
+
+  function descendantsByName(parent, name) {
+    return Array.from(parent.getElementsByTagName("*"))
+      .filter(element => elementName(element) === name.toLowerCase());
+  }
+
+  function readKmlProperties(placemark) {
+    const properties = {};
+    descendantsByName(placemark, "name").slice(0, 1).forEach(element => {
+      properties.name = element.textContent.trim();
+    });
+    descendantsByName(placemark, "data").forEach(element => {
+      const name = element.getAttribute("name");
+      const value = descendantsByName(element, "value")[0]?.textContent.trim();
+      if (name && value) properties[name] = value;
+    });
+    descendantsByName(placemark, "simpledata").forEach(element => {
+      const name = element.getAttribute("name");
+      const value = element.textContent.trim();
+      if (name && value) properties[name] = value;
+    });
+    return normalizeCadastralProperties(properties);
+  }
+
+  function parseKmlParcel(text) {
+    if (typeof DOMParser !== "function") {
+      throw new Error("This browser does not support KML file parsing.");
+    }
+    const document = new DOMParser().parseFromString(text, "application/xml");
+    if (elementName(document.documentElement) === "parsererror"
+      || descendantsByName(document, "parsererror").length) {
+      throw new Error("KML file is not valid XML.");
+    }
+
+    const placemarks = descendantsByName(document, "placemark");
+    const parcelPlacemarks = placemarks.map(placemark => ({
+      placemark,
+      polygons: descendantsByName(placemark, "polygon")
+    })).filter(item => item.polygons.length);
+    if (parcelPlacemarks.length !== 1) {
+      throw new Error("KML must contain exactly one parcel Placemark.");
+    }
+
+    const { placemark, polygons } = parcelPlacemarks[0];
+    const polygonCoordinates = polygons.map(polygon => {
+      const rings = [];
+      const outerBoundaries = descendantsByName(polygon, "outerboundaryis");
+      const innerBoundaries = descendantsByName(polygon, "innerboundaryis");
+      const outerRing = outerBoundaries
+        .flatMap(boundary => descendantsByName(boundary, "coordinates"))[0];
+      if (outerRing) rings.push(parseKmlCoordinates(outerRing.textContent));
+      innerBoundaries.forEach(boundary => {
+        descendantsByName(boundary, "coordinates").forEach(element => {
+          rings.push(parseKmlCoordinates(element.textContent));
+        });
+      });
+      if (!rings.length) {
+        const fallback = descendantsByName(polygon, "coordinates")[0];
+        if (fallback) rings.push(parseKmlCoordinates(fallback.textContent));
+      }
+      if (!rings.length) throw new Error("KML polygon has no outer boundary coordinates.");
+      return rings;
+    });
+
+    const properties = {
+      ...readKmlProperties(placemark),
+      tkgm_source: true
+    };
+    return {
+      type: "Feature",
+      properties,
+      geometry: polygonCoordinates.length === 1
+        ? { type: "Polygon", coordinates: polygonCoordinates[0] }
+        : { type: "MultiPolygon", coordinates: polygonCoordinates }
+    };
+  }
+
+  function parseParcelFile(text, fileName) {
+    if (typeof text !== "string" || !text.trim()) {
+      throw new Error("The selected parcel file is empty.");
+    }
+    const contents = text.replace(/^\uFEFF/, "").trim();
+    const extension = String(fileName || "").split(".").pop().toLowerCase();
+    if (extension === "kml") return parseKmlParcel(contents);
+    if (extension !== "json" && extension !== "geojson") {
+      throw new Error("Select a .geojson, .json, or .kml file.");
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(contents);
+    } catch (error) {
+      throw new Error("GeoJSON file is not valid JSON.", { cause: error });
+    }
+    return normalizeParcelFeature(parsed);
+  }
+
+  function pixelDistanceToSegmentSquared(point, start, end) {
+    const dx = end[0] - start[0];
+    const dy = end[1] - start[1];
+    if (dx === 0 && dy === 0) {
+      return (point[0] - start[0]) ** 2 + (point[1] - start[1]) ** 2;
+    }
+    const ratio = clamp(
+      ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / (dx * dx + dy * dy),
+      0,
+      1
+    );
+    const nearestX = start[0] + ratio * dx;
+    const nearestY = start[1] + ratio * dy;
+    return (point[0] - nearestX) ** 2 + (point[1] - nearestY) ** 2;
+  }
+
+  function simplifyOpenPath(points, tolerance) {
+    if (points.length <= 2) return points.slice();
+    const keep = new Uint8Array(points.length);
+    keep[0] = 1;
+    keep[points.length - 1] = 1;
+    const stack = [[0, points.length - 1]];
+    const toleranceSquared = tolerance * tolerance;
+
+    while (stack.length) {
+      const [startIndex, endIndex] = stack.pop();
+      let farthestDistance = toleranceSquared;
+      let farthestIndex = -1;
+      for (let index = startIndex + 1; index < endIndex; index++) {
+        const distance = pixelDistanceToSegmentSquared(
+          points[index],
+          points[startIndex],
+          points[endIndex]
+        );
+        if (distance > farthestDistance) {
+          farthestDistance = distance;
+          farthestIndex = index;
+        }
+      }
+      if (farthestIndex !== -1) {
+        keep[farthestIndex] = 1;
+        stack.push([startIndex, farthestIndex], [farthestIndex, endIndex]);
+      }
+    }
+
+    return points.filter((_, index) => keep[index]);
+  }
+
+  function simplifyClosedPath(points, tolerance) {
+    if (points.length <= 3) return points.slice();
+    const closed = [...points, points[0]];
+    let splitIndex = 1;
+    let farthestDistance = 0;
+    for (let index = 1; index < points.length; index++) {
+      const dx = points[index][0] - points[0][0];
+      const dy = points[index][1] - points[0][1];
+      const distance = dx * dx + dy * dy;
+      if (distance > farthestDistance) {
+        farthestDistance = distance;
+        splitIndex = index;
+      }
+    }
+
+    const first = simplifyOpenPath(closed.slice(0, splitIndex + 1), tolerance);
+    const second = simplifyOpenPath(closed.slice(splitIndex), tolerance);
+    return [...first, ...second.slice(1, -1)];
+  }
+
+  function polygonPixelArea(points) {
+    return Math.abs(points.reduce((sum, point, index) => {
+      const next = points[(index + 1) % points.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0) / 2);
+  }
+
+  function addVerticesToMinimum(points, minimumVertices) {
+    const result = points.slice();
+    while (result.length < minimumVertices) {
+      let longestIndex = 0;
+      let longestDistance = -1;
+      for (let index = 0; index < result.length; index++) {
+        const start = result[index];
+        const end = result[(index + 1) % result.length];
+        const distance = (end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2;
+        if (distance > longestDistance) {
+          longestDistance = distance;
+          longestIndex = index;
+        }
+      }
+      const start = result[longestIndex];
+      const end = result[(longestIndex + 1) % result.length];
+      result.splice(longestIndex + 1, 0, [
+        (start[0] + end[0]) / 2,
+        (start[1] + end[1]) / 2
+      ]);
+    }
+    return result;
+  }
+
+  function traceLargestMaskBoundary(mask, width, height, maximumEdges) {
+    const edges = [];
+    const gridWidth = width + 1;
+    const addEdge = (startX, startY, endX, endY, direction) => {
+      if (edges.length >= maximumEdges) return false;
+      edges.push({
+        start: startY * gridWidth + startX,
+        end: endY * gridWidth + endX,
+        direction,
+        visited: false
+      });
+      return true;
+    };
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const index = y * width + x;
+        if (!mask[index]) continue;
+        if (y === 0 || !mask[index - width]) {
+          if (!addEdge(x, y, x + 1, y, 0)) return null;
+        }
+        if (x === width - 1 || !mask[index + 1]) {
+          if (!addEdge(x + 1, y, x + 1, y + 1, 1)) return null;
+        }
+        if (y === height - 1 || !mask[index + width]) {
+          if (!addEdge(x + 1, y + 1, x, y + 1, 2)) return null;
+        }
+        if (x === 0 || !mask[index - 1]) {
+          if (!addEdge(x, y + 1, x, y, 3)) return null;
+        }
+      }
+    }
+
+    const outgoing = new Map();
+    edges.forEach((edge, index) => {
+      const candidates = outgoing.get(edge.start) || [];
+      candidates.push(index);
+      outgoing.set(edge.start, candidates);
+    });
+
+    const loops = [];
+    for (let edgeIndex = 0; edgeIndex < edges.length; edgeIndex++) {
+      if (edges[edgeIndex].visited) continue;
+      const firstEdge = edges[edgeIndex];
+      const startVertex = firstEdge.start;
+      const loop = [];
+      let currentIndex = edgeIndex;
+
+      for (let step = 0; step <= edges.length; step++) {
+        const edge = edges[currentIndex];
+        if (!edge || edge.visited) break;
+        edge.visited = true;
+        loop.push([edge.start % gridWidth, Math.floor(edge.start / gridWidth)]);
+        if (edge.end === startVertex) break;
+
+        const options = (outgoing.get(edge.end) || []).filter(index => !edges[index].visited);
+        if (!options.length) break;
+        options.sort((first, second) => {
+          const turnRank = candidateIndex => {
+            const turn = (edges[candidateIndex].direction - edge.direction + 4) % 4;
+            return turn === 1 ? 0 : turn === 0 ? 1 : turn === 3 ? 2 : 3;
+          };
+          return turnRank(first) - turnRank(second);
+        });
+        currentIndex = options[0];
+      }
+
+      if (loop.length >= 4 && edges[currentIndex]?.end === startVertex) {
+        loops.push(loop);
+      }
+    }
+
+    return loops.sort((first, second) => polygonPixelArea(second) - polygonPixelArea(first))[0] || null;
+  }
+
+  function detectSatelliteRegion(imageData, seedX, seedY, options = {}) {
+    const { width, height, data } = imageData || {};
+    if (!Number.isInteger(width) || !Number.isInteger(height)
+      || width <= 0 || height <= 0 || !data || data.length < width * height * 4
+      || !Number.isFinite(seedX) || !Number.isFinite(seedY)) {
+      return { ok: false, reason: "invalid-image" };
+    }
+
+    const maxPixels = Math.max(100, Math.floor(options.maxPixels || 45000));
+    const maxRadius = Math.max(20, Math.floor(options.maxRadius || 180));
+    const minPixels = Math.max(20, Math.floor(options.minPixels || 120));
+    const tolerance = Math.max(1, Number(options.tolerance) || 32);
+    const minimumVertices = Math.max(3, Math.floor(options.minimumVertices || 8));
+    const maximumVertices = Math.max(minimumVertices, Math.floor(options.maximumVertices || 20));
+    const seedXInt = Math.floor(seedX);
+    const seedYInt = Math.floor(seedY);
+    if (seedXInt < 0 || seedYInt < 0 || seedXInt >= width || seedYInt >= height) {
+      return { ok: false, reason: "seed-outside-image" };
+    }
+
+    const averagedColorAt = (x, y) => {
+      const color = [0, 0, 0];
+      let samples = 0;
+      for (let sampleY = Math.max(0, y - 1); sampleY <= Math.min(height - 1, y + 1); sampleY++) {
+        for (let sampleX = Math.max(0, x - 1); sampleX <= Math.min(width - 1, x + 1); sampleX++) {
+          const index = (sampleY * width + sampleX) * 4;
+          if (data[index + 3] < 128) continue;
+          color[0] += data[index];
+          color[1] += data[index + 1];
+          color[2] += data[index + 2];
+          samples++;
+        }
+      }
+      return samples
+        ? color.map(value => value / samples)
+        : null;
+    };
+    const colorDistanceWithinTolerance = (x, y, color) => {
+      const candidate = averagedColorAt(x, y);
+      if (!candidate) return false;
+      const red = candidate[0] - color[0];
+      const green = candidate[1] - color[1];
+      const blue = candidate[2] - color[2];
+      return red * red + green * green + blue * blue <= tolerance * tolerance;
+    };
+
+    const seedColor = averagedColorAt(seedXInt, seedYInt);
+    if (!seedColor) return { ok: false, reason: "transparent-seed" };
+
+    const totalPixels = width * height;
+    const queueCapacity = Math.min(totalPixels, maxPixels * 5);
+    const queue = new Int32Array(queueCapacity);
+    const visited = new Uint8Array(totalPixels);
+    const mask = new Uint8Array(totalPixels);
+    const radiusSquared = maxRadius * maxRadius;
+    const enqueue = (x, y, state) => {
+      if (x < 0 || y < 0 || x >= width || y >= height) return;
+      const index = y * width + x;
+      if (visited[index]) return;
+      visited[index] = 1;
+      if (!colorDistanceWithinTolerance(x, y, seedColor)) return;
+      const distanceSquared = (x - seedXInt) ** 2 + (y - seedYInt) ** 2;
+      if (distanceSquared > radiusSquared) {
+        state.radiusExceeded = true;
+        return;
+      }
+      if (state.count >= maxPixels || state.tail >= queue.length) {
+        state.limitExceeded = true;
+        return;
+      }
+      mask[index] = 1;
+      state.count++;
+      queue[state.tail++] = index;
+    };
+
+    const state = { head: 0, tail: 0, count: 0, radiusExceeded: false, limitExceeded: false };
+    enqueue(seedXInt, seedYInt, state);
+    while (state.head < state.tail && !state.limitExceeded) {
+      const index = queue[state.head++];
+      const x = index % width;
+      const y = Math.floor(index / width);
+      enqueue(x, y - 1, state);
+      enqueue(x + 1, y, state);
+      enqueue(x, y + 1, state);
+      enqueue(x - 1, y, state);
+    }
+
+    if (state.limitExceeded || state.radiusExceeded) return { ok: false, reason: "region-too-large" };
+    if (state.count < minPixels) return { ok: false, reason: "region-too-small", pixelCount: state.count };
+
+    const boundary = traceLargestMaskBoundary(mask, width, height, 12000);
+    if (!boundary || boundary.length < 4) return { ok: false, reason: "boundary-too-complex" };
+
+    let simplified = simplifyClosedPath(boundary, 0.75);
+    if (simplified.length > maximumVertices) {
+      let low = 0.75;
+      let high = 24;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const middle = (low + high) / 2;
+        const candidate = simplifyClosedPath(boundary, middle);
+        if (candidate.length > maximumVertices) low = middle;
+        else {
+          high = middle;
+          simplified = candidate;
+        }
+      }
+    }
+    if (simplified.length > maximumVertices || simplified.length < 3) {
+      return { ok: false, reason: "boundary-too-complex", pixelCount: state.count };
+    }
+    simplified = addVerticesToMinimum(simplified, minimumVertices);
+
+    return {
+      ok: true,
+      points: simplified,
+      pixelCount: state.count,
+      boundaryPixelCount: boundary.length,
+      seedColor: seedColor.map(value => Math.round(value))
+    };
+  }
+
   function validateCamera(camera) {
     if (!camera || typeof camera !== "object") {
       throw new Error("Camera details are required.");
@@ -437,6 +929,9 @@
     fetchSoil,
     estimateNdvi,
     measureParcel,
+    parseParcelFile,
+    normalizeCadastralProperties,
+    detectSatelliteRegion,
     validateCamera,
     createWatermarkedImage
   });

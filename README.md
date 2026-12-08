@@ -23,7 +23,10 @@ The application has no custom backend server. Supabase provides authentication, 
 - **Map-based field view**
   - Map representing the field built with Leaflet
   - Area coordinates and field boundaries
-  - Flight path and drone movement simulation
+  - Drone scan lines are clipped to assigned GeoJSON parcel boundaries; use **Select Area** to draw a temporary rectangle or polygon
+  - **Magic Select** can detect a connected satellite-image color region from a map click; verify the result and edit its vertices, or use manual drawing if imagery access or boundary detection fails
+  - Unassigned custom coordinates use a compact ±0.0005° default flight area
+  - Assigned cadastral details (province, district, neighborhood, block, and parcel number) appear in the field view and PDF report
 
 - **Live meteorology and soil analysis**
   - Open-Meteo forecast data for current weather, surface soil moisture, daily precipitation, and FAO reference evapotranspiration
@@ -39,6 +42,7 @@ The application has no custom backend server. Supabase provides authentication, 
 - **Supabase accounts and admin-assigned fields**
   - Supabase Auth sign-up with a unique username and sign-in using username or email
   - Admins assign fields to registered accounts through the admin panel
+  - Import a single TKGM `.geojson`, `.json`, or `.kml` parcel in the admin panel; its boundary and cadastral details are stored in `geojson_data.properties` without a schema migration
   - Users can view only their assigned fields; field coordinates open the live map and analysis
   - Assigned-field HLS/MJPEG camera streams, watermarked frame downloads, and field-photo capture
   - Photo notes are stored in the current browser's IndexedDB; they are not uploaded to Supabase
@@ -68,7 +72,7 @@ The application has no custom backend server. Supabase provides authentication, 
 3. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
 4. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
 5. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
-6. Admins can open the assignment panel, select a registered user, enter coordinates or fill them from a map click, and assign a field. Users sign in to view their assigned fields. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
+6. Admins can open the assignment panel, select a registered user, import a TKGM GeoJSON/KML parcel or draw its boundary, review the detected cadastral details, and assign the field. Users see assigned cadastral references on the map and in PDF reports. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
 
 ## Project Structure
 
@@ -173,7 +177,9 @@ Uygulamanın özel bir backend sunucusu yoktur. Kimlik doğrulama, atanan arazi 
 - Harita tabanlı arazi görünümü
   - Leaflet kullanılarak tarlayı temsil eden harita
   - Alan koordinatları ve tarla sınırları
-  - Uçuş rotası ve drone hareket simülasyonu
+  - Drone tarama çizgileri atanan GeoJSON parsel sınırları içinde kırpılır; **Alan Seç** ile geçici dikdörtgen veya poligon çizilebilir
+  - **Sihirli Seçim**, harita tıklamasından bitişik uydu görüntüsü renk bölgesini algılar; sonucu kontrol edip köşeleri düzenleyin, karo/piksel erişimi veya algılama başarısızsa manuel çizimi kullanın
+  - Atanmamış özel koordinatlarda ±0.0005° kompakt varsayılan uçuş alanı kullanılır
 
 - Canlı meteoroloji ve toprak analizi
   - Open-Meteo ile anlık hava, yüzey toprak nemi, günlük yağış ve FAO referans evapotranspirasyonu
@@ -189,7 +195,9 @@ Uygulamanın özel bir backend sunucusu yoktur. Kimlik doğrulama, atanan arazi 
 - Supabase hesapları ve yönetici tarafından atanan araziler
   - Benzersiz kullanıcı adıyla kayıt; kullanıcı adı veya e-posta ile Supabase Auth girişi
   - Admin panelinden kayıtlı kullanıcılara arazi atama ve atamaları silme
+  - Admin panelinden TKGM `.geojson`, `.json` veya `.kml` parsel dosyası içe aktarma; sınır ve kadastro künyesi ek SQL migration olmadan `geojson_data.properties` içinde saklanır
   - Kullanıcıların yalnızca kendilerine atanmış arazileri ve canlı analizleri görüntülemesi
+  - Atanan parselin il/ilçe/mahalle, ada ve parsel bilgilerini harita görünümünde ve PDF raporunda gösterme
   - Atanan parsele HLS/MJPEG kamera ekleme, filigranlı kare indirme ve saha fotoğrafı çekme
   - Fotoğraf notları mevcut tarayıcının IndexedDB alanında saklanır; Supabase'e yüklenmez
 
@@ -218,7 +226,7 @@ Kullanım
 3. Proje klasöründe `python3 -m http.server 8000` gibi bir komutla HTTP/HTTPS sunucusu başlatın; HTML dosyasını doğrudan `file://` ile açmak tarayıcı CORS kısıtlamaları nedeniyle API çağrılarını engelleyebilir.
 4. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır. Kullanıcı kayıtları tamamlandıktan sonra Admin UUID/e-posta satırlarını Supabase’te `admin_users` tablosuna elle ekleyin; yalnızca bu hesaplar arazi atayıp silebilir.
 5. Bölgeyi değiştirin, koordinat girin veya haritaya tıklayarak yeni konum seçin; tahmin, iklim geçmişi ve toprak analizi otomatik yenilenir. Pilot bölgeler seçim listesinde korunur.
-6. Admin panelinden kullanıcı seçip koordinat girebilir veya haritaya tıklayarak koordinatları doldurabilir ve arazi atayabilirsiniz. Kullanıcılar giriş yaptıklarında kendilerine atanan arazileri görür. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
+6. Admin panelinden kullanıcı seçip TKGM GeoJSON/KML parsel dosyası içe aktarabilir veya sınırı çizerek arazi atayabilirsiniz. Dosyadaki kadastro künyesi otomatik doldurulur; kullanıcılar bu bilgileri haritada ve PDF raporunda görür. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
 
 Yapı
 

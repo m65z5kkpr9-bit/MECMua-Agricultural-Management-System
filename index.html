@@ -373,6 +373,47 @@
       gap: 12px;
     }
 
+    .admin-cadastre-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .admin-tkgm-upload {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-tkgm-upload input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .admin-tkgm-upload input[type="file"]:focus-visible + label {
+      outline: 2px solid var(--copper-accent);
+      outline-offset: 2px;
+    }
+
+    .admin-tkgm-status {
+      flex: 1 1 220px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .admin-tkgm-status.error { color: var(--terracotta); }
+
+    .cadastre-info {
+      color: var(--earth-mid);
+      font-weight: 700;
+    }
+
     .admin-field {
       display: grid;
       gap: 5px;
@@ -854,6 +895,9 @@
       .two-col-grid {
         grid-template-columns: 1fr;
       }
+      .admin-cadastre-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 640px) {
@@ -864,6 +908,9 @@
       .admin-field-grid,
       .admin-assignment-row {
         grid-template-columns: 1fr;
+      }
+      .admin-cadastre-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .admin-panel-header,
       .admin-section-header {
@@ -1074,6 +1121,95 @@
     .btn-drone:hover { background-color: var(--earth-mid); }
     .btn-drone.is-paused { background-color: var(--terracotta); }
     .btn-drone.is-done { background-color: var(--earth-deep); }
+
+    .drone-area-picker {
+      position: relative;
+    }
+
+    .btn-drone-area {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--earth-box);
+      color: var(--ink-dark);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-drone-area:hover { background: #E8D5B5; }
+
+    .btn-magic-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      color: var(--earth-deep);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border: 1px solid var(--patina-border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-magic-select:hover { background: #E8D5B5; }
+    .btn-magic-select.is-active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    #map.magic-selection-active,
+    #map.magic-selection-active * {
+      cursor: crosshair !important;
+    }
+
+    .drone-area-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 1200;
+      min-width: 180px;
+      padding: 6px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 8px;
+      background: var(--bg-parchment);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .drone-area-menu button {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-dark);
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .drone-area-menu button:hover { background: #E8D5B5; }
+
+    .drone-area-status {
+      display: block;
+      flex-basis: 100%;
+      padding: 4px 8px;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .drone-area-status:empty { display: none; }
+    .drone-area-status.is-error { color: var(--terracotta); }
+    .drone-area-status.is-success { color: var(--patina-green); }
 
     .btn-operator {
       display: inline-flex;
@@ -1697,6 +1833,7 @@
         </div>
         <h1 class="brand-serif" style="font-size:20px;color:#1C2B22;line-height:1.2;" id="printMainTitle">MECMua Tarımsal Saha ve Uydu Analiz Raporu</h1>
         <p style="font-size:12px;color:#646B66;margin-top:4px;" id="printRegionSubtitle">Bölge Analizi</p>
+        <p style="font-size:11px;color:#3D6B4F;margin-top:3px;font-weight:700;" id="printCadastre" hidden></p>
       </div>
     </div>
     <div style="text-align:right;font-size:12px;color:#646B66;flex-shrink:0;">
@@ -1729,6 +1866,35 @@
             <span id="adminFieldNameLabel">Tarla adı</span>
             <input class="form-control" id="adminFieldName" type="text" maxlength="120" required>
           </label>
+        </div>
+        <div class="admin-tkgm-upload">
+          <input id="tkgmParcelFile" type="file" accept=".geojson,.json,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml" onchange="importTkgmParcelFile(event)">
+          <label class="btn-coordinate" id="tkgmUploadLabel" for="tkgmParcelFile">TKGM Parsel Dosyası Yükle (.geojson / .json / .kml)</label>
+          <span class="admin-tkgm-status" id="tkgmUploadStatus" role="status" aria-live="polite"></span>
+        </div>
+        <div class="admin-cadastre-grid">
+          <label class="admin-field" for="adminIl">
+            <span id="adminIlLabel">İl</span>
+            <input class="form-control" id="adminIl" type="text" maxlength="100">
+          </label>
+          <label class="admin-field" for="adminIlce">
+            <span id="adminIlceLabel">İlçe</span>
+            <input class="form-control" id="adminIlce" type="text" maxlength="100">
+          </label>
+          <label class="admin-field" for="adminMahalle">
+            <span id="adminMahalleLabel">Mahalle/Köy</span>
+            <input class="form-control" id="adminMahalle" type="text" maxlength="120">
+          </label>
+          <label class="admin-field" for="adminAdaNo">
+            <span id="adminAdaNoLabel">Ada No</span>
+            <input class="form-control" id="adminAdaNo" type="text" maxlength="40">
+          </label>
+          <label class="admin-field" for="adminParselNo">
+            <span id="adminParselNoLabel">Parsel No</span>
+            <input class="form-control" id="adminParselNo" type="text" maxlength="40">
+          </label>
+        </div>
+        <div class="admin-field-grid">
           <label class="admin-field" for="adminLatitude">
             <span id="adminLatitudeLabel">Enlem (Latitude)</span>
             <input class="form-control" id="adminLatitude" type="number" min="35.8" max="42.2" step="any" required>
@@ -1814,6 +1980,7 @@
               <i data-lucide="radar" style="width:20px;height:20px;color:#3D6B4F;"></i>
               <span id="mapTitle">Uydu & İHA Telemetrisi</span>
             </h2>
+            <p class="section-sub cadastre-info hidden" id="mapCadastre"></p>
             <p class="section-sub" id="mapCoords">Koordinat yükleniyor...</p>
             <form class="coordinate-picker no-print" novalidate onsubmit="submitCoordinates(event)">
               <div class="coordinate-field">
@@ -1834,6 +2001,22 @@
               <i data-lucide="play" style="width:14px;height:14px;"></i>
               <span id="btnStartDroneText">İlaçlama Dronunu Başlat</span>
             </button>
+            <div class="drone-area-picker">
+              <button type="button" class="btn-drone-area" id="btnSelectDroneArea" aria-expanded="false" onclick="toggleDroneAreaMenu()">
+                <i data-lucide="square-dashed-mouse-pointer" style="width:14px;height:14px;"></i>
+                <span id="btnSelectDroneAreaLabel">Alan Seç</span>
+              </button>
+              <div id="droneAreaMenu" class="drone-area-menu hidden">
+                <button type="button" id="drawDroneRectangle" onclick="beginDroneAreaDrawing('rectangle')">Dikdörtgen çiz</button>
+                <button type="button" id="drawDronePolygon" onclick="beginDroneAreaDrawing('polygon')">Poligon çiz</button>
+                <button type="button" id="restoreDroneArea" onclick="restoreDefaultDroneArea()">Parsel / varsayılan alan</button>
+              </div>
+            </div>
+            <button type="button" class="btn-magic-select" id="btnMagicSelection" aria-pressed="false" onclick="toggleMagicSelection()">
+              <i data-lucide="wand-sparkles" style="width:14px;height:14px;"></i>
+              <span id="btnMagicSelectionLabel">Sihirli Seçim</span>
+            </button>
+            <span id="droneAreaStatus" class="drone-area-status" role="status" aria-live="polite"></span>
             <button onclick="resetDrone()" class="btn-reset" id="btnResetDrone" title="Dronu Üsse Döndür">
               <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i>
             </button>
@@ -2121,6 +2304,9 @@
         east: "D",
         areaLabel: "Alan",
         areaUnit: "Dekar",
+        cadastrePrefix: "Kadastro:",
+        cadastreBlockLabel: "Ada:",
+        cadastreParcelLabel: "Parsel:",
         areaSquareMeters: "m²",
         drawParcel: "Parsel Sınırını Çiz (Poligon)",
         clearParcel: "Çizimi Temizle",
@@ -2182,6 +2368,23 @@
         btnPauseDrone: "Dronu Duraklat",
         btnResumeDrone: "Devam Et",
         btnDoneDrone: "Operasyon Tamamlandı",
+        btnSelectDroneArea: "Alan Seç",
+        droneRectangle: "Dikdörtgen çiz",
+        dronePolygon: "Poligon çiz",
+        droneRestoreArea: "Parsel / varsayılan alan",
+        droneDrawUnavailable: "Drone alanı çizim aracı yüklenemedi.",
+        droneDrawHint: "Haritada drone çalışma alanını çizin.",
+        droneAreaReady: "Drone çalışma alanı güncellendi.",
+        droneAreaInvalid: "Çizilen alan geçerli bir poligon değil.",
+        droneRouteUnavailable: "Bu alan için güvenli bir tarama rotası oluşturulamadı.",
+        magicSelection: "Sihirli Seçim",
+        magicSelectHint: "Sınırlarını otomatik çıkarmak istediğiniz tarlanın ortasına tıklayın.",
+        magicSelectRunning: "Uydu görüntüsünde tarla sınırı aranıyor…",
+        magicSelectSuccess: "Tarla algılandı: {area} Dekar. Köşeleri düzenleyebilirsiniz.",
+        magicSelectFailure: "Tarla sınırı net algılanamadı. Alan Seç > Poligon çiz aracını kullanın.",
+        magicSelectTileFailure: "Uydu karoları piksel okumaya izin vermiyor olabilir. Alan Seç > Poligon çiz aracını kullanın.",
+        magicSelectLarge: "Algılanan renk alanı çok geniş veya sınırı belirsiz. Haritayı yakınlaştırıp tekrar deneyin ya da Alan Seç > Poligon çiz aracını kullanın.",
+        magicSelectComplex: "Tarla sınırı çok karmaşık algılandı. Alan Seç > Poligon çiz aracını kullanın.",
         btnResetTitle: "Dronu Üsse Döndür",
         hudStatus: "AGRAS T40 OTONOM UÇUŞTA",
         hudAlt: "İrtifa",
@@ -2263,6 +2466,14 @@
           adminPanelDescription: "Kayıtlı kullanıcılara tarla koordinatı atayın.",
           adminUser: "Kullanıcı",
           adminFieldName: "Tarla adı",
+          tkgmUpload: "TKGM Parsel Dosyası Yükle (.geojson / .json / .kml)",
+          il: "İl",
+          ilce: "İlçe",
+          mahalle: "Mahalle/Köy",
+          adaNo: "Ada No",
+          parselNo: "Parsel No",
+          tkgmImportSuccess: "Parsel içe aktarıldı.",
+          tkgmImportError: "Dosya içe aktarılamadı:",
           adminLatitude: "Enlem (Latitude)",
           adminLongitude: "Boylam (Longitude)",
           fillCoordinates: "Haritadan Seçilen Koordinatı Doldur",
@@ -2312,6 +2523,9 @@
         east: "E",
         areaLabel: "Area",
         areaUnit: "Decares",
+        cadastrePrefix: "Cadastre:",
+        cadastreBlockLabel: "Block:",
+        cadastreParcelLabel: "Parcel:",
         areaSquareMeters: "m²",
         drawParcel: "Draw Parcel Boundary (Polygon)",
         clearParcel: "Clear Drawing",
@@ -2373,6 +2587,23 @@
         btnPauseDrone: "Pause Drone",
         btnResumeDrone: "Resume Flight",
         btnDoneDrone: "Operation Completed",
+        btnSelectDroneArea: "Select Area",
+        droneRectangle: "Draw rectangle",
+        dronePolygon: "Draw polygon",
+        droneRestoreArea: "Parcel / default area",
+        droneDrawUnavailable: "Drone area drawing tools could not be loaded.",
+        droneDrawHint: "Draw the drone work area on the map.",
+        droneAreaReady: "Drone work area updated.",
+        droneAreaInvalid: "The drawn area is not a valid polygon.",
+        droneRouteUnavailable: "A safe scan route could not be created for this area.",
+        magicSelection: "Magic Select",
+        magicSelectHint: "Click the center of the field whose boundary you want to detect.",
+        magicSelectRunning: "Detecting a field boundary from satellite imagery…",
+        magicSelectSuccess: "Field detected: {area} decares. You can edit its corners.",
+        magicSelectFailure: "The field boundary was unclear. Use Select Area > Draw polygon.",
+        magicSelectTileFailure: "Satellite tiles may block pixel reading. Use Select Area > Draw polygon.",
+        magicSelectLarge: "The detected color region is too large or unclear. Zoom in and retry, or use Select Area > Draw polygon.",
+        magicSelectComplex: "The field boundary was too complex to detect. Use Select Area > Draw polygon.",
         btnResetTitle: "Return Drone to Base",
         hudStatus: "AGRAS T40 AUTONOMOUS FLIGHT",
         hudAlt: "Altitude",
@@ -2454,6 +2685,14 @@
           adminPanelDescription: "Assign field coordinates to registered users.",
           adminUser: "User",
           adminFieldName: "Field name",
+          tkgmUpload: "Upload TKGM Parcel File (.geojson / .json / .kml)",
+          il: "Province",
+          ilce: "District",
+          mahalle: "Neighborhood / Village",
+          adaNo: "Block No.",
+          parselNo: "Parcel No.",
+          tkgmImportSuccess: "Parcel imported.",
+          tkgmImportError: "Could not import file:",
           adminLatitude: "Latitude",
           adminLongitude: "Longitude",
           fillCoordinates: "Fill from Selected Map Coordinates",
@@ -2804,14 +3043,23 @@
       attributionControl: false
     }).setView(regionsData.icanadolu.coords, regionsData.icanadolu.zoom);
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      crossOrigin: 'anonymous'
+    }).addTo(map);
 
     let fieldPolygon = null;
     let adminParcelLayer = null;
     let adminParcelGeojson = null;
     let adminParcelMeasurement = null;
+    let adminTkgmSource = false;
     let parcelDrawHandler = null;
     let parcelDrawingActive = false;
+    let droneAreaDrawHandler = null;
+    let droneAreaDrawingActive = false;
+    let droneAreaLayer = null;
+    let manualDroneAreaGeojson = null;
+    let activeCustomPolygon = null;
+    let magicSelectionActive = false;
     let suppressMapClickUntil = 0;
     let ndviLayer = null;
     let ndviLayerEnabled = false;
@@ -2916,6 +3164,11 @@
 
       updateAuthLabels();
       updateDroneButtonLabel();
+      document.getElementById('btnSelectDroneAreaLabel').textContent = t.btnSelectDroneArea;
+      document.getElementById('btnMagicSelectionLabel').textContent = t.magicSelection;
+      document.getElementById('drawDroneRectangle').textContent = t.droneRectangle;
+      document.getElementById('drawDronePolygon').textContent = t.dronePolygon;
+      document.getElementById('restoreDroneArea').textContent = t.droneRestoreArea;
       renderRegionUI(currentRegionKey);
       renderLiveDiagnostics();
       renderDataPanels();
@@ -2936,6 +3189,12 @@
       document.getElementById('adminPanelDescription').textContent = t.adminPanelDescription;
       document.getElementById('adminUserLabel').textContent = t.adminUser;
       document.getElementById('adminFieldNameLabel').textContent = t.adminFieldName;
+      document.getElementById('tkgmUploadLabel').textContent = t.tkgmUpload;
+      document.getElementById('adminIlLabel').textContent = t.il;
+      document.getElementById('adminIlceLabel').textContent = t.ilce;
+      document.getElementById('adminMahalleLabel').textContent = t.mahalle;
+      document.getElementById('adminAdaNoLabel').textContent = t.adaNo;
+      document.getElementById('adminParselNoLabel').textContent = t.parselNo;
       document.getElementById('adminLatitudeLabel').textContent = t.adminLatitude;
       document.getElementById('adminLongitudeLabel').textContent = t.adminLongitude;
       document.getElementById('fillAdminCoordinates').textContent = t.fillCoordinates;
@@ -3002,39 +3261,138 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function generateFlightWaypoints(polyCoords) {
-      const minLat = Math.min(...polyCoords.map(c => c[0])) + 0.00025;
-      const maxLat = Math.max(...polyCoords.map(c => c[0])) - 0.00025;
-      const minLng = Math.min(...polyCoords.map(c => c[1])) + 0.00025;
-      const maxLng = Math.max(...polyCoords.map(c => c[1])) - 0.00025;
-
-      const rows = 6;
-      const latStep = (maxLat - minLat) / rows;
-      const waypoints = [];
-
-      for (let i = 0; i <= rows; i++) {
-        const lat = maxLat - (i * latStep);
-        if (i % 2 === 0) {
-          waypoints.push([lat, minLng], [lat, maxLng]);
-        } else {
-          waypoints.push([lat, maxLng], [lat, minLng]);
-        }
+    function getPolygonParts(geojson, result = []) {
+      const normalized = normalizeGeojson(geojson);
+      if (!normalized) return result;
+      if (normalized.type === 'FeatureCollection') {
+        normalized.features.forEach(feature => getPolygonParts(feature, result));
+        return result;
       }
 
-      const smoothPoints = [];
-      for (let i = 0; i < waypoints.length - 1; i++) {
-        const start = waypoints[i];
-        const end = waypoints[i + 1];
-        const steps = 15;
-        for (let s = 0; s < steps; s++) {
-          const t = s / steps;
-          smoothPoints.push([
-            start[0] + (end[0] - start[0]) * t,
-            start[1] + (end[1] - start[1]) * t
-          ]);
+      const geometry = normalized.type === 'Feature' ? normalized.geometry : normalized;
+      if (geometry?.type === 'Polygon') result.push(geometry.coordinates);
+      if (geometry?.type === 'MultiPolygon') result.push(...geometry.coordinates);
+      return result;
+    }
+
+    function pointInRing(longitude, latitude, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        const cross = (longitude - xi) * (yj - yi) - (latitude - yi) * (xj - xi);
+        const onSegment = Math.abs(cross) < 1e-10
+          && longitude >= Math.min(xi, xj) - 1e-10
+          && longitude <= Math.max(xi, xj) + 1e-10
+          && latitude >= Math.min(yi, yj) - 1e-10
+          && latitude <= Math.max(yi, yj) + 1e-10;
+        if (onSegment) return true;
+
+        const crossesLatitude = (yi > latitude) !== (yj > latitude);
+        if (crossesLatitude && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi) {
+          inside = !inside;
         }
       }
-      return { raw: waypoints, smooth: smoothPoints };
+      return inside;
+    }
+
+    function pointInFlightArea(latitude, longitude, polygons) {
+      return polygons.some(rings => rings.length > 0
+        && pointInRing(longitude, latitude, rings[0])
+        && !rings.slice(1).some(ring => pointInRing(longitude, latitude, ring)));
+    }
+
+    function scanlineIntervals(rings, latitude) {
+      const intersections = [];
+      rings.forEach(ring => {
+        for (let i = 0; i < ring.length; i++) {
+          const start = ring[i];
+          const end = ring[(i + 1) % ring.length];
+          if ((start[1] > latitude) === (end[1] > latitude)) continue;
+          intersections.push(start[0] + ((latitude - start[1]) * (end[0] - start[0])) / (end[1] - start[1]));
+        }
+      });
+
+      intersections.sort((a, b) => a - b);
+      const intervals = [];
+      for (let i = 0; i + 1 < intersections.length; i += 2) {
+        if (intersections[i + 1] - intersections[i] > 1e-10) {
+          intervals.push([intersections[i], intersections[i + 1]]);
+        }
+      }
+      return intervals;
+    }
+
+    function distanceBetweenLatLngs(start, end) {
+      const averageLatitude = ((start[0] + end[0]) / 2) * Math.PI / 180;
+      const northMeters = (end[0] - start[0]) * 111320;
+      const eastMeters = (end[1] - start[1]) * 111320 * Math.cos(averageLatitude);
+      return Math.hypot(northMeters, eastMeters);
+    }
+
+    function connectorStaysInside(start, end, polygons) {
+      const steps = Math.min(300, Math.max(2, Math.ceil(distanceBetweenLatLngs(start, end) / 5)));
+      for (let step = 0; step <= steps; step++) {
+        const ratio = step / steps;
+        const latitude = start[0] + (end[0] - start[0]) * ratio;
+        const longitude = start[1] + (end[1] - start[1]) * ratio;
+        if (!pointInFlightArea(latitude, longitude, polygons)) return false;
+      }
+      return true;
+    }
+
+    function appendFlightLine(points, start, end) {
+      const steps = Math.min(120, Math.max(2, Math.ceil(distanceBetweenLatLngs(start, end) / 20)));
+      for (let step = 1; step <= steps; step++) {
+        const ratio = step / steps;
+        points.push([
+          start[0] + (end[0] - start[0]) * ratio,
+          start[1] + (end[1] - start[1]) * ratio
+        ]);
+      }
+    }
+
+    function generateFlightWaypoints(geojson) {
+      const polygons = getPolygonParts(geojson);
+      const allCoordinates = polygons.flat(2);
+      if (!allCoordinates.length) return { raw: [], smooth: [] };
+
+      const latitudes = allCoordinates.map(coordinate => coordinate[1]);
+      const minLat = Math.min(...latitudes);
+      const maxLat = Math.max(...latitudes);
+      const fieldHeightMeters = (maxLat - minLat) * 111320;
+      const rows = Math.max(4, Math.min(40, Math.ceil(fieldHeightMeters / 20)));
+      const raw = [];
+      const smooth = [];
+      let previousEnd = null;
+
+      for (let row = 1; row <= rows; row++) {
+        const latitude = minLat + ((maxLat - minLat) * row) / (rows + 1) + 2e-10;
+        const intervals = polygons
+          .flatMap(polygon => scanlineIntervals(polygon, latitude))
+          .sort((a, b) => a[0] - b[0]);
+        if (row % 2 === 0) intervals.reverse();
+
+        intervals.forEach(([west, east]) => {
+          const insetLongitude = 1.5 / (111320 * Math.max(0.01, Math.cos(latitude * Math.PI / 180)));
+          if (east - west <= insetLongitude * 2) return;
+          const start = [latitude, row % 2 === 0 ? east - insetLongitude : west + insetLongitude];
+          const end = [latitude, row % 2 === 0 ? west + insetLongitude : east - insetLongitude];
+          raw.push([start, end]);
+
+          if (!previousEnd) {
+            smooth.push(start);
+          } else if (connectorStaysInside(previousEnd, start, polygons)) {
+            appendFlightLine(smooth, previousEnd, start);
+          } else {
+            smooth.push(start);
+          }
+          appendFlightLine(smooth, start, end);
+          previousEnd = end;
+        });
+      }
+
+      return { raw, smooth };
     }
 
     function evaluateAndRenderRules() {
@@ -3133,6 +3491,52 @@
         console.error('Could not measure parcel geometry:', error);
         return null;
       }
+    }
+
+    function getAdminCadastralProperties() {
+      const inputs = {
+        il: 'adminIl',
+        ilce: 'adminIlce',
+        mahalle: 'adminMahalle',
+        ada_no: 'adminAdaNo',
+        parsel_no: 'adminParselNo'
+      };
+      return Object.fromEntries(Object.entries(inputs)
+        .map(([key, id]) => [key, document.getElementById(id).value.trim()])
+        .filter(([, value]) => value));
+    }
+
+    function fillAdminCadastralForm(properties = {}) {
+      const normalized = MECMuaAgriData.normalizeCadastralProperties(properties);
+      const inputs = {
+        il: 'adminIl',
+        ilce: 'adminIlce',
+        mahalle: 'adminMahalle',
+        ada_no: 'adminAdaNo',
+        parsel_no: 'adminParselNo'
+      };
+      Object.entries(inputs).forEach(([key, id]) => {
+        document.getElementById(id).value = normalized[key] || '';
+      });
+    }
+
+    function cadastralSummary(geojson) {
+      if (!geojson) return '';
+      const feature = normalizeGeojson(geojson);
+      const properties = MECMuaAgriData.normalizeCadastralProperties(feature?.properties || {});
+      const ada = properties.ada_no || '';
+      const parsel = properties.parsel_no || '';
+      if (!ada && !parsel) return '';
+
+      const t = uiTranslations[currentLang];
+      const locality = [properties.il, properties.ilce, properties.mahalle]
+        .filter(Boolean)
+        .join(' / ');
+      const parcelDetails = [
+        ada ? `${t.cadastreBlockLabel} ${ada}` : '',
+        parsel ? `${t.cadastreParcelLabel} ${parsel}` : ''
+      ].filter(Boolean).join(' • ');
+      return `${t.cadastrePrefix} ${locality ? `${locality} • ` : ''}${parcelDetails}`;
     }
 
     function getCurrentParcelMeasurement() {
@@ -3581,10 +3985,14 @@
       const parcelAreaText = parcel
         ? ` • ${t.areaLabel}: ${formatAgriNumber(parcel.areaDecares, 2)} ${t.areaUnit}`
         : '';
+      const cadastralText = cadastralSummary(activeAssignedField?.geojson_data);
 
       document.getElementById('mapTitle').textContent = isCustomLocation
         ? `${activeAssignedField?.field_name || t.selectedLocation} - ${locData.name} - ${t.mapSuffix}`
         : `${locData.name} - ${t.mapSuffix}`;
+      const mapCadastre = document.getElementById('mapCadastre');
+      mapCadastre.textContent = cadastralText;
+      mapCadastre.classList.toggle('hidden', !cadastralText);
       const locationText = `${t.coordsLabel}: ${latitude.toFixed(5)}° ${t.north}, ${longitude.toFixed(5)}° ${t.east}`;
       document.getElementById('mapCoords').textContent = isCustomLocation
         ? `${locationText} • ${activeAssignedField?.field_name || t.selectedLocation}${parcelAreaText} • ${t.selectOnMap}`
@@ -3594,6 +4002,9 @@
       document.getElementById('printRegionSubtitle').textContent = isCustomLocation
         ? `${activeAssignedField?.field_name || locData.name}${parcelAreaText} | ${locationText}`
         : `${locData.name} | ${t.areaLabel}: ${baseData.areaNum} ${t.areaUnit}`;
+      const printCadastre = document.getElementById('printCadastre');
+      printCadastre.textContent = cadastralText;
+      printCadastre.hidden = !cadastralText;
 
       document.getElementById('soilBadge').textContent = locData.soilBadge;
       document.getElementById('currentCrop').textContent = locData.currentCrop;
@@ -3608,6 +4019,283 @@
       renderDataPanels();
     }
 
+    function renderDroneRoute(geojson) {
+      resetDrone();
+      if (flightPathLine) map.removeLayer(flightPathLine);
+      if (droneMarker) map.removeLayer(droneMarker);
+
+      currentWaypoints = [];
+      const route = generateFlightWaypoints(geojson);
+      if (!route.smooth.length) {
+        document.getElementById('droneAreaStatus').textContent =
+          uiTranslations[currentLang].droneRouteUnavailable;
+        return false;
+      }
+      currentWaypoints = route.smooth;
+      flightPathLine = L.polyline(route.raw, {
+        color: '#F6F5F0',
+        weight: 2,
+        dashArray: '6, 8',
+        opacity: 0.85
+      }).addTo(map);
+      droneMarker = L.marker(currentWaypoints[0], { icon: droneIcon }).addTo(map);
+      return true;
+    }
+
+    function removeManualDroneAreaLayer() {
+      if (droneAreaLayer && map.hasLayer(droneAreaLayer)) map.removeLayer(droneAreaLayer);
+      droneAreaLayer = null;
+      manualDroneAreaGeojson = null;
+      activeCustomPolygon = null;
+    }
+
+    function stopDroneAreaDrawing() {
+      if (droneAreaDrawHandler) {
+        droneAreaDrawHandler.disable();
+        droneAreaDrawHandler = null;
+      }
+      droneAreaDrawingActive = false;
+      document.getElementById('droneAreaMenu').classList.add('hidden');
+      document.getElementById('btnSelectDroneArea').setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleDroneAreaMenu() {
+      const menu = document.getElementById('droneAreaMenu');
+      const button = document.getElementById('btnSelectDroneArea');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      button.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function setMagicSelectionActive(active) {
+      magicSelectionActive = active;
+      const button = document.getElementById('btnMagicSelection');
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      map.getContainer().classList.toggle('magic-selection-active', active);
+    }
+
+    function toggleMagicSelection() {
+      const status = document.getElementById('droneAreaStatus');
+      if (magicSelectionActive) {
+        setMagicSelectionActive(false);
+        status.className = 'drone-area-status';
+        status.textContent = '';
+        return;
+      }
+
+      stopParcelDrawing();
+      stopDroneAreaDrawing();
+      setMagicSelectionActive(true);
+      status.className = 'drone-area-status';
+      status.textContent = uiTranslations[currentLang].magicSelectHint;
+    }
+
+    function captureVisibleSatelliteImage() {
+      const container = map.getContainer();
+      const bounds = container.getBoundingClientRect();
+      const width = Math.floor(container.clientWidth);
+      const height = Math.floor(container.clientHeight);
+      if (!width || !height) throw new Error('Map viewport is not available.');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) throw new Error('Could not create an image canvas.');
+
+      const tilePane = map.getPane('tilePane');
+      const tiles = tilePane ? tilePane.querySelectorAll('img.leaflet-tile') : [];
+      let drawnTiles = 0;
+      tiles.forEach(tile => {
+        if (!tile.complete || !tile.naturalWidth) return;
+        const tileBounds = tile.getBoundingClientRect();
+        const x = tileBounds.left - bounds.left;
+        const y = tileBounds.top - bounds.top;
+        if (x + tileBounds.width <= 0 || y + tileBounds.height <= 0
+          || x >= width || y >= height) return;
+        context.drawImage(tile, x, y, tileBounds.width, tileBounds.height);
+        drawnTiles++;
+      });
+
+      if (!drawnTiles) {
+        const error = new Error('No visible satellite tiles are ready.');
+        error.name = 'TileUnavailableError';
+        throw error;
+      }
+      return context.getImageData(0, 0, width, height);
+    }
+
+    function setMagicSelectionError(message, error = null) {
+      if (error) console.error('Magic field selection failed:', error);
+      setMagicSelectionActive(false);
+      const status = document.getElementById('droneAreaStatus');
+      status.className = 'drone-area-status is-error';
+      status.textContent = message;
+      document.getElementById('droneAreaMenu').classList.remove('hidden');
+      document.getElementById('btnSelectDroneArea').setAttribute('aria-expanded', 'true');
+    }
+
+    function enableCustomPolygonEditing(layer, feature) {
+      const polygon = layer.getLayers()[0];
+      if (!polygon) throw new Error('Detected parcel layer is missing.');
+      if (!polygon.editing && window.L?.Edit?.Poly) {
+        polygon.editing = new L.Edit.Poly(polygon);
+      }
+      if (typeof polygon.editing?.enable !== 'function') {
+        throw new Error('Polygon vertex editing is unavailable.');
+      }
+
+      polygon.on('edit', () => {
+        const edited = polygon.toGeoJSON();
+        edited.properties = { ...feature.properties };
+        activeCustomPolygon = edited;
+        manualDroneAreaGeojson = edited;
+        const measurement = MECMuaAgriData.measureParcel(edited);
+        const status = document.getElementById('droneAreaStatus');
+        const area = formatAgriNumber(measurement.areaDecares, 2);
+        status.className = 'drone-area-status is-success';
+        status.textContent = uiTranslations[currentLang].magicSelectSuccess.replace('{area}', area);
+        renderDroneRoute(edited);
+      });
+      polygon.editing.enable();
+    }
+
+    async function selectMagicParcel(latlng) {
+      setMagicSelectionActive(false);
+      const status = document.getElementById('droneAreaStatus');
+      status.className = 'drone-area-status';
+      status.textContent = uiTranslations[currentLang].magicSelectRunning;
+      let candidateLayer = null;
+
+      try {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const imageData = captureVisibleSatelliteImage();
+        const seed = map.latLngToContainerPoint(latlng);
+        const result = MECMuaAgriData.detectSatelliteRegion(
+          imageData,
+          seed.x,
+          seed.y,
+          { tolerance: 32, maxPixels: 45000, maxRadius: 180 }
+        );
+
+        if (!result.ok) {
+          const messages = uiTranslations[currentLang];
+          const message = result.reason === 'region-too-large'
+            ? messages.magicSelectLarge
+            : result.reason === 'boundary-too-complex'
+              ? messages.magicSelectComplex
+              : messages.magicSelectFailure;
+          setMagicSelectionError(message);
+          return;
+        }
+
+        const ring = result.points.map(([x, y]) => {
+          const point = map.containerPointToLatLng(L.point(x, y));
+          return [point.lng, point.lat];
+        });
+        if (ring.length < 3) {
+          setMagicSelectionError(uiTranslations[currentLang].magicSelectFailure);
+          return;
+        }
+        ring.push([...ring[0]]);
+        const feature = {
+          type: 'Feature',
+          properties: {
+            detection_method: 'satellite-region-growing',
+            detected_pixel_count: result.pixelCount
+          },
+          geometry: { type: 'Polygon', coordinates: [ring] }
+        };
+        const measurement = MECMuaAgriData.measureParcel(feature);
+        if (!turkeyBounds.contains([measurement.latitude, measurement.longitude])) {
+          setMagicSelectionError(uiTranslations[currentLang].magicSelectFailure);
+          return;
+        }
+        if (!generateFlightWaypoints(feature).smooth.length) {
+          setMagicSelectionError(uiTranslations[currentLang].droneRouteUnavailable);
+          return;
+        }
+
+        candidateLayer = L.geoJSON(feature, {
+          style: {
+            color: '#E07835',
+            weight: 3,
+            fillColor: '#E07835',
+            fillOpacity: 0.22
+          }
+        }).addTo(map);
+        enableCustomPolygonEditing(candidateLayer, feature);
+        removeManualDroneAreaLayer();
+        droneAreaLayer = candidateLayer;
+        activeCustomPolygon = feature;
+        manualDroneAreaGeojson = feature;
+        if (!renderDroneRoute(feature)) {
+          map.removeLayer(candidateLayer);
+          droneAreaLayer = null;
+          activeCustomPolygon = null;
+          manualDroneAreaGeojson = null;
+          setMagicSelectionError(uiTranslations[currentLang].droneRouteUnavailable);
+          return;
+        }
+        map.fitBounds(candidateLayer.getBounds(), {
+          padding: [24, 24],
+          maxZoom: 18,
+          animate: true,
+          duration: 0.8
+        });
+        status.className = 'drone-area-status is-success';
+        status.textContent = uiTranslations[currentLang].magicSelectSuccess
+          .replace('{area}', formatAgriNumber(measurement.areaDecares, 2));
+      } catch (error) {
+        const message = error?.name === 'SecurityError' || error?.name === 'TileUnavailableError'
+          || /taint|cross-origin|cross origin|security/i.test(error?.message || '')
+          ? uiTranslations[currentLang].magicSelectTileFailure
+          : uiTranslations[currentLang].magicSelectFailure;
+        if (candidateLayer && map.hasLayer(candidateLayer) && candidateLayer !== droneAreaLayer) {
+          map.removeLayer(candidateLayer);
+        }
+        setMagicSelectionError(message, error);
+      }
+    }
+
+    function beginDroneAreaDrawing(shape) {
+      const status = document.getElementById('droneAreaStatus');
+      const DrawTool = shape === 'rectangle' ? L.Draw?.Rectangle : L.Draw?.Polygon;
+      if (!DrawTool) {
+        status.textContent = uiTranslations[currentLang].droneDrawUnavailable;
+        return;
+      }
+      setMagicSelectionActive(false);
+      if (parcelDrawingActive) stopParcelDrawing();
+      stopDroneAreaDrawing();
+      resetDrone();
+
+      droneAreaDrawHandler = shape === 'rectangle'
+        ? new DrawTool(map, {
+          shapeOptions: { color: '#E07835', weight: 3, fillColor: '#E07835', fillOpacity: 0.18 }
+        })
+        : new DrawTool(map, {
+          allowIntersection: false,
+          showArea: true,
+          shapeOptions: { color: '#E07835', weight: 3, fillColor: '#E07835', fillOpacity: 0.18 }
+        });
+      droneAreaDrawingActive = true;
+      document.getElementById('droneAreaMenu').classList.add('hidden');
+      document.getElementById('btnSelectDroneArea').setAttribute('aria-expanded', 'false');
+      status.textContent = uiTranslations[currentLang].droneDrawHint;
+      droneAreaDrawHandler.enable();
+    }
+
+    function restoreDefaultDroneArea() {
+      stopDroneAreaDrawing();
+      removeManualDroneAreaLayer();
+      document.getElementById('droneAreaMenu').classList.add('hidden');
+      document.getElementById('btnSelectDroneArea').setAttribute('aria-expanded', 'false');
+      document.getElementById('droneAreaStatus').textContent = '';
+      if (fieldPolygon) renderDroneRoute(fieldPolygon.toGeoJSON());
+    }
+
     function selectLocation(regionKey, coordinates, moveMap, customLocation = !moveMap, preserveSavedAnalysis = false) {
       const baseData = regionsData[regionKey];
       if (!baseData || !Array.isArray(coordinates) || coordinates.length !== 2
@@ -3616,6 +4304,7 @@
         return;
       }
 
+      setMagicSelectionActive(false);
       if (!preserveSavedAnalysis) {
         activeAssignedField = null;
         if (savedFieldMarker) {
@@ -3623,6 +4312,9 @@
           savedFieldMarker = null;
         }
       }
+      stopDroneAreaDrawing();
+      removeManualDroneAreaLayer();
+      document.getElementById('droneAreaStatus').textContent = '';
 
       currentRegionKey = regionKey;
       selectedCoordinates = [...coordinates];
@@ -3637,29 +4329,42 @@
       }
 
       if (fieldPolygon) map.removeLayer(fieldPolygon);
-      if (flightPathLine) map.removeLayer(flightPathLine);
-      if (droneMarker) map.removeLayer(droneMarker);
+      const savedGeometry = activeAssignedField?.geojson_data
+        ? normalizeGeojson(activeAssignedField.geojson_data)
+        : null;
+      let routeGeometry;
 
-      const activePolygonCoords = createFieldPolygonFromCenter(selectedCoordinates);
+      if (savedGeometry && getPolygonParts(savedGeometry).length) {
+        fieldPolygon = L.geoJSON(savedGeometry, {
+          style: {
+            color: '#E5B97B',
+            weight: 3,
+            fillColor: '#3D6B4F',
+            fillOpacity: 0.25
+          }
+        }).addTo(map);
+        routeGeometry = savedGeometry;
+        map.fitBounds(fieldPolygon.getBounds(), {
+          padding: [24, 24],
+          maxZoom: 17,
+          animate: true,
+          duration: 1.2
+        });
+      } else {
+        const offset = customLocation ? 0.0005 : undefined;
+        const polygonCoordinates = offset
+          ? createFieldPolygonFromCenter(selectedCoordinates, offset, offset)
+          : createFieldPolygonFromCenter(selectedCoordinates);
+        fieldPolygon = L.polygon(polygonCoordinates, {
+          color: '#E5B97B',
+          weight: 3,
+          fillColor: '#3D6B4F',
+          fillOpacity: 0.25
+        }).addTo(map);
+        routeGeometry = fieldPolygon.toGeoJSON();
+      }
 
-      fieldPolygon = L.polygon(activePolygonCoords, {
-        color: '#E5B97B',
-        weight: 3,
-        fillColor: '#3D6B4F',
-        fillOpacity: 0.25
-      }).addTo(map);
-
-      const route = generateFlightWaypoints(activePolygonCoords);
-      currentWaypoints = route.smooth;
-
-      flightPathLine = L.polyline(route.raw, {
-        color: '#F6F5F0',
-        weight: 2,
-        dashArray: '6, 8',
-        opacity: 0.85
-      }).addTo(map);
-
-      droneMarker = L.marker(currentWaypoints[0], { icon: droneIcon }).addTo(map);
+      renderDroneRoute(routeGeometry);
 
       return fetchLiveTelemetryAndAnalyze(selectedCoordinates[0], selectedCoordinates[1], regionKey);
     }
@@ -3705,7 +4410,11 @@
     }
 
     map.on('click', event => {
-      if (parcelDrawingActive || Date.now() < suppressMapClickUntil) return;
+      if (magicSelectionActive) {
+        void selectMagicParcel(event.latlng);
+        return;
+      }
+      if (parcelDrawingActive || droneAreaDrawingActive || Date.now() < suppressMapClickUntil) return;
       const coordinates = [event.latlng.lat, event.latlng.lng];
       lastMapClickCoordinates = coordinates;
       if (authUserIsAdmin) {
@@ -3968,19 +4677,94 @@
       renderAdminParcelArea();
     }
 
-    function clearAdminParcel() {
+    function clearAdminParcel(clearMetadata = true) {
       stopParcelDrawing();
+      stopDroneAreaDrawing();
       if (adminParcelLayer && map.hasLayer(adminParcelLayer)) {
         map.removeLayer(adminParcelLayer);
       }
       adminParcelLayer = null;
       adminParcelGeojson = null;
       adminParcelMeasurement = null;
+      adminTkgmSource = false;
+      if (clearMetadata) {
+        fillAdminCadastralForm();
+        const status = document.getElementById('tkgmUploadStatus');
+        status.className = 'admin-tkgm-status';
+        status.textContent = '';
+        document.getElementById('tkgmParcelFile').value = '';
+      }
       renderAdminParcelArea();
+    }
+
+    async function importTkgmParcelFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('tkgmUploadStatus');
+      const t = uiTranslations[currentLang].auth;
+      status.className = 'admin-tkgm-status';
+      status.textContent = '';
+
+      try {
+        const feature = MECMuaAgriData.parseParcelFile(await file.text(), file.name);
+        const measurement = MECMuaAgriData.measureParcel(feature);
+        if (!turkeyBounds.contains([measurement.latitude, measurement.longitude])) {
+          throw new Error(uiTranslations[currentLang].auth.invalidCoordinates);
+        }
+
+        stopParcelDrawing();
+        stopDroneAreaDrawing();
+        if (adminParcelLayer && map.hasLayer(adminParcelLayer)) {
+          map.removeLayer(adminParcelLayer);
+        }
+        fillAdminCadastralForm(feature.properties);
+        const properties = {
+          ...feature.properties,
+          ...getAdminCadastralProperties(),
+          area_m2: measurement.areaM2,
+          area_decare: measurement.areaDecares,
+          tkgm_source: true
+        };
+        feature.properties = properties;
+        const layer = L.geoJSON(feature, {
+          style: {
+            color: '#E5B97B',
+            weight: 3,
+            fillColor: '#3D6B4F',
+            fillOpacity: 0.25
+          }
+        }).addTo(map);
+        adminParcelLayer = layer;
+        adminParcelGeojson = feature;
+        adminParcelMeasurement = measurement;
+        adminTkgmSource = true;
+        document.getElementById('adminLatitude').value = measurement.latitude.toFixed(6);
+        document.getElementById('adminLongitude').value = measurement.longitude.toFixed(6);
+        lastMapClickCoordinates = [measurement.latitude, measurement.longitude];
+        if (!document.getElementById('adminFieldName').value.trim() && properties.name) {
+          document.getElementById('adminFieldName').value = String(properties.name).slice(0, 120);
+        }
+        map.fitBounds(layer.getBounds(), {
+          padding: [24, 24],
+          maxZoom: 17,
+          animate: true,
+          duration: 1.2
+        });
+        renderAdminParcelArea();
+        status.textContent =
+          `${t.tkgmImportSuccess} ${file.name} • ${formatAgriNumber(measurement.areaDecares, 2)} ${uiTranslations[currentLang].areaUnit}`;
+      } catch (error) {
+        console.error('Could not import TKGM parcel file:', error);
+        status.className = 'admin-tkgm-status error';
+        status.textContent = `${t.tkgmImportError} ${error.message || String(error)}`;
+      } finally {
+        event.target.value = '';
+      }
     }
 
     function activateParcelDrawing() {
       if (!authUserIsAdmin || document.getElementById('adminPanel').classList.contains('hidden')) return;
+      setMagicSelectionActive(false);
       const message = document.getElementById('adminAssignmentMessage');
       if (!window.L?.Draw?.Polygon) {
         message.className = 'admin-panel-message error';
@@ -3988,7 +4772,9 @@
         return;
       }
 
-      clearAdminParcel();
+      stopDroneAreaDrawing();
+      adminTkgmSource = false;
+      clearAdminParcel(false);
       message.className = 'admin-panel-message';
       message.textContent = '';
       parcelDrawHandler = new L.Draw.Polygon(map, {
@@ -4007,6 +4793,41 @@
     }
 
     map.on(L.Draw?.Event?.CREATED || 'draw:created', event => {
+      if (!droneAreaDrawingActive) return;
+      stopDroneAreaDrawing();
+      suppressMapClickUntil = Date.now() + 250;
+      const status = document.getElementById('droneAreaStatus');
+      const geojson = event.layer.toGeoJSON();
+
+      try {
+        const measurement = parcelMeasurement(geojson);
+        const route = generateFlightWaypoints(geojson);
+        if (!measurement || !getPolygonParts(geojson).length || !route.smooth.length) {
+          throw new Error(uiTranslations[currentLang].droneAreaInvalid);
+        }
+
+        removeManualDroneAreaLayer();
+        event.layer.addTo(map);
+        droneAreaLayer = event.layer;
+        manualDroneAreaGeojson = geojson;
+        activeCustomPolygon = geojson;
+        renderDroneRoute(manualDroneAreaGeojson);
+        map.fitBounds(droneAreaLayer.getBounds(), {
+          padding: [24, 24],
+          maxZoom: 17,
+          animate: true,
+          duration: 0.8
+        });
+        status.textContent = uiTranslations[currentLang].droneAreaReady;
+      } catch (error) {
+        if (map.hasLayer(event.layer)) map.removeLayer(event.layer);
+        status.textContent = `${uiTranslations[currentLang].droneAreaInvalid} ${error.message || String(error)}`;
+        document.getElementById('droneAreaMenu').classList.remove('hidden');
+        document.getElementById('btnSelectDroneArea').setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    map.on(L.Draw?.Event?.CREATED || 'draw:created', event => {
       if (!authUserIsAdmin || !parcelDrawingActive) return;
       stopParcelDrawing();
       suppressMapClickUntil = Date.now() + 250;
@@ -4019,8 +4840,10 @@
         }
         geojson.properties = {
           ...(geojson.properties || {}),
+          ...getAdminCadastralProperties(),
           area_m2: measurement.areaM2,
-          area_decare: measurement.areaDecares
+          area_decare: measurement.areaDecares,
+          ...(adminTkgmSource ? { tkgm_source: true } : {})
         };
         if (adminParcelLayer && map.hasLayer(adminParcelLayer)) {
           map.removeLayer(adminParcelLayer);
@@ -4102,6 +4925,18 @@
         return;
       }
 
+      const savedProperties = { ...(adminParcelGeojson.properties || {}) };
+      ['il', 'ilce', 'mahalle', 'ada_no', 'parsel_no'].forEach(key => delete savedProperties[key]);
+      const geojsonData = {
+        ...adminParcelGeojson,
+        properties: {
+          ...savedProperties,
+          ...getAdminCadastralProperties(),
+          area_m2: adminParcelMeasurement.areaM2,
+          area_decare: adminParcelMeasurement.areaDecares,
+          ...(adminTkgmSource ? { tkgm_source: true } : {})
+        }
+      };
       document.getElementById('adminLatitude').value = coordinates[0].toFixed(6);
       document.getElementById('adminLongitude').value = coordinates[1].toFixed(6);
       button.disabled = true;
@@ -4113,7 +4948,7 @@
           field_name: fieldName,
           latitude: coordinates[0],
           longitude: coordinates[1],
-          geojson_data: adminParcelGeojson,
+          geojson_data: geojsonData,
           rotation_plan: null
         });
         document.getElementById('adminFieldName').value = '';
@@ -4714,27 +5549,6 @@
       activeAssignedField = { ...field, geojson_data: savedGeojson };
       const refreshPromise = selectLocation(regionKey, coordinates, true, true, true);
 
-      if (savedGeojson) {
-        const savedGeometry = L.geoJSON(savedGeojson, {
-          style: {
-            color: '#E5B97B',
-            weight: 3,
-            fillColor: '#3D6B4F',
-            fillOpacity: 0.25
-          }
-        });
-        if (fieldPolygon) map.removeLayer(fieldPolygon);
-        fieldPolygon = savedGeometry.addTo(map);
-        if (savedMeasurement) {
-          map.fitBounds(savedGeometry.getBounds(), {
-            padding: [24, 24],
-            maxZoom: 17,
-            animate: true,
-            duration: 1.2
-          });
-        }
-      }
-
       if (savedFieldMarker) map.removeLayer(savedFieldMarker);
       savedFieldMarker = L.circleMarker(coordinates, {
         radius: 8,
@@ -4820,6 +5634,12 @@
       const btn = document.getElementById('btnStartDrone');
       const hud = document.getElementById('droneHud');
       const sprayRing = document.getElementById('sprayRing');
+
+      if (!droneMarker || !currentWaypoints.length) {
+        document.getElementById('droneAreaStatus').textContent =
+          uiTranslations[currentLang].droneRouteUnavailable;
+        return;
+      }
 
       if (isDroneFlying) {
         clearInterval(droneInterval);
