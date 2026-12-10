@@ -916,6 +916,11 @@
       .admin-section-header {
         align-items: flex-start;
       }
+      .agras-operation-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+      }
       .auth-controls,
       .auth-user-area {
         min-width: 0;
@@ -1164,6 +1169,98 @@
       border-color: var(--terracotta);
       color: #FFFFFF;
     }
+
+    .btn-agras-kml {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border: 1px solid var(--patina-border);
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--earth-deep);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-agras-kml:hover { background: #E8D5B5; }
+
+    .agras-operation-strip {
+      margin: 0 0 14px;
+      padding: 12px;
+      border: 1px solid var(--patina-border);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F9F6EE, #EAF0EA);
+    }
+
+    .agras-operation-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .agras-operation-title {
+      margin: 0;
+      color: var(--earth-deep);
+      font: 800 15px 'Playfair Display', Georgia, serif;
+    }
+
+    .agras-operation-note,
+    .agras-kml-note {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .agras-operation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .agras-operation-item {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border: 1px solid rgba(61, 107, 79, 0.16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.68);
+    }
+
+    .agras-operation-label {
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .agras-operation-value {
+      color: var(--earth-deep);
+      font-size: 13px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .agras-select {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 24px 6px 7px;
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      font: 600 11px 'DM Sans', sans-serif;
+    }
+
+    .agras-parameters { margin: 8px 0 3px; }
+    .agras-kml-note { margin-top: 3px; }
 
     #map.magic-selection-active,
     #map.magic-selection-active * {
@@ -1834,6 +1931,7 @@
         <h1 class="brand-serif" style="font-size:20px;color:#1C2B22;line-height:1.2;" id="printMainTitle">MECMua Tarımsal Saha ve Uydu Analiz Raporu</h1>
         <p style="font-size:12px;color:#646B66;margin-top:4px;" id="printRegionSubtitle">Bölge Analizi</p>
         <p style="font-size:11px;color:#3D6B4F;margin-top:3px;font-weight:700;" id="printCadastre" hidden></p>
+        <p style="font-size:10px;color:#3D6B4F;margin-top:3px;font-weight:700;" id="printDjiOperation" hidden></p>
       </div>
     </div>
     <div style="text-align:right;font-size:12px;color:#646B66;flex-shrink:0;">
@@ -2012,6 +2110,10 @@
                 <button type="button" id="restoreDroneArea" onclick="restoreDefaultDroneArea()">Parsel / varsayılan alan</button>
               </div>
             </div>
+            <button type="button" class="btn-agras-kml" id="btnExportAgrasKml" onclick="exportCurrentAgrasKml()">
+              <i data-lucide="file-down" style="width:14px;height:14px;"></i>
+              <span id="btnExportAgrasKmlLabel">DJI Agras KML İndir</span>
+            </button>
             <button type="button" class="btn-magic-select" id="btnMagicSelection" aria-pressed="false" onclick="toggleMagicSelection()">
               <i data-lucide="wand-sparkles" style="width:14px;height:14px;"></i>
               <span id="btnMagicSelectionLabel">Sihirli Seçim</span>
@@ -2027,6 +2129,48 @@
           </div>
         </div>
 
+        <section class="agras-operation-strip no-print" aria-labelledby="agrasSummaryTitle">
+          <div class="agras-operation-header">
+            <h3 class="agras-operation-title" id="agrasSummaryTitle">DJI Agras T50 Görev Özeti</h3>
+            <p class="agras-operation-note" id="agrasEstimateNote"></p>
+          </div>
+          <div class="agras-operation-grid">
+            <div class="agras-operation-item">
+              <span class="agras-operation-label" id="agrasAreaLabel">Seçili Alan</span>
+              <strong class="agras-operation-value" id="agrasAreaValue">--</strong>
+            </div>
+            <label class="agras-operation-item" for="agrasOperationMode">
+              <span class="agras-operation-label" id="agrasModeLabel">Operasyon Modu</span>
+              <select class="agras-select" id="agrasOperationMode" onchange="handleAgrasModeChange()">
+                <option value="liquid">Sıvı Püskürtme · 40 L</option>
+                <option value="solid">Katı Serpme · 50 kg / 75 L</option>
+              </select>
+            </label>
+            <label class="agras-operation-item" for="agrasDose">
+              <span class="agras-operation-label" id="agrasDoseLabel">Dekara Doz</span>
+              <select class="agras-select" id="agrasDose" onchange="renderAgrasOperationSummary()">
+                <option value="1.5">1,5 L/da</option>
+                <option value="2" selected>2 L/da</option>
+                <option value="3">3 L/da</option>
+              </select>
+            </label>
+            <div class="agras-operation-item">
+              <span class="agras-operation-label" id="agrasTotalLabel">Toplam Uygulama</span>
+              <strong class="agras-operation-value" id="agrasTotalValue">--</strong>
+            </div>
+            <div class="agras-operation-item">
+              <span class="agras-operation-label" id="agrasSortieLabel">Gereken Sorti / Tank</span>
+              <strong class="agras-operation-value" id="agrasSortieValue">--</strong>
+            </div>
+            <div class="agras-operation-item">
+              <span class="agras-operation-label" id="agrasDurationLabel">Tahmini Uçuş Süresi</span>
+              <strong class="agras-operation-value" id="agrasDurationValue">--</strong>
+            </div>
+          </div>
+          <p class="agras-operation-note agras-parameters" id="agrasParameterSummary"></p>
+          <p class="agras-kml-note" id="agrasKmlNote"></p>
+        </section>
+
         <div class="map-wrapper">
           <div id="map"></div>
           
@@ -2034,7 +2178,7 @@
             <div class="hud-top">
               <span class="hud-status">
                 <span class="pulse-dot"></span>
-                <span id="hudStatusText">AGRAS T40 OTONOM UÇUŞTA</span>
+                <span id="hudStatusText">AGRAS T50 OTONOM UÇUŞTA</span>
               </span>
               <span style="font-family:monospace;color:#A7B8AE;" id="droneProgressText">%0</span>
             </div>
@@ -2377,6 +2521,30 @@
         droneAreaReady: "Drone çalışma alanı güncellendi.",
         droneAreaInvalid: "Çizilen alan geçerli bir poligon değil.",
         droneRouteUnavailable: "Bu alan için güvenli bir tarama rotası oluşturulamadı.",
+        agrasKmlExport: "DJI Agras KML İndir",
+        agrasSummaryTitle: "DJI Agras T50 Görev Özeti",
+        agrasAreaLabel: "Seçili Alan",
+        agrasModeLabel: "Operasyon Modu",
+        agrasLiquidMode: "Sıvı Püskürtme · 40 L",
+        agrasSolidMode: "Katı Gübre / Tohum · 50 kg / 75 L",
+        agrasDoseLabel: "Dekara Doz",
+        agrasDoseLiquidUnit: "L/da",
+        agrasDoseSolidUnit: "kg/da",
+        agrasTotalLabel: "Toplam Uygulama",
+        agrasSortieLabel: "Gereken Sorti / Tank",
+        agrasDurationLabel: "Tahmini Uçuş Süresi",
+        agrasEstimateNote: "Tahmini kapasite: 150–210 da/saat; gerçek süre saha ve koşullara göre değişir.",
+        agrasKmlNote: "KML alan sınırını içerir; uçuş rotası ve püskürtme ayarlarını DJI uygulamasında oluşturup doğrulayın.",
+        agrasAreaUnavailable: "Ölçülebilir aktif alan yok",
+        agrasLiquidParameters: "Püskürtme genişliği: {width} m • Önerilen yükseklik: {min}–{max} m",
+        agrasSolidParameters: "Serpme haznesi: {kg} kg / {liters} L",
+        agrasPrintSummary: "İHA Operasyon Planı (DJI Agras T50)",
+        agrasPrintOperation: "Mod",
+        agrasPrintLoad: "Toplam",
+        agrasPrintSorties: "Sorti",
+        agrasPrintDuration: "Tahmini uçuş",
+        agrasExportSuccess: "KML indirildi: {filename}",
+        agrasExportError: "KML oluşturulamadı:",
         magicSelection: "Sihirli Seçim",
         magicSelectHint: "Sınırlarını otomatik çıkarmak istediğiniz tarlanın ortasına tıklayın.",
         magicSelectRunning: "Uydu görüntüsünde tarla sınırı aranıyor…",
@@ -2386,7 +2554,7 @@
         magicSelectLarge: "Algılanan renk alanı çok geniş veya sınırı belirsiz. Haritayı yakınlaştırıp tekrar deneyin ya da Alan Seç > Poligon çiz aracını kullanın.",
         magicSelectComplex: "Tarla sınırı çok karmaşık algılandı. Alan Seç > Poligon çiz aracını kullanın.",
         btnResetTitle: "Dronu Üsse Döndür",
-        hudStatus: "AGRAS T40 OTONOM UÇUŞTA",
+        hudStatus: "AGRAS T50 OTONOM UÇUŞTA",
         hudAlt: "İrtifa",
         hudFlow: "Debi",
         hudFlowVal: "12 L/dk",
@@ -2596,6 +2764,30 @@
         droneAreaReady: "Drone work area updated.",
         droneAreaInvalid: "The drawn area is not a valid polygon.",
         droneRouteUnavailable: "A safe scan route could not be created for this area.",
+        agrasKmlExport: "Download DJI Agras KML",
+        agrasSummaryTitle: "DJI Agras T50 Operation Summary",
+        agrasAreaLabel: "Selected Area",
+        agrasModeLabel: "Operation Mode",
+        agrasLiquidMode: "Liquid Spraying · 40 L",
+        agrasSolidMode: "Granular Fertilizer / Seed · 50 kg / 75 L",
+        agrasDoseLabel: "Application Rate",
+        agrasDoseLiquidUnit: "L/da",
+        agrasDoseSolidUnit: "kg/da",
+        agrasTotalLabel: "Total Application",
+        agrasSortieLabel: "Required Tank Loads / Sorties",
+        agrasDurationLabel: "Estimated Flight Time",
+        agrasEstimateNote: "Estimated capacity: 150–210 decares/hour; actual duration varies with field and conditions.",
+        agrasKmlNote: "The KML contains the field boundary; create and verify flight paths and spray settings in the DJI app.",
+        agrasAreaUnavailable: "No measurable active area",
+        agrasLiquidParameters: "Spray width: {width} m • Recommended height: {min}–{max} m",
+        agrasSolidParameters: "Spreader hopper: {kg} kg / {liters} L",
+        agrasPrintSummary: "UAV Operation Plan (DJI Agras T50)",
+        agrasPrintOperation: "Mode",
+        agrasPrintLoad: "Total",
+        agrasPrintSorties: "Tank loads",
+        agrasPrintDuration: "Estimated flight",
+        agrasExportSuccess: "KML downloaded: {filename}",
+        agrasExportError: "Could not create KML:",
         magicSelection: "Magic Select",
         magicSelectHint: "Click the center of the field whose boundary you want to detect.",
         magicSelectRunning: "Detecting a field boundary from satellite imagery…",
@@ -2605,7 +2797,7 @@
         magicSelectLarge: "The detected color region is too large or unclear. Zoom in and retry, or use Select Area > Draw polygon.",
         magicSelectComplex: "The field boundary was too complex to detect. Use Select Area > Draw polygon.",
         btnResetTitle: "Return Drone to Base",
-        hudStatus: "AGRAS T40 AUTONOMOUS FLIGHT",
+        hudStatus: "AGRAS T50 AUTONOMOUS FLIGHT",
         hudAlt: "Altitude",
         hudFlow: "Flow Rate",
         hudFlowVal: "12 L/min",
@@ -3169,9 +3361,23 @@
       document.getElementById('drawDroneRectangle').textContent = t.droneRectangle;
       document.getElementById('drawDronePolygon').textContent = t.dronePolygon;
       document.getElementById('restoreDroneArea').textContent = t.droneRestoreArea;
+      document.getElementById('btnExportAgrasKmlLabel').textContent = t.agrasKmlExport;
+      document.getElementById('agrasSummaryTitle').textContent = t.agrasSummaryTitle;
+      document.getElementById('agrasAreaLabel').textContent = t.agrasAreaLabel;
+      document.getElementById('agrasModeLabel').textContent = t.agrasModeLabel;
+      document.getElementById('agrasOperationMode').options[0].text = t.agrasLiquidMode;
+      document.getElementById('agrasOperationMode').options[1].text = t.agrasSolidMode;
+      document.getElementById('agrasDoseLabel').textContent = t.agrasDoseLabel;
+      document.getElementById('agrasTotalLabel').textContent = t.agrasTotalLabel;
+      document.getElementById('agrasSortieLabel').textContent = t.agrasSortieLabel;
+      document.getElementById('agrasDurationLabel').textContent = t.agrasDurationLabel;
+      document.getElementById('agrasEstimateNote').textContent = t.agrasEstimateNote;
+      document.getElementById('agrasKmlNote').textContent = t.agrasKmlNote;
+      updateAgrasDoseOptions();
       renderRegionUI(currentRegionKey);
       renderLiveDiagnostics();
       renderDataPanels();
+      renderAgrasOperationSummary();
       evaluateAndRenderRules();
     }
 
@@ -3544,6 +3750,165 @@
         return parcelMeasurement(activeAssignedField.geojson_data);
       }
       return null;
+    }
+
+    function getActiveDroneAreaGeojson() {
+      const candidates = [
+        manualDroneAreaGeojson,
+        activeCustomPolygon,
+        droneAreaLayer?.toGeoJSON?.(),
+        activeAssignedField?.geojson_data,
+        fieldPolygon?.toGeoJSON?.()
+      ];
+      for (const candidate of candidates) {
+        const geojson = normalizeGeojson(candidate);
+        if (!geojson) continue;
+        try {
+          if (getPolygonParts(geojson).length) return geojson;
+        } catch (error) {
+          console.warn('Skipping invalid drone area geometry:', error);
+        }
+      }
+      return null;
+    }
+
+    function updateAgrasDoseOptions() {
+      const mode = document.getElementById('agrasOperationMode').value;
+      const doseSelect = document.getElementById('agrasDose');
+      const currentDose = Number(doseSelect.value);
+      const doses = mode === 'liquid' ? [1.5, 2, 3] : [10, 15, 20];
+      const unit = mode === 'liquid'
+        ? uiTranslations[currentLang].agrasDoseLiquidUnit
+        : uiTranslations[currentLang].agrasDoseSolidUnit;
+      doseSelect.replaceChildren(...doses.map(dose => {
+        const option = document.createElement('option');
+        option.value = String(dose);
+        option.textContent = `${formatAgriNumber(dose, dose % 1 ? 1 : 0)} ${unit}`;
+        return option;
+      }));
+      doseSelect.value = doses.includes(currentDose)
+        ? String(currentDose)
+        : (mode === 'liquid' ? '2' : '10');
+    }
+
+    function handleAgrasModeChange() {
+      updateAgrasDoseOptions();
+      renderAgrasOperationSummary();
+    }
+
+    function renderAgrasOperationSummary(geojsonOverride) {
+      const t = uiTranslations[currentLang];
+      const geojson = geojsonOverride || getActiveDroneAreaGeojson();
+      const measurement = geojson ? parcelMeasurement(geojson) : null;
+      const areaValue = document.getElementById('agrasAreaValue');
+      const totalValue = document.getElementById('agrasTotalValue');
+      const sortieValue = document.getElementById('agrasSortieValue');
+      const durationValue = document.getElementById('agrasDurationValue');
+      const parameterSummary = document.getElementById('agrasParameterSummary');
+      const printSummary = document.getElementById('printDjiOperation');
+
+      if (!measurement) {
+        areaValue.textContent = t.agrasAreaUnavailable;
+        totalValue.textContent = '--';
+        sortieValue.textContent = '--';
+        durationValue.textContent = '--';
+        parameterSummary.textContent = '';
+        printSummary.textContent = '';
+        printSummary.hidden = true;
+        return;
+      }
+
+      const mode = document.getElementById('agrasOperationMode').value;
+      const dose = Number(document.getElementById('agrasDose').value);
+      try {
+        const operation = MECMuaAgriData.calculateAgrasT50Operation(
+          measurement.areaDecares,
+          mode,
+          dose
+        );
+        const area = formatAgriNumber(operation.areaDecares, 2);
+        const isLiquid = operation.mode === 'liquid';
+        const total = isLiquid
+          ? `${formatAgriNumber(operation.totalLiters, 1)} L`
+          : `${formatAgriNumber(operation.totalKilograms, 1)} kg`;
+        const tank = `${formatAgriNumber(operation.tankCount, 0)} × ${operation.tankCapacity} ${operation.tankUnit}`;
+        const durationUnit = currentLang === 'tr' ? 'dk' : 'min';
+        const duration = `${formatAgriNumber(operation.flightMinutesMin, 1)}–${formatAgriNumber(operation.flightMinutesMax, 1)} ${durationUnit}`;
+
+        areaValue.textContent = `${area} da`;
+        totalValue.textContent = total;
+        sortieValue.textContent = tank;
+        durationValue.textContent = duration;
+        parameterSummary.textContent = isLiquid
+          ? t.agrasLiquidParameters
+            .replace('{width}', formatAgriNumber(operation.sprayWidthMeters, 0))
+            .replace('{min}', formatAgriNumber(operation.sprayHeightMinMeters, 1))
+            .replace('{max}', formatAgriNumber(operation.sprayHeightMaxMeters, 1))
+          : t.agrasSolidParameters
+            .replace('{kg}', formatAgriNumber(operation.tankCapacity, 0))
+            .replace('{liters}', formatAgriNumber(operation.hopperCapacityLiters, 0));
+
+        const operationLabel = isLiquid ? t.agrasLiquidMode : t.agrasSolidMode;
+        const doseLabel = isLiquid ? t.agrasDoseLiquidUnit : t.agrasDoseSolidUnit;
+        const doseSummary = `${formatAgriNumber(operation.dose, operation.dose % 1 ? 1 : 0)} ${doseLabel}`;
+        printSummary.textContent = `${t.agrasPrintSummary}: ${area} da • ${t.agrasPrintOperation}: ${operationLabel} • ${t.agrasDoseLabel}: ${doseSummary} • ${t.agrasPrintLoad}: ${total} • ${t.agrasPrintSorties}: ${tank} • ${t.agrasPrintDuration}: ${duration}`;
+        printSummary.hidden = false;
+      } catch (error) {
+        console.error('Could not calculate DJI Agras T50 operation:', error);
+        totalValue.textContent = error.message || String(error);
+        sortieValue.textContent = '--';
+        durationValue.textContent = '--';
+        printSummary.textContent = '';
+        printSummary.hidden = true;
+      }
+    }
+
+    function exportCurrentAgrasKml() {
+      const status = document.getElementById('droneAreaStatus');
+      const t = uiTranslations[currentLang];
+      const geojson = getActiveDroneAreaGeojson();
+      if (!geojson) {
+        status.className = 'drone-area-status is-error';
+        status.textContent = t.agrasAreaUnavailable;
+        return;
+      }
+
+      const measurement = parcelMeasurement(geojson);
+      if (!measurement) {
+        status.className = 'drone-area-status is-error';
+        status.textContent = t.agrasExportError;
+        return;
+      }
+
+      try {
+        const assignedGeometry = normalizeGeojson(activeAssignedField?.geojson_data);
+        const selectedProperties = geojson.properties
+          || geojson.features?.[0]?.properties
+          || {};
+        const assignedProperties = assignedGeometry?.properties
+          || assignedGeometry?.features?.[0]?.properties
+          || {};
+        const cadastral = MECMuaAgriData.normalizeCadastralProperties({
+          ...assignedProperties,
+          ...selectedProperties
+        });
+        const fieldName = activeAssignedField?.field_name
+          || (!isCustomLocation ? regionsData[currentRegionKey]?.name : '')
+          || '';
+        const filename = MECMuaAgriData.downloadDjiAgrasKml(geojson, {
+          fieldName,
+          latitude: measurement.latitude,
+          longitude: measurement.longitude,
+          areaDecares: measurement.areaDecares,
+          cadastral
+        });
+        status.className = 'drone-area-status is-success';
+        status.textContent = t.agrasExportSuccess.replace('{filename}', filename);
+      } catch (error) {
+        console.error('Could not export DJI Agras KML:', error);
+        status.className = 'drone-area-status is-error';
+        status.textContent = `${t.agrasExportError} ${error.message || String(error)}`;
+      }
     }
 
     function renderAdminParcelArea() {
@@ -4020,6 +4385,7 @@
     }
 
     function renderDroneRoute(geojson) {
+      renderAgrasOperationSummary(geojson);
       resetDrone();
       if (flightPathLine) map.removeLayer(flightPathLine);
       if (droneMarker) map.removeLayer(droneMarker);
@@ -5712,6 +6078,7 @@
 
     function generatePDFReport() {
       syncPrintLogo();
+      renderAgrasOperationSummary();
       const now = new Date();
       const locale = currentLang === 'tr' ? 'tr-TR' : 'en-US';
       document.getElementById('printDate').textContent = now.toLocaleDateString(locale, {

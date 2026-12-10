@@ -50,6 +50,9 @@ The application has no custom backend server. Supabase provides authentication, 
 - **Drone simulation**
   - Visual representation of drone movements over the field
   - Flight progress percentage, battery status, and operational output
+  - Export the selected parcel or active drone work area as an OGC KML 2.2 boundary file for transfer to compatible mapping workflows
+  - DJI Agras T50 operation estimates for liquid (40 L tank) and granular (50 kg / 75 L hopper) application, including dose, tank loads, and estimated time
+  - The KML contains the field boundary and cadastral/area metadata, not an autonomous flight task; confirm import support and create/verify flight and spray settings in the DJI app before operation
 
 - **PDF report export**
   - Exporting the visually prepared analysis page in a printable PDF format
@@ -72,7 +75,7 @@ The application has no custom backend server. Supabase provides authentication, 
 3. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
 4. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
 5. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
-6. Admins can open the assignment panel, select a registered user, import a TKGM GeoJSON/KML parcel or draw its boundary, review the detected cadastral details, and assign the field. Users see assigned cadastral references on the map and in PDF reports. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
+6. Admins can open the assignment panel, select a registered user, import a TKGM GeoJSON/KML parcel or draw its boundary, review the detected cadastral details, and assign the field. Users see assigned cadastral references on the map and in PDF reports. Select a parcel or drone work area to export an OGC KML 2.2 boundary and review the DJI Agras T50 dose, tank-load, and estimated-time calculator. KML import support varies by DJI app/workflow; it is a boundary file, not a flight mission. Verify all flight and spray settings in the aircraft's supported control app. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
 
 ## Project Structure
 
@@ -204,6 +207,9 @@ Uygulamanın özel bir backend sunucusu yoktur. Kimlik doğrulama, atanan arazi 
 - Drone simülasyonu
   - Tarlada drone hareketlerinin görsel gösterimi
   - Uçuş ilerleme yüzdesi, batarya durumu ve operasyon çıktısı
+  - Seçili parsel veya aktif drone çalışma alanını OGC KML 2.2 sınır dosyası olarak dışa aktarma
+  - Sıvı (40 L tank) ve katı (50 kg / 75 L hazne) uygulaması için DJI Agras T50 doz, tank dolumu ve tahmini süre hesabı
+  - KML; parsel sınırı, alan ve kadastro künyesi taşır, otonom uçuş görevi değildir. DJI uygulamasındaki içe aktarma desteğini doğrulayın; uçuş rotası ve püskürtme ayarlarını operasyon öncesinde kontrol edin.
 
 - PDF rapor çıktısı
   - Görsel olarak hazırlanan analiz sayfasını yazdırılabilir PDF formatında alma
@@ -226,7 +232,7 @@ Kullanım
 3. Proje klasöründe `python3 -m http.server 8000` gibi bir komutla HTTP/HTTPS sunucusu başlatın; HTML dosyasını doğrudan `file://` ile açmak tarayıcı CORS kısıtlamaları nedeniyle API çağrılarını engelleyebilir.
 4. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır. Kullanıcı kayıtları tamamlandıktan sonra Admin UUID/e-posta satırlarını Supabase’te `admin_users` tablosuna elle ekleyin; yalnızca bu hesaplar arazi atayıp silebilir.
 5. Bölgeyi değiştirin, koordinat girin veya haritaya tıklayarak yeni konum seçin; tahmin, iklim geçmişi ve toprak analizi otomatik yenilenir. Pilot bölgeler seçim listesinde korunur.
-6. Admin panelinden kullanıcı seçip TKGM GeoJSON/KML parsel dosyası içe aktarabilir veya sınırı çizerek arazi atayabilirsiniz. Dosyadaki kadastro künyesi otomatik doldurulur; kullanıcılar bu bilgileri haritada ve PDF raporunda görür. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
+6. Admin panelinden kullanıcı seçip TKGM GeoJSON/KML parsel dosyası içe aktarabilir veya sınırı çizerek arazi atayabilirsiniz. Dosyadaki kadastro künyesi otomatik doldurulur; kullanıcılar bu bilgileri haritada ve PDF raporunda görür. Seçili parseli veya drone çalışma alanını OGC KML 2.2 sınır dosyası olarak indirebilir, DJI Agras T50 doz/tank/süre tahminini görüntüleyebilirsiniz. KML otonom uçuş görevi değildir; uçuş rotasını ve püskürtme ayarlarını DJI uygulamasında doğrulayın. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
 
 Yapı
 

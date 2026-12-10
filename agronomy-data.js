@@ -186,6 +186,209 @@
     };
   }
 
+  function isCoordinatePosition(value) {
+    return Array.isArray(value)
+      && value.length >= 2
+      && Number.isFinite(value[0])
+      && Number.isFinite(value[1]);
+  }
+
+  function normalizeKmlPolygons(input) {
+    if (input?.type === "Feature") {
+      return normalizeKmlPolygons(input.geometry);
+    }
+    if (input?.type === "FeatureCollection") {
+      return input.features.flatMap(normalizeKmlPolygons);
+    }
+    if (input?.type === "Polygon") return [input.coordinates];
+    if (input?.type === "MultiPolygon") return input.coordinates;
+
+    if (!Array.isArray(input) || input.length === 0) {
+      throw new Error("A GeoJSON Polygon or coordinate ring is required.");
+    }
+    if (isCoordinatePosition(input[0])) return [[input]];
+    if (Array.isArray(input[0]) && isCoordinatePosition(input[0][0])) return [input];
+    if (Array.isArray(input[0])
+      && Array.isArray(input[0][0])
+      && isCoordinatePosition(input[0][0][0])) {
+      return input;
+    }
+    throw new Error("Coordinates must describe a Polygon or MultiPolygon.");
+  }
+
+  function normalizeKmlRing(ring) {
+    if (!Array.isArray(ring)) {
+      throw new Error("A polygon boundary ring is missing.");
+    }
+    const coordinates = ring.map(position => {
+      if (!isCoordinatePosition(position)
+        || position[0] < -180 || position[0] > 180
+        || position[1] < -90 || position[1] > 90) {
+        throw new Error("The polygon contains invalid longitude/latitude coordinates.");
+      }
+      return [position[0], position[1]];
+    });
+    const first = coordinates[0];
+    const last = coordinates[coordinates.length - 1];
+    if (!first) throw new Error("A polygon boundary ring is empty.");
+    if (first[0] !== last[0] || first[1] !== last[1]) {
+      coordinates.push([...first]);
+    }
+    if (coordinates.length < 4) {
+      throw new Error("A polygon boundary needs at least three distinct points.");
+    }
+    return coordinates;
+  }
+
+  function xmlEscape(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function buildDjiAgrasKml(polygonCoords, metadata = {}) {
+    metadata = metadata && typeof metadata === "object" ? metadata : {};
+    const polygons = normalizeKmlPolygons(polygonCoords)
+      .map(rings => {
+        if (!Array.isArray(rings) || rings.length === 0) {
+          throw new Error("A polygon must include an outer boundary.");
+        }
+        return rings.map(normalizeKmlRing);
+      });
+    const area = measureParcel({
+      type: "MultiPolygon",
+      coordinates: polygons
+    });
+    const areaDecares = Number.isFinite(metadata.areaDecares) && metadata.areaDecares > 0
+      ? metadata.areaDecares
+      : area.areaDecares;
+    const fieldName = String(metadata.fieldName || metadata.name || "").trim() || "Koordinat";
+    const cadastral = normalizeCadastralProperties(
+      metadata.cadastral || metadata.properties || metadata
+    );
+    const cadastralParts = [
+      cadastral.il,
+      cadastral.ilce,
+      cadastral.mahalle,
+      cadastral.ada_no ? `Ada ${cadastral.ada_no}` : "",
+      cadastral.parsel_no ? `Parsel ${cadastral.parsel_no}` : ""
+    ].filter(Boolean);
+    const cadastralLabel = cadastralParts.join(" / ");
+    const description = [
+      `Alan: ${areaDecares.toFixed(2)} dekar`,
+      cadastralLabel ? `Kadastro: ${cadastralLabel}` : ""
+    ].filter(Boolean).join("\n");
+    const kmlPolygon = rings => {
+      const boundary = (ring, tag) => `
+        <${tag}>
+          <LinearRing>
+            <coordinates>${ring.map(([longitude, latitude]) =>
+              `${longitude.toFixed(8)},${latitude.toFixed(8)},0`
+            ).join(" ")}</coordinates>
+          </LinearRing>
+        </${tag}>`;
+      return `<Polygon>
+        <tessellate>1</tessellate>
+        <altitudeMode>clampToGround</altitudeMode>
+        ${boundary(rings[0], "outerBoundaryIs")}
+        ${rings.slice(1).map(ring => boundary(ring, "innerBoundaryIs")).join("")}
+      </Polygon>`;
+    };
+    const extendedData = [
+      ["field_name", fieldName],
+      ["area_decares", areaDecares.toFixed(2)],
+      ["cadastral", cadastralLabel]
+    ].filter(([, value]) => value).map(([name, value]) =>
+      `<Data name="${xmlEscape(name)}"><value>${xmlEscape(value)}</value></Data>`
+    ).join("");
+    const geometry = polygons.length === 1
+      ? kmlPolygon(polygons[0])
+      : `<MultiGeometry>${polygons.map(kmlPolygon).join("")}</MultiGeometry>`;
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${xmlEscape(fieldName)}</name>
+    <Placemark>
+      <name>${xmlEscape(fieldName)}</name>
+      <description>${xmlEscape(description)}</description>
+      <ExtendedData>${extendedData}</ExtendedData>
+      ${geometry}
+    </Placemark>
+  </Document>
+</kml>`;
+  }
+
+  function downloadDjiAgrasKml(polygonCoords, metadata = {}) {
+    metadata = metadata && typeof metadata === "object" ? metadata : {};
+    const kml = buildDjiAgrasKml(polygonCoords, metadata);
+    const fieldName = String(metadata.fieldName || metadata.name || "").trim();
+    const coordinateName = Number.isFinite(metadata.latitude)
+      && Number.isFinite(metadata.longitude)
+      ? `Koordinat_${metadata.latitude.toFixed(5)}_${metadata.longitude.toFixed(5)}`
+      : "Koordinat";
+    const filenamePart = (fieldName || coordinateName)
+      .normalize("NFKC")
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
+      .replace(/\s+/g, "_")
+      .replace(/[. ]+$/g, "")
+      .slice(0, 80) || coordinateName;
+    const filename = `MECMua_AgrasT50_${filenamePart}.kml`;
+    const blob = new Blob([kml], {
+      type: "application/vnd.google-earth.kml+xml;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return filename;
+  }
+
+  function calculateAgrasT50Operation(areaDecares, mode, dose) {
+    if (!Number.isFinite(areaDecares) || areaDecares <= 0) {
+      throw new RangeError("Area must be a positive number of decares.");
+    }
+    if (mode !== "liquid" && mode !== "solid") {
+      throw new RangeError("Operation mode must be liquid or solid.");
+    }
+    const doseOptions = mode === "liquid" ? [1.5, 2, 3] : [10, 15, 20];
+    if (!doseOptions.includes(dose)) {
+      throw new RangeError(`Dose must be one of: ${doseOptions.join(", ")}.`);
+    }
+
+    const liquid = mode === "liquid";
+    const totalAmount = areaDecares * dose;
+    const tankCapacity = liquid ? 40 : 50;
+    const flightMinutesMin = (areaDecares / 210) * 60;
+    const flightMinutesMax = (areaDecares / 150) * 60;
+
+    return {
+      areaDecares,
+      mode,
+      dose,
+      totalLiters: liquid ? totalAmount : null,
+      totalKilograms: liquid ? null : totalAmount,
+      tankCapacity,
+      tankUnit: liquid ? "L" : "kg",
+      tankCount: Math.ceil(totalAmount / tankCapacity),
+      flightMinutes: (areaDecares / 180) * 60,
+      flightMinutesMin,
+      flightMinutesMax,
+      sprayWidthMeters: liquid ? 10 : null,
+      sprayHeightMinMeters: liquid ? 2.5 : null,
+      sprayHeightMaxMeters: liquid ? 3.5 : null,
+      hopperCapacityLiters: liquid ? null : 75
+    };
+  }
+
   function normalizeCadastralProperties(properties = {}) {
     const aliases = {
       il: ["il", "iladi", "province", "city"],
@@ -929,6 +1132,9 @@
     fetchSoil,
     estimateNdvi,
     measureParcel,
+    buildDjiAgrasKml,
+    downloadDjiAgrasKml,
+    calculateAgrasT50Operation,
     parseParcelFile,
     normalizeCadastralProperties,
     detectSatelliteRegion,
