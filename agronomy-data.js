@@ -3,6 +3,64 @@
   const ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive";
   const SOIL_URL = "https://rest.isric.org/soilgrids/v2.0/properties/query";
   const CLIMATE_YEARS = [2021, 2022, 2023, 2024, 2025];
+  const DRONE_MODELS = Object.freeze({
+    dji_t50: Object.freeze({
+      code: "dji_t50",
+      name: "DJI Agras T50",
+      liquidTankLiters: 40,
+      maxFlowLpm: 16,
+      maxFlowDescription: "16 L/dk (4 nozul: 24 L/dk)",
+      solidTankKg: 50,
+      solidHopperLiters: 75,
+      sprayWidthMeters: 10,
+      sprayWidthRange: "4–11 m",
+      spreadWidthMeters: 8,
+      capacityDecaresPerHour: 180,
+      radar: "360° Çift Faz Dizili Radar + Binoküler Görüş"
+    }),
+    dji_t40: Object.freeze({
+      code: "dji_t40",
+      name: "DJI Agras T40",
+      liquidTankLiters: 40,
+      maxFlowLpm: 12,
+      maxFlowDescription: "12 L/dk",
+      solidTankKg: 50,
+      solidHopperLiters: 70,
+      sprayWidthMeters: 10,
+      sprayWidthRange: "4–11 m",
+      spreadWidthMeters: 7,
+      capacityDecaresPerHour: 160,
+      radar: "Aktif Faz Dizili Çok Yönlü Radar"
+    }),
+    dji_t25: Object.freeze({
+      code: "dji_t25",
+      name: "DJI Agras T25",
+      liquidTankLiters: 20,
+      maxFlowLpm: 16,
+      maxFlowDescription: "16 L/dk (4 nozul: 24 L/dk)",
+      solidTankKg: 25,
+      solidHopperLiters: 35,
+      sprayWidthMeters: 6,
+      sprayWidthRange: "4–7 m",
+      spreadWidthMeters: 6.5,
+      capacityDecaresPerHour: 115,
+      radar: "360° Çok Yönlü Radar (Kompakt/Engebeli Arazi)"
+    }),
+    xag_p100_pro: Object.freeze({
+      code: "xag_p100_pro",
+      name: "XAG P100 Pro",
+      liquidTankLiters: 50,
+      maxFlowLpm: 22,
+      maxFlowDescription: "22 L/dk (RevoSpray 3)",
+      solidTankKg: 50,
+      solidHopperLiters: 80,
+      sprayWidthMeters: 8,
+      sprayWidthRange: "5–10 m",
+      spreadWidthMeters: 5,
+      capacityDecaresPerHour: 200,
+      radar: "4D Görüntüleme Radarı + Arazi Takip Radarı"
+    })
+  });
 
   async function requestJson(url, source, timeoutMs) {
     const controller = new AbortController();
@@ -249,8 +307,12 @@
       .replace(/'/g, "&apos;");
   }
 
-  function buildDjiAgrasKml(polygonCoords, metadata = {}) {
+  function buildDroneKml(polygonCoords, metadata = {}) {
     metadata = metadata && typeof metadata === "object" ? metadata : {};
+    const model = DRONE_MODELS[metadata.modelKey || "dji_t50"];
+    if (!model) {
+      throw new Error(`Unknown drone model: ${metadata.modelKey}`);
+    }
     const polygons = normalizeKmlPolygons(polygonCoords)
       .map(rings => {
         if (!Array.isArray(rings) || rings.length === 0) {
@@ -278,7 +340,10 @@
     ].filter(Boolean);
     const cadastralLabel = cadastralParts.join(" / ");
     const description = [
+      `Model: ${model.name}`,
       `Alan: ${areaDecares.toFixed(2)} dekar`,
+      metadata.doseDescription ? `Doz: ${metadata.doseDescription}` : "",
+      Number.isFinite(metadata.sortieCount) ? `Gerekli tank/sorti: ${metadata.sortieCount}` : "",
       cadastralLabel ? `Kadastro: ${cadastralLabel}` : ""
     ].filter(Boolean).join("\n");
     const kmlPolygon = rings => {
@@ -322,9 +387,17 @@
 </kml>`;
   }
 
-  function downloadDjiAgrasKml(polygonCoords, metadata = {}) {
+  function buildDjiAgrasKml(polygonCoords, metadata = {}) {
+    return buildDroneKml(polygonCoords, { ...metadata, modelKey: "dji_t50" });
+  }
+
+  function downloadDroneKml(polygonCoords, metadata = {}) {
     metadata = metadata && typeof metadata === "object" ? metadata : {};
-    const kml = buildDjiAgrasKml(polygonCoords, metadata);
+    const model = DRONE_MODELS[metadata.modelKey || "dji_t50"];
+    if (!model) {
+      throw new Error(`Unknown drone model: ${metadata.modelKey}`);
+    }
+    const kml = buildDroneKml(polygonCoords, metadata);
     const fieldName = String(metadata.fieldName || metadata.name || "").trim();
     const coordinateName = Number.isFinite(metadata.latitude)
       && Number.isFinite(metadata.longitude)
@@ -336,7 +409,7 @@
       .replace(/\s+/g, "_")
       .replace(/[. ]+$/g, "")
       .slice(0, 80) || coordinateName;
-    const filename = `MECMua_AgrasT50_${filenamePart}.kml`;
+    const filename = `MECMua_${model.code}_${filenamePart}.kml`;
     const blob = new Blob([kml], {
       type: "application/vnd.google-earth.kml+xml;charset=utf-8"
     });
@@ -352,25 +425,34 @@
     return filename;
   }
 
-  function calculateAgrasT50Operation(areaDecares, mode, dose) {
+  function downloadDjiAgrasKml(polygonCoords, metadata = {}) {
+    return downloadDroneKml(polygonCoords, { ...metadata, modelKey: "dji_t50" });
+  }
+
+  function calculateDroneOperation(modelKey, areaDecares, mode, dose) {
+    const model = DRONE_MODELS[modelKey];
+    if (!model) {
+      throw new RangeError(`Unknown drone model: ${modelKey}`);
+    }
     if (!Number.isFinite(areaDecares) || areaDecares <= 0) {
       throw new RangeError("Area must be a positive number of decares.");
     }
     if (mode !== "liquid" && mode !== "solid") {
       throw new RangeError("Operation mode must be liquid or solid.");
     }
-    const doseOptions = mode === "liquid" ? [1.5, 2, 3] : [10, 15, 20];
-    if (!doseOptions.includes(dose)) {
-      throw new RangeError(`Dose must be one of: ${doseOptions.join(", ")}.`);
+    if (!Number.isFinite(dose) || dose <= 0) {
+      throw new RangeError("Dose must be a positive number.");
     }
 
     const liquid = mode === "liquid";
     const totalAmount = areaDecares * dose;
-    const tankCapacity = liquid ? 40 : 50;
-    const flightMinutesMin = (areaDecares / 210) * 60;
-    const flightMinutesMax = (areaDecares / 150) * 60;
+    const tankCapacity = liquid ? model.liquidTankLiters : model.solidTankKg;
+    const capacityDecaresPerHour = model.capacityDecaresPerHour;
+    const applicationWidthMeters = liquid ? model.sprayWidthMeters : model.spreadWidthMeters;
 
     return {
+      modelKey,
+      modelName: model.name,
       areaDecares,
       mode,
       dose,
@@ -379,14 +461,23 @@
       tankCapacity,
       tankUnit: liquid ? "L" : "kg",
       tankCount: Math.ceil(totalAmount / tankCapacity),
-      flightMinutes: (areaDecares / 180) * 60,
-      flightMinutesMin,
-      flightMinutesMax,
-      sprayWidthMeters: liquid ? 10 : null,
+      capacityDecaresPerHour,
+      flightMinutes: (areaDecares / capacityDecaresPerHour) * 60,
+      applicationWidthMeters,
+      sprayWidthMeters: liquid ? model.sprayWidthMeters : null,
+      sprayWidthRange: liquid ? model.sprayWidthRange : null,
+      spreadWidthMeters: liquid ? null : model.spreadWidthMeters,
+      maxFlowLpm: model.maxFlowLpm,
+      maxFlowDescription: model.maxFlowDescription,
+      radar: model.radar,
       sprayHeightMinMeters: liquid ? 2.5 : null,
       sprayHeightMaxMeters: liquid ? 3.5 : null,
-      hopperCapacityLiters: liquid ? null : 75
+      hopperCapacityLiters: liquid ? null : model.solidHopperLiters
     };
+  }
+
+  function calculateAgrasT50Operation(areaDecares, mode, dose) {
+    return calculateDroneOperation("dji_t50", areaDecares, mode, dose);
   }
 
   function normalizeCadastralProperties(properties = {}) {
@@ -1127,13 +1218,17 @@
   }
 
   window.MECMuaAgriData = Object.freeze({
+    DRONE_MODELS,
     fetchForecast,
     fetchHistoricalClimate,
     fetchSoil,
     estimateNdvi,
     measureParcel,
+    buildDroneKml,
     buildDjiAgrasKml,
+    downloadDroneKml,
     downloadDjiAgrasKml,
+    calculateDroneOperation,
     calculateAgrasT50Operation,
     parseParcelFile,
     normalizeCadastralProperties,
