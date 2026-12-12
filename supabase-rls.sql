@@ -20,6 +20,67 @@ alter table public.user_profiles enable row level security;
 alter table public.admin_users enable row level security;
 alter table public.user_fields enable row level security;
 
+create table if not exists public.field_logs (
+  id uuid primary key default gen_random_uuid(),
+  field_id uuid not null references public.user_fields(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  operation_type text not null,
+  log_date date not null,
+  amount numeric(12,3),
+  unit text,
+  note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.field_logs
+  add column if not exists updated_at timestamptz not null default now();
+
+alter table public.field_logs
+  alter column user_id set default auth.uid();
+
+do $$
+declare
+  constraint_name text;
+begin
+  foreach constraint_name in array array[
+    'field_logs_operation_type_check',
+    'field_logs_amount_check',
+    'field_logs_unit_limit',
+    'field_logs_note_limit'
+  ]
+  loop
+    execute format(
+      'alter table public.field_logs drop constraint if exists %I',
+      constraint_name
+    );
+  end loop;
+end;
+$$;
+
+alter table public.field_logs
+  add constraint field_logs_operation_type_check
+  check (operation_type in ('irrigation', 'pesticide', 'fertilizer', 'harvest', 'other'));
+
+alter table public.field_logs
+  add constraint field_logs_amount_check
+  check (amount is null or amount >= 0);
+
+alter table public.field_logs
+  add constraint field_logs_unit_limit
+  check (unit is null or length(unit) <= 40);
+
+alter table public.field_logs
+  add constraint field_logs_note_limit
+  check (note is null or length(note) <= 1000);
+
+alter table public.field_logs enable row level security;
+
+grant select, insert, update, delete on public.field_logs to authenticated;
+
+create index if not exists field_logs_field_date_idx
+  on public.field_logs(field_id, log_date desc);
+
 grant select on public.user_profiles, public.admin_users, public.user_fields to authenticated;
 grant insert, delete on public.user_fields to authenticated;
 
@@ -33,7 +94,7 @@ begin
     select schemaname, tablename, policyname
     from pg_policies
     where schemaname = 'public'
-      and tablename in ('user_profiles', 'admin_users', 'user_fields')
+      and tablename in ('user_profiles', 'admin_users', 'user_fields', 'field_logs')
   loop
     execute format(
       'drop policy if exists %I on %I.%I',
@@ -98,6 +159,77 @@ create policy "Admins can delete field assignments"
       select 1
       from public.admin_users
       where admin_users.user_id = (select auth.uid())
+    )
+  );
+
+create policy "Users read logs for their assigned fields and admins read all logs"
+  on public.field_logs
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_logs.field_id
+        and (
+          user_fields.user_id = (select auth.uid())
+          or exists (
+            select 1
+            from public.admin_users
+            where admin_users.user_id = (select auth.uid())
+          )
+        )
+    )
+  );
+
+create policy "Users add logs to their assigned fields"
+  on public.field_logs
+  for insert
+  to authenticated
+  with check (
+    field_logs.user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_logs.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  );
+
+create policy "Users manage their own field logs"
+  on public.field_logs
+  for update
+  to authenticated
+  using (
+    field_logs.user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_logs.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    field_logs.user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_logs.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  );
+
+create policy "Users delete their own field logs"
+  on public.field_logs
+  for delete
+  to authenticated
+  using (
+    field_logs.user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_logs.field_id
+        and user_fields.user_id = (select auth.uid())
     )
   );
 
