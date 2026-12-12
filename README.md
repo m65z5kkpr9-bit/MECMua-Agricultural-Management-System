@@ -47,6 +47,21 @@ The application has no custom backend server. Supabase provides authentication, 
   - Assigned-field HLS/MJPEG camera streams, watermarked frame downloads, and field-photo capture
   - Photo notes are stored in the current browser's IndexedDB; they are not uploaded to Supabase
 
+- **Assigned-field journal**
+  - Signed-in users can add, edit, list, and delete operation records for fields assigned to their account
+  - Records support irrigation, pesticide, fertilization, harvest, or other operation types, date, optional amount/unit, and a note
+  - Supabase RLS restricts journal access to the assigned field owner and admin visibility
+
+- **Installable PWA shell**
+  - Web manifest and app icons enable installation as a standalone PWA
+  - A service worker caches only the app shell and local static assets
+  - The offline banner explains that weather, soil, sign-in, and journal data require a connection; weather/soil data is never shown as fresh offline data
+
+- **Gemini AI agronomy assistance**
+  - Gemini 2.5 Flash photo and daily field analysis run through the authenticated Supabase Edge Function; the Google AI key remains server-side
+  - Photo analysis combines the captured field image with available crop, temperature, humidity, and soil moisture context
+  - Daily agronomy review uses available soil, NDVI, wind, and water-balance measurements and is included in the printable report
+
 - **Drone simulation**
   - Visual representation of drone movements over the field
   - Flight progress percentage, battery status, and operational output
@@ -68,15 +83,25 @@ The application has no custom backend server. Supabase provides authentication, 
 - Open-Meteo API
 - ISRIC SoilGrids REST API
 - Lucide Icons
+- Supabase Edge Functions
+- Google Gemini 2.5 Flash
 
 ## Usage
 
 1. Clone the repository.
-2. Ensure Supabase has `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) and `admin_users` (`user_id`, `email`) tables, then run `supabase-rls.sql` in the SQL Editor. It adds the `user_profiles.username` field and unique index, creates the `resolve_login_email` RPC, adds `user_fields.cameras`, and configures row-level security. The username resolver is callable before login and returns the matching email, so usernames should not be treated as secret. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; RLS is required to protect assignments.
-3. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
-4. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
-5. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
-6. Admins can open the assignment panel, select a registered user, import a TKGM GeoJSON/KML parcel or draw its boundary, review the detected cadastral details, and assign the field. Users see assigned cadastral references on the map and in PDF reports. Select a parcel or drone work area, choose DJI Agras T50/T40/T25 or XAG P100 Pro, an application mode and dose to update operation estimates and route spacing, or export the boundary as OGC KML 2.2. KML import support varies by DJI/XAG app/workflow; it is a boundary and operation-summary file, not a flight mission. Verify compatibility, flight path, and application settings in the aircraft's supported control app before operation. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
+2. Ensure Supabase has `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) and `admin_users` (`user_id`, `email`) tables, then run `supabase-rls.sql` in the SQL Editor. It adds the `user_profiles.username` field and unique index, creates the `resolve_login_email` RPC, adds `user_fields.cameras`, creates the RLS-protected `field_logs` table, and configures row-level security. The username resolver is callable before login and returns the matching email, so usernames should not be treated as secret. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; RLS is required to protect assignments and journal records.
+3. Configure and deploy the AI function from the repository root. Store the Google AI key only as a Supabase secret, then deploy the function:
+
+   ```sh
+   supabase secrets set GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+   supabase functions deploy gemini-analyze
+   ```
+
+   The browser sends the signed-in Supabase access token to the function; it never receives or stores the Gemini key.
+4. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
+5. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
+6. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
+7. Admins can open the assignment panel, select a registered user, import a TKGM GeoJSON/KML parcel or draw its boundary, review the detected cadastral details, and assign the field. Users see assigned cadastral references on the map and in PDF reports. Select a parcel or drone work area, choose DJI Agras T50/T40/T25 or XAG P100 Pro, an application mode and dose to update operation estimates and route spacing, or export the boundary as OGC KML 2.2. KML import support varies by DJI/XAG app/workflow; it is a boundary and operation-summary file, not a flight mission. Verify compatibility, flight path, and application settings in the aircraft's supported control app before operation. An assigned field owner can open **Field Journal** to create, edit, list, or delete operation records. Signed-in users can run photo analysis and generate a daily AI agronomy review; the latter is included in the printable report. The PWA shell can be installed; while offline, it displays an offline banner and does not create offline journal records or claim cached weather/soil data is current. You can also start the drone simulation, manage automation rules, and export the page as a PDF.
 
 ## Project Structure
 
@@ -85,13 +110,17 @@ The application has no custom backend server. Supabase provides authentication, 
   - Stylesheets
   - Map, interface, and analysis logic
 - `agronomy-data.js`
-  - Keyless Open-Meteo forecast/archive and ISRIC SoilGrids services
+  - Keyless Open-Meteo forecast/archive and ISRIC SoilGrids services; image preparation and authenticated Gemini Edge Function requests
 - `auth-service.js`
-  - Supabase Auth, admin role checks, assigned-field access, assignments, and field camera updates
+  - Supabase Auth, access-token retrieval for AI calls, admin role checks, assigned-field access, assignments, and field camera updates
 - `supabase-rls.sql`
   - Admin-only assignment policies, profile synchronization trigger, and profile backfill
+- `supabase/functions/gemini-analyze/index.ts`
+  - Authenticated Gemini 2.5 Flash Edge Function; reads `GEMINI_API_KEY` from Supabase secrets
 - `operator-panel.html`
   - Standalone simulated drone operator panel
+- `manifest.webmanifest` and `service-worker.js`
+  - Installable PWA metadata and app-shell caching
 
 ## References / Data Sources
 
@@ -205,6 +234,21 @@ Uygulamanın özel bir backend sunucusu yoktur. Kimlik doğrulama, atanan arazi 
   - Atanan parsele HLS/MJPEG kamera ekleme, filigranlı kare indirme ve saha fotoğrafı çekme
   - Fotoğraf notları mevcut tarayıcının IndexedDB alanında saklanır; Supabase'e yüklenmez
 
+- Atanan arazi tarla günlüğü
+  - Giriş yapan kullanıcılar kendilerine atanmış tarlalar için işlem kaydı ekleyebilir, düzenleyebilir, listeleyebilir ve silebilir
+  - Kayıtlar sulama, ilaçlama, gübreleme, hasat veya diğer türü; tarih; isteğe bağlı miktar/birim ve not alanlarını destekler
+  - Supabase RLS tarla günlüğü erişimini atanan arazi sahibine sınırlar
+
+- Kurulabilir PWA kabuğu
+  - Manifest ve uygulama ikonları uygulamanın bağımsız PWA olarak kurulmasını sağlar
+  - Service worker yalnızca uygulama kabuğunu ve yerel statik dosyaları önbelleğe alır
+  - Çevrimdışı banner; hava, toprak, giriş ve günlük verilerinin bağlantı gerektirdiğini açıkça gösterir
+
+- Gemini yapay zeka ziraat desteği
+  - Gemini 2.5 Flash fotoğraf ve günlük tarla analizleri, Supabase oturumuyla doğrulanan Edge Function üzerinden çalışır; Google AI anahtarı yalnızca sunucu secret'ında kalır
+  - Fotoğraf analizi görüntüyü ürün, sıcaklık, nem ve toprak nemi bağlamıyla değerlendirir
+  - Günlük ziraat yorumu mevcut toprak, NDVI, rüzgâr ve su bilançosu ölçümlerini kullanır ve yazdırılabilir rapora eklenir
+
 - Drone simülasyonu
   - Tarlada drone hareketlerinin görsel gösterimi
   - Uçuş ilerleme yüzdesi, batarya durumu ve operasyon çıktısı
@@ -226,15 +270,25 @@ Teknolojiler
 - Open-Meteo API
 - ISRIC SoilGrids REST API
 - Lucide Icons
+- Supabase Edge Functions
+- Google Gemini 2.5 Flash
 
 Kullanım
 
 1. Repository’yi klonlayın.
-2. Supabase’te `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) ve `admin_users` (`user_id`, `email`) tablolarının bulunduğunu doğrulayıp SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Dosya `user_profiles.username` sütununu ve benzersiz indeksini, giriş öncesi kullanıcı adını e-postaya çözen `resolve_login_email` RPC’sini, `user_fields.cameras` alanını ve kamera güncelleme RPC’sini ekler; mevcut kullanıcı profillerini de aktarır. Kullanıcı adı çözümleme fonksiyonu eşleşen e-postayı döndürdüğünden kullanıcı adlarını gizli bilgi kabul etmeyin. Yerel ve yayınlanan adresleri Supabase Auth izin verilen yönlendirme URL’lerine ekleyin.
-3. Proje klasöründe `python3 -m http.server 8000` gibi bir komutla HTTP/HTTPS sunucusu başlatın; HTML dosyasını doğrudan `file://` ile açmak tarayıcı CORS kısıtlamaları nedeniyle API çağrılarını engelleyebilir.
-4. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır. Kullanıcı kayıtları tamamlandıktan sonra Admin UUID/e-posta satırlarını Supabase’te `admin_users` tablosuna elle ekleyin; yalnızca bu hesaplar arazi atayıp silebilir.
-5. Bölgeyi değiştirin, koordinat girin veya haritaya tıklayarak yeni konum seçin; tahmin, iklim geçmişi ve toprak analizi otomatik yenilenir. Pilot bölgeler seçim listesinde korunur.
-6. Admin panelinden kullanıcı seçip TKGM GeoJSON/KML parsel dosyası içe aktarabilir veya sınırı çizerek arazi atayabilirsiniz. Dosyadaki kadastro künyesi otomatik doldurulur; kullanıcılar bu bilgileri haritada ve PDF raporunda görür. Seçili parsel veya drone alanı için DJI Agras T50/T40/T25 ya da XAG P100 Pro modelini, uygulama modu ve dozu seçerek sorti/süre hesabını ve rotanın şerit aralığını güncelleyebilir; sınırı OGC KML 2.2 olarak indirebilirsiniz. KML otonom uçuş görevi değil, parsel sınırı ve operasyon özetidir. DJI/XAG uygulamasındaki uyumluluğu, uçuş rotasını ve uygulama ayarlarını operasyon öncesinde doğrulayın. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
+2. Supabase’te `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) ve `admin_users` (`user_id`, `email`) tablolarının bulunduğunu doğrulayıp SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Dosya `user_profiles.username` sütununu ve benzersiz indeksini, giriş öncesi kullanıcı adını e-postaya çözen `resolve_login_email` RPC’sini, `user_fields.cameras` alanını ve kamera güncelleme RPC’sini ekler; RLS korumalı `field_logs` tarla günlüğü tablosunu ve politikaları kurar; mevcut kullanıcı profillerini de aktarır. Kullanıcı adı çözümleme fonksiyonu eşleşen e-postayı döndürdüğünden kullanıcı adlarını gizli bilgi kabul etmeyin. Yerel ve yayınlanan adresleri Supabase Auth izin verilen yönlendirme URL’lerine ekleyin.
+3. Google AI API anahtarını yalnızca Supabase secret olarak ekleyip Edge Function’ı yayınlayın:
+
+   ```sh
+   supabase secrets set GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+   supabase functions deploy gemini-analyze
+   ```
+
+   Tarayıcı, giriş yapan kullanıcının Supabase erişim token’ını fonksiyona gönderir; Gemini anahtarı istemciye aktarılmaz.
+4. Proje klasöründe `python3 -m http.server 8000` gibi bir komutla HTTP/HTTPS sunucusu başlatın; HTML dosyasını doğrudan `file://` ile açmak tarayıcı CORS kısıtlamaları nedeniyle API çağrılarını engelleyebilir.
+5. `http://localhost:8000/index.html` adresini açın. Hava ve münavebe analizi giriş yapmadan demo modunda çalışır. Kullanıcı kayıtları tamamlandıktan sonra Admin UUID/e-posta satırlarını Supabase’te `admin_users` tablosuna elle ekleyin; yalnızca bu hesaplar arazi atayıp silebilir.
+6. Bölgeyi değiştirin, koordinat girin veya haritaya tıklayarak yeni konum seçin; tahmin, iklim geçmişi ve toprak analizi otomatik yenilenir. Pilot bölgeler seçim listesinde korunur.
+7. Admin panelinden kullanıcı seçip TKGM GeoJSON/KML parsel dosyası içe aktarabilir veya sınırı çizerek arazi atayabilirsiniz. Dosyadaki kadastro künyesi otomatik doldurulur; kullanıcılar bu bilgileri haritada ve PDF raporunda görür. Seçili parsel veya drone alanı için DJI Agras T50/T40/T25 ya da XAG P100 Pro modelini, uygulama modu ve dozu seçerek sorti/süre hesabını ve rotanın şerit aralığını güncelleyebilir; sınırı OGC KML 2.2 olarak indirebilirsiniz. KML otonom uçuş görevi değil, parsel sınırı ve operasyon özetidir. DJI/XAG uygulamasındaki uyumluluğu, uçuş rotasını ve uygulama ayarlarını operasyon öncesinde doğrulayın. Atanan tarlanın sahibinin **Tarla Günlüğü** butonundan işlem kaydı ekleyebilir, düzenleyebilir, listeleyebilir veya silebilirsiniz. Giriş yapan kullanıcılar fotoğrafları AI ile analiz edebilir ve günlük ziraat yorumu oluşturabilir; yorum yazdırılabilir raporda yer alır. PWA kabuğu kurulabilir; çevrimdışı durumda banner açılır ve hava/toprak verisi güncelmiş gibi gösterilmez, çevrimdışı tarla günlüğü kaydı oluşturulmaz. Drone simülasyonunu başlatabilir, otomasyon kurallarını yönetebilir ve sayfayı PDF olarak dışarı aktarabilirsiniz.
 
 Yapı
 
@@ -243,11 +297,13 @@ Yapı
   - Stil dosyaları
   - Harita, arayüz ve analiz mantığı
 - agronomy-data.js
-  - Open-Meteo tahmin/arşiv ve ISRIC SoilGrids servisleri
+  - Open-Meteo tahmin/arşiv ve ISRIC SoilGrids servisleri; fotoğraf hazırlama ve kimlik doğrulamalı Gemini Edge Function istekleri
 - auth-service.js
-  - Supabase kimlik doğrulama, admin rolü kontrolü, arazi atamaları ve kamera listesi güncelleme
+  - Supabase kimlik doğrulama, AI istekleri için oturum token’ı, admin rolü kontrolü, arazi atamaları ve kamera listesi güncelleme
 - supabase-rls.sql
   - Admin kontrollü atama RLS politikaları, profil tetikleyicisi ve mevcut kullanıcı aktarımı
+- `supabase/functions/gemini-analyze/index.ts`
+  - Supabase secret alanındaki `GEMINI_API_KEY` ile çalışan, oturum doğrulamalı Gemini 2.5 Flash Edge Function
 - operator-panel.html
   - Ayrı sayfada çalışan İHA kontrol simülasyonu
 

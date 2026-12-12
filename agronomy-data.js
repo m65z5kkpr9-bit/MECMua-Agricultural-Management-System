@@ -1217,6 +1217,93 @@
     return soil;
   }
 
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error || new Error("Could not read the selected image."));
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const separator = result.indexOf(",");
+        if (separator < 0) {
+          reject(new Error("Could not encode the selected image."));
+          return;
+        }
+        resolve(result.slice(separator + 1));
+      };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function encodeImageForGemini(blob) {
+    if (!(blob instanceof Blob) || !blob.type.startsWith("image/")) {
+      throw new Error("Select or capture an image before running the AI analysis.");
+    }
+
+    if (typeof createImageBitmap === "function") {
+      const bitmap = await createImageBitmap(blob);
+      try {
+        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Could not prepare the image for analysis.");
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const optimizedBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(
+            result => result ? resolve(result) : reject(new Error("Could not compress the image for analysis.")),
+            "image/jpeg",
+            0.82
+          );
+        });
+        return {
+          imageBase64: await blobToBase64(optimizedBlob),
+          mimeType: "image/jpeg"
+        };
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    if (blob.size > 6 * 1024 * 1024) {
+      throw new Error("This browser cannot optimize images larger than 6 MB for AI analysis.");
+    }
+    return { imageBase64: await blobToBase64(blob), mimeType: blob.type };
+  }
+
+  async function analyzeWithGemini(session, payload) {
+    if (!session?.access_token) {
+      throw new Error("Sign in to use Gemini field analysis.");
+    }
+    const config = window.MECMuaAuth?.getGeminiFunctionConfig?.();
+    if (!config?.url || !config?.apikey) {
+      throw new Error("Gemini Edge Function configuration is unavailable.");
+    }
+
+    const response = await fetch(config.url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: config.apikey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+    let result;
+    try {
+      result = await response.json();
+    } catch (error) {
+      throw new Error("Gemini analysis returned an unreadable response.", { cause: error });
+    }
+    if (!response.ok) {
+      throw new Error(result?.error || `Gemini analysis failed (${response.status}).`);
+    }
+    if (typeof result?.text !== "string" || !result.text.trim()) {
+      throw new Error("Gemini analysis returned no text.");
+    }
+    return result.text.trim();
+  }
+
   window.MECMuaAgriData = Object.freeze({
     DRONE_MODELS,
     fetchForecast,
@@ -1234,6 +1321,8 @@
     normalizeCadastralProperties,
     detectSatelliteRegion,
     validateCamera,
-    createWatermarkedImage
+    createWatermarkedImage,
+    encodeImageForGemini,
+    analyzeWithGemini
   });
 })();
