@@ -8,11 +8,17 @@
     console.error(sdkError);
     window.MECMuaAuth = {
       get user() { return null; },
+      getGeminiFunctionConfig: () => { throw sdkError; },
+      getSession: async () => { throw sdkError; },
       signIn: async () => { throw sdkError; },
       signUp: async () => { throw sdkError; },
       signOut: async () => { throw sdkError; },
       isAdmin: async () => { throw sdkError; },
       listAssignedFields: async () => { throw sdkError; },
+      listFieldLogs: async () => { throw sdkError; },
+      createFieldLog: async () => { throw sdkError; },
+      updateFieldLog: async () => { throw sdkError; },
+      deleteFieldLog: async () => { throw sdkError; },
       listProfiles: async () => { throw sdkError; },
       listAllFields: async () => { throw sdkError; },
       assignField: async () => { throw sdkError; },
@@ -68,6 +74,17 @@
   window.MECMuaAuth = {
     get user() {
       return currentUser;
+    },
+    getGeminiFunctionConfig() {
+      return {
+        url: `${SUPABASE_URL}/functions/v1/gemini-analyze`,
+        apikey: SUPABASE_ANON_KEY
+      };
+    },
+    async getSession() {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      return data.session;
     },
     async signIn(identifier, password) {
       const submittedIdentifier = identifier.trim();
@@ -128,6 +145,68 @@
         .select('id,user_id,field_name,latitude,longitude,geojson_data,rotation_plan,cameras,created_at')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    async listFieldLogs(fieldId) {
+      if (!currentUser) throw new Error('Sign in to view field logs.');
+      if (!fieldId) throw new Error('A field is required.');
+      const { data, error } = await client
+        .from('field_logs')
+        .select('id,field_id,user_id,operation_type,log_date,amount,unit,note,created_at,updated_at')
+        .eq('field_id', fieldId)
+        .order('log_date', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    async createFieldLog(fieldId, log) {
+      if (!currentUser) throw new Error('Sign in to add a field log.');
+      if (!fieldId) throw new Error('A field is required.');
+      const { data, error } = await client
+        .from('field_logs')
+        .insert({
+          field_id: fieldId,
+          user_id: currentUser.id,
+          operation_type: log.operation_type,
+          log_date: log.log_date,
+          amount: log.amount ?? null,
+          unit: log.unit?.trim() || null,
+          note: log.note?.trim() || null
+        })
+        .select('id,field_id,user_id,operation_type,log_date,amount,unit,note,created_at,updated_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    async updateFieldLog(logId, log) {
+      if (!currentUser) throw new Error('Sign in to update a field log.');
+      if (!logId) throw new Error('A field log is required.');
+      const { data, error } = await client
+        .from('field_logs')
+        .update({
+          operation_type: log.operation_type,
+          log_date: log.log_date,
+          amount: log.amount ?? null,
+          unit: log.unit?.trim() || null,
+          note: log.note?.trim() || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', logId)
+        .select('id,field_id,user_id,operation_type,log_date,amount,unit,note,created_at,updated_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    async deleteFieldLog(logId) {
+      if (!currentUser) throw new Error('Sign in to delete a field log.');
+      if (!logId) throw new Error('A field log is required.');
+      const { data, error } = await client
+        .from('field_logs')
+        .delete()
+        .eq('id', logId)
+        .select('id')
+        .single();
       if (error) throw error;
       return data;
     },

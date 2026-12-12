@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3D6B4F" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MECMua" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>MECMua | Akıllı Tarım, Uydu Analizi & Otonom Filo Yönetimi</title>
   
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -618,6 +624,20 @@
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
     }
 
+    .offline-banner {
+      position: sticky;
+      z-index: 80;
+      top: 0;
+      padding: 9px 16px;
+      border-bottom: 1px solid #BFAE83;
+      background: #FFF4CC;
+      color: #5C4A20;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field-log-modal-backdrop,
     .camera-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -628,6 +648,122 @@
       background: rgba(26, 21, 16, 0.72);
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
+    }
+
+    .field-log-modal {
+      width: min(720px, 100%);
+      max-height: min(90dvh, 900px);
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid var(--copper-border);
+      border-radius: 16px;
+      background: var(--surface-card);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+    }
+
+    .field-log-modal-header,
+    .field-log-actions,
+    .field-log-list-heading,
+    .field-log-entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .field-log-modal-header,
+    .field-log-list-heading {
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .field-log-modal-title {
+      color: var(--earth-deep);
+      font: 800 20px 'Playfair Display', Georgia, serif;
+    }
+
+    .field-log-form {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .field-log-form label {
+      color: var(--ink-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .field-log-amount-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .field-log-note {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field-log-actions {
+      justify-content: flex-end;
+    }
+
+    .field-log-status {
+      min-height: 18px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .field-log-list-heading h3 {
+      color: var(--earth-deep);
+      font-size: 15px;
+    }
+
+    .field-log-list-heading span {
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .field-log-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-log-entry {
+      display: grid;
+      grid-template-columns: minmax(130px, 0.7fr) minmax(180px, 1.5fr) auto;
+      align-items: start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .field-log-entry strong {
+      color: var(--earth-deep);
+      font-size: 13px;
+    }
+
+    .field-log-entry p,
+    .field-log-entry small {
+      color: var(--ink-muted);
+    }
+
+    .field-log-entry-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .field-log-entry-actions button {
+      min-width: 72px;
+    }
+
+    @media (max-width: 560px) {
+      .field-log-modal { padding: 16px; }
+      .field-log-amount-row { grid-template-columns: 1fr; }
+      .field-log-entry { grid-template-columns: 1fr; }
+      .field-log-entry-actions { flex-direction: row; }
     }
 
     .camera-modal {
@@ -743,6 +879,51 @@
     .camera-local-note {
       color: var(--ink-muted);
       font-size: 11px;
+    }
+
+    .ai-analysis-output {
+      padding: 11px 13px;
+      border: 1px solid var(--patina-border);
+      border-left: 3px solid var(--patina-green);
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--ink-dark);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .ai-analysis-title {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--patina-green);
+      font-size: 12px;
+    }
+
+    .ai-analysis-status {
+      min-height: 18px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .ai-analysis-status.error {
+      color: var(--bad);
+    }
+
+    .ai-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 7px;
+      vertical-align: -2px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: ai-spin 0.7s linear infinite;
+    }
+
+    @keyframes ai-spin {
+      to { transform: rotate(360deg); }
     }
 
     @media (max-width: 560px) {
@@ -2101,6 +2282,10 @@
     </div>
   </header>
 
+  <div class="offline-banner hidden no-print" id="offlineBanner" role="status" aria-live="polite">
+    <span id="offlineBannerText">Çevrimdışısınız. Uygulama kabuğu açılabilir ancak hava, toprak, giriş ve günlük verileri için bağlantı gerekir.</span>
+  </div>
+
   <div class="print-header">
     <div class="print-brand-wrap">
       <div class="print-logo-box">
@@ -2423,6 +2608,10 @@
             <i data-lucide="video" style="width:15px;height:15px;"></i>
             <span id="openCameraModalLabel">Canlı Kameralar</span>
           </button>
+          <button type="button" class="btn-coordinate camera-panel-trigger hidden" id="openFieldLogModalButton" onclick="openFieldLogModal()">
+            <i data-lucide="notebook-text" style="width:15px;height:15px;"></i>
+            <span id="openFieldLogModalLabel">Tarla Günlüğü</span>
+          </button>
 
           <div>
             <div class="info-row">
@@ -2450,6 +2639,14 @@
           <div>
             <h4 class="ai-note-title" id="lblAiAnalysisTitle">Anlık Saha & İklim Analizi</h4>
             <p class="ai-note-text" id="aiSummaryNote">Veriler analiz ediliyor...</p>
+            <button type="button" class="btn-coordinate no-print" id="aiReportButton" onclick="generateAiReport()">
+              AI Ziraat Yorumu Oluştur
+            </button>
+            <p class="ai-analysis-status no-print" id="aiReportStatus" role="status" aria-live="polite"></p>
+            <div class="ai-analysis-output hidden" id="aiReportResult">
+              <strong class="ai-analysis-title" id="aiReportResultTitle">AI Ziraat Yorumu</strong>
+              <p id="aiReportText"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -2528,6 +2725,48 @@
 
   </main>
 
+  <div class="field-log-modal-backdrop hidden" id="fieldLogModal" onclick="handleFieldLogBackdrop(event)">
+    <section class="field-log-modal" role="dialog" aria-modal="true" aria-labelledby="fieldLogModalTitle">
+      <div class="field-log-modal-header">
+        <div>
+          <h2 class="field-log-modal-title" id="fieldLogModalTitle">Tarla Günlüğü</h2>
+          <p class="section-sub" id="fieldLogFieldName"></p>
+        </div>
+        <button type="button" class="auth-close" id="fieldLogModalClose" aria-label="Kapat" onclick="closeFieldLogModal()">×</button>
+      </div>
+      <form class="field-log-form" id="fieldLogForm" onsubmit="saveFieldLog(event)">
+        <input type="hidden" id="fieldLogId">
+        <label for="fieldLogType" id="fieldLogTypeLabel">İşlem türü</label>
+        <select class="form-control" id="fieldLogType" required>
+          <option value="irrigation">Sulama</option>
+          <option value="pesticide">İlaçlama</option>
+          <option value="fertilizer">Gübreleme</option>
+          <option value="harvest">Hasat</option>
+          <option value="other">Diğer</option>
+        </select>
+        <label for="fieldLogDate" id="fieldLogDateLabel">Tarih</label>
+        <input class="form-control" id="fieldLogDate" type="date" required>
+        <label for="fieldLogAmount" id="fieldLogAmountLabel">Miktar (isteğe bağlı)</label>
+        <div class="field-log-amount-row">
+          <input class="form-control" id="fieldLogAmount" type="number" min="0" step="0.001" placeholder="0">
+          <input class="form-control" id="fieldLogUnit" type="text" maxlength="40" placeholder="L, kg, adet">
+        </div>
+        <label for="fieldLogNote" id="fieldLogNoteLabel">Not</label>
+        <textarea class="form-control field-log-note" id="fieldLogNote" maxlength="1000" placeholder="İşlem notu"></textarea>
+        <p class="field-log-status" id="fieldLogStatus" role="status" aria-live="polite"></p>
+        <div class="field-log-actions">
+          <button type="button" class="btn-auth-secondary hidden" id="cancelFieldLogEditButton" onclick="cancelFieldLogEdit()">İptal</button>
+          <button type="submit" class="btn-coordinate" id="saveFieldLogButton">Kaydı Ekle</button>
+        </div>
+      </form>
+      <div class="field-log-list-heading">
+        <h3 id="fieldLogListTitle">Kayıtlar</h3>
+        <span id="fieldLogCount"></span>
+      </div>
+      <div class="field-log-list" id="fieldLogList"></div>
+    </section>
+  </div>
+
   <div class="camera-modal-backdrop hidden" id="cameraModal" onclick="handleCameraBackdrop(event)">
     <section class="camera-modal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
       <div class="camera-modal-header">
@@ -2573,9 +2812,15 @@
         <div class="camera-photo-actions">
           <button type="button" class="btn-auth-secondary" id="downloadPhotoButton" onclick="downloadFieldPhoto()" disabled>Filigranlı Fotoğrafı İndir</button>
           <button type="button" class="btn-coordinate" id="savePhotoNoteButton" onclick="saveFieldPhotoNote()" disabled>Notla Kaydet</button>
+          <button type="button" class="btn-coordinate" id="analyzePhotoButton" onclick="analyzeFieldPhoto()" disabled>Yapay Zeka ile Analiz Et</button>
         </div>
         <p class="camera-local-note" id="photoLocalNote">Fotoğraf ve not bu cihazda saklanır.</p>
         <p class="camera-status" id="photoStatus" role="status" aria-live="polite"></p>
+        <p class="ai-analysis-status" id="photoAiStatus" role="status" aria-live="polite"></p>
+        <div class="ai-analysis-output hidden" id="photoAiResult">
+          <strong class="ai-analysis-title" id="photoAiResultTitle">Fotoğraf Analizi</strong>
+          <p id="photoAiText"></p>
+        </div>
       </div>
     </section>
   </div>
@@ -2678,6 +2923,25 @@
         ndviStressModerate: "Orta klorofil stresi",
         ndviStressWatch: "Hafif stres riski",
         ndviStressHealthy: "Bitki gelişimi sağlıklı",
+        ai: {
+          reportButton: "AI Ziraat Yorumu Oluştur",
+          photoButton: "Yapay Zeka ile Analiz Et",
+          reportTitle: "AI Ziraat Yorumu",
+          photoTitle: "Fotoğraf Analizi",
+          reportLoading: "Saha verileri Gemini ile değerlendiriliyor…",
+          photoLoading: "Fotoğraf Gemini ile analiz ediliyor…",
+          reportReady: "Ziraat yorumu hazır.",
+          photoReady: "Fotoğraf analizi hazır.",
+          offline: "Gemini analizi için internet bağlantısı gerekir.",
+          sessionError: "Supabase oturumu doğrulanamadı. Yeniden giriş yapıp tekrar deneyin.",
+          networkError: "Gemini analiz servisine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+          photoPreparationError: "Fotoğraf analiz için hazırlanamadı. Farklı bir fotoğraf deneyin.",
+          loginRequired: "Gemini analizi için önce hesabınıza giriş yapın.",
+          reportError: "Ziraat yorumu oluşturulamadı:",
+          photoError: "Fotoğraf analiz edilemedi:",
+          reportUnavailable: "Canlı saha verileri eksik olabilir; yanıt ölçülmeyen alanları belirtir.",
+          photoUnavailable: "Analiz için önce fotoğraf çekin veya seçip Fotoğraf Çek düğmesine basın."
+        },
         camera: {
           open: "Canlı Kameralar",
           liveTab: "Canlı Kameralar",
@@ -2713,6 +2977,40 @@
           noFrame: "İndirilecek hazır bir kamera karesi yok.",
           saving: "Kaydediliyor…",
           close: "Kapat"
+        },
+        fieldLog: {
+          open: "Tarla Günlüğü",
+          title: "Tarla Günlüğü",
+          type: "İşlem türü",
+          date: "Tarih",
+          amount: "Miktar (isteğe bağlı)",
+          note: "Not",
+          notePlaceholder: "İşlem notu",
+          unitPlaceholder: "L, kg, adet",
+          add: "Kaydı Ekle",
+          save: "Değişiklikleri Kaydet",
+          cancel: "İptal",
+          list: "Kayıtlar",
+          empty: "Bu tarla için henüz kayıt yok.",
+          loading: "Kayıtlar yükleniyor…",
+          unavailable: "Günlük kayıtları yüklenemedi.",
+          saved: "Tarla günlüğü kaydı kaydedildi.",
+          updated: "Kayıt güncellendi.",
+          deleted: "Kayıt silindi.",
+          deleteConfirm: "Bu tarla günlüğü kaydını silmek istiyor musunuz?",
+          deleteError: "Kayıt silinemedi:",
+          saveError: "Kayıt kaydedilemedi:",
+          offline: "Çevrimdışısınız. Tarla günlüğü için internet bağlantısı gerekir; çevrimdışı kayıt oluşturulmaz.",
+          offlineBanner: "Çevrimdışısınız. Uygulama kabuğu açılabilir ancak hava, toprak, giriş ve günlük verileri için bağlantı gerekir.",
+          operations: {
+            irrigation: "Sulama",
+            pesticide: "İlaçlama",
+            fertilizer: "Gübreleme",
+            harvest: "Hasat",
+            other: "Diğer"
+          },
+          edit: "Düzenle",
+          remove: "Sil"
         },
         btnStartDrone: "İlaçlama Dronunu Başlat",
         btnPauseDrone: "Dronu Duraklat",
@@ -2926,6 +3224,25 @@
         ndviStressModerate: "Moderate chlorophyll stress",
         ndviStressWatch: "Mild stress risk",
         ndviStressHealthy: "Crop growth is healthy",
+        ai: {
+          reportButton: "Generate AI Agronomy Review",
+          photoButton: "Analyze with AI",
+          reportTitle: "AI Agronomy Review",
+          photoTitle: "Photo Analysis",
+          reportLoading: "Gemini is reviewing field data…",
+          photoLoading: "Gemini is analyzing the photo…",
+          reportReady: "Agronomy review is ready.",
+          photoReady: "Photo analysis is ready.",
+          offline: "Gemini analysis requires an internet connection.",
+          sessionError: "Could not verify the Supabase session. Sign in again and retry.",
+          networkError: "Could not reach Gemini analysis. Check your connection and retry.",
+          photoPreparationError: "Could not prepare the photo for analysis. Try another image.",
+          loginRequired: "Sign in to your account before using Gemini analysis.",
+          reportError: "Could not generate the agronomy review:",
+          photoError: "Could not analyze the photo:",
+          reportUnavailable: "Live field data may be incomplete; the response will identify missing measurements.",
+          photoUnavailable: "Capture or choose a photo, then press Take Photo before analysis."
+        },
         camera: {
           open: "Live Cameras",
           liveTab: "Live Cameras",
@@ -2961,6 +3278,40 @@
           noFrame: "No camera frame is ready to download.",
           saving: "Saving…",
           close: "Close"
+        },
+        fieldLog: {
+          open: "Field Journal",
+          title: "Field Journal",
+          type: "Operation type",
+          date: "Date",
+          amount: "Amount (optional)",
+          note: "Note",
+          notePlaceholder: "Operation note",
+          unitPlaceholder: "L, kg, units",
+          add: "Add Entry",
+          save: "Save Changes",
+          cancel: "Cancel",
+          list: "Entries",
+          empty: "There are no entries for this field yet.",
+          loading: "Loading entries…",
+          unavailable: "Could not load journal entries.",
+          saved: "Field journal entry saved.",
+          updated: "Entry updated.",
+          deleted: "Entry deleted.",
+          deleteConfirm: "Delete this field journal entry?",
+          deleteError: "Could not delete entry:",
+          saveError: "Could not save entry:",
+          offline: "You are offline. An internet connection is required for field journal entries; no offline entries are created.",
+          offlineBanner: "You are offline. The app shell may open, but weather, soil, sign-in, and journal data require a connection.",
+          operations: {
+            irrigation: "Irrigation",
+            pesticide: "Pesticide",
+            fertilizer: "Fertilization",
+            harvest: "Harvest",
+            other: "Other"
+          },
+          edit: "Edit",
+          remove: "Delete"
         },
         btnStartDrone: "Launch Spraying Drone",
         btnPauseDrone: "Pause Drone",
@@ -3438,6 +3789,8 @@
       loading: true
     };
     let latestLiveMetrics = { temp: null, moisture: null, wind: null, humidity: null };
+    let aiReportRequestId = 0;
+    let photoAiRequestId = 0;
 
     const turkeyBounds = L.latLngBounds(
       L.latLng(35.80, 25.60),
@@ -3483,6 +3836,8 @@
     let currentWatermarkedPhoto = null;
     let currentWatermarkedPhotoUrl = null;
     let savedFieldMarker = null;
+    let fieldLogEntries = [];
+    let fieldLogLoading = false;
     let flightPathLine = null;
     let droneMarker = null;
     let droneInterval = null;
@@ -3640,6 +3995,8 @@
       document.getElementById('ndviLegendHigh').textContent = pageText.ndviLegendHigh;
       document.getElementById('ndviSourceNote').textContent = pageText.ndviSourceNote;
       updateCameraLabels();
+      updateFieldLogLabels();
+      updateAiLabels();
       document.getElementById('authModalTitle').textContent = t.title;
       document.getElementById('authUsernameLabel').textContent = t.username;
       document.getElementById('authUsername').placeholder = t.usernamePlaceholder;
@@ -3675,6 +4032,39 @@
       document.getElementById('photoLocalNote').textContent = t.localNote;
       document.getElementById('cameraTypeInput').options[0].text = 'HLS (.m3u8)';
       document.getElementById('cameraTypeInput').options[1].text = 'MJPEG';
+    }
+
+    function updateFieldLogLabels() {
+      const t = uiTranslations[currentLang].fieldLog;
+      document.getElementById('openFieldLogModalLabel').textContent = t.open;
+      document.getElementById('fieldLogModalTitle').textContent = t.title;
+      document.getElementById('fieldLogModalClose').setAttribute('aria-label', t.cancel);
+      document.getElementById('fieldLogTypeLabel').textContent = t.type;
+      document.getElementById('fieldLogDateLabel').textContent = t.date;
+      document.getElementById('fieldLogAmountLabel').textContent = t.amount;
+      document.getElementById('fieldLogUnit').placeholder = t.unitPlaceholder;
+      document.getElementById('fieldLogNoteLabel').textContent = t.note;
+      document.getElementById('fieldLogNote').placeholder = t.notePlaceholder;
+      document.getElementById('cancelFieldLogEditButton').textContent = t.cancel;
+      document.getElementById('fieldLogListTitle').textContent = t.list;
+      document.getElementById('offlineBannerText').textContent = t.offlineBanner;
+      Array.from(document.getElementById('fieldLogType').options).forEach(option => {
+        option.textContent = t.operations[option.value];
+      });
+      if (!document.getElementById('fieldLogId').value) {
+        document.getElementById('saveFieldLogButton').textContent = t.add;
+      } else {
+        document.getElementById('saveFieldLogButton').textContent = t.save;
+      }
+      if (fieldLogEntries) renderFieldLogList();
+    }
+
+    function updateAiLabels() {
+      const t = uiTranslations[currentLang].ai;
+      document.getElementById('aiReportButton').textContent = t.reportButton;
+      document.getElementById('analyzePhotoButton').textContent = t.photoButton;
+      document.getElementById('aiReportResultTitle').textContent = t.reportTitle;
+      document.getElementById('photoAiResultTitle').textContent = t.photoTitle;
     }
 
     function updateDroneButtonLabel() {
@@ -4972,6 +5362,11 @@
         return;
       }
 
+      aiReportRequestId += 1;
+      document.getElementById('aiReportResult').classList.add('hidden');
+      document.getElementById('aiReportStatus').textContent = '';
+      document.getElementById('aiReportButton').disabled = false;
+      document.getElementById('aiReportButton').removeAttribute('aria-busy');
       setMagicSelectionActive(false);
       if (!preserveSavedAnalysis) {
         activeAssignedField = null;
@@ -5662,6 +6057,201 @@
       }
     }
 
+    function formatFieldLogDate(value) {
+      if (!value) return '';
+      const date = new Date(`${value}T12:00:00`);
+      if (Number.isNaN(date.valueOf())) return value;
+      return date.toLocaleDateString(currentLang === 'tr' ? 'tr-TR' : 'en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    function openFieldLogModal() {
+      if (!window.MECMuaAuth?.user || !activeAssignedField?.id) return;
+      const modal = document.getElementById('fieldLogModal');
+      modal.classList.remove('hidden');
+      document.getElementById('fieldLogFieldName').textContent = activeAssignedField.field_name || '';
+      cancelFieldLogEdit();
+      refreshFieldLogs();
+    }
+
+    function closeFieldLogModal() {
+      document.getElementById('fieldLogModal').classList.add('hidden');
+      document.getElementById('fieldLogStatus').textContent = '';
+    }
+
+    function handleFieldLogBackdrop(event) {
+      if (event.target === event.currentTarget) closeFieldLogModal();
+    }
+
+    function cancelFieldLogEdit() {
+      const t = uiTranslations[currentLang].fieldLog;
+      document.getElementById('fieldLogId').value = '';
+      document.getElementById('fieldLogType').value = 'irrigation';
+      document.getElementById('fieldLogDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('fieldLogAmount').value = '';
+      document.getElementById('fieldLogUnit').value = '';
+      document.getElementById('fieldLogNote').value = '';
+      document.getElementById('cancelFieldLogEditButton').classList.add('hidden');
+      document.getElementById('saveFieldLogButton').textContent = t.add;
+      document.getElementById('fieldLogStatus').textContent = '';
+    }
+
+    async function refreshFieldLogs() {
+      if (!activeAssignedField?.id || !window.MECMuaAuth?.user) return;
+      const t = uiTranslations[currentLang].fieldLog;
+      if (!navigator.onLine) {
+        fieldLogEntries = [];
+        fieldLogLoading = false;
+        document.getElementById('fieldLogStatus').textContent = t.offline;
+        renderFieldLogList();
+        return;
+      }
+      fieldLogLoading = true;
+      renderFieldLogList();
+      try {
+        fieldLogEntries = await window.MECMuaAuth.listFieldLogs(activeAssignedField.id);
+      } catch (error) {
+        console.error('Could not load field logs:', error);
+        document.getElementById('fieldLogStatus').textContent =
+          `${t.unavailable} ${error.message || String(error)}`;
+      } finally {
+        fieldLogLoading = false;
+        renderFieldLogList();
+      }
+    }
+
+    function renderFieldLogList() {
+      const t = uiTranslations[currentLang].fieldLog;
+      const list = document.getElementById('fieldLogList');
+      const count = document.getElementById('fieldLogCount');
+      list.replaceChildren();
+      count.textContent = fieldLogLoading
+        ? t.loading
+        : `${fieldLogEntries.length}`;
+
+      if (fieldLogLoading) return;
+      if (fieldLogEntries.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'field-log-status';
+        empty.textContent = navigator.onLine ? t.empty : t.offline;
+        list.append(empty);
+        return;
+      }
+
+      fieldLogEntries.forEach(entry => {
+        const item = document.createElement('article');
+        item.className = 'field-log-entry';
+        const details = document.createElement('div');
+        const type = document.createElement('strong');
+        type.textContent = t.operations[entry.operation_type] || entry.operation_type;
+        const date = document.createElement('small');
+        date.textContent = formatFieldLogDate(entry.log_date);
+        details.append(type, document.createElement('br'), date);
+
+        const content = document.createElement('div');
+        if (entry.amount !== null && entry.amount !== undefined) {
+          const amount = document.createElement('strong');
+          amount.textContent = `${Number(entry.amount).toLocaleString(currentLang === 'tr' ? 'tr-TR' : 'en-US')} ${entry.unit || ''}`.trim();
+          content.append(amount);
+        }
+        if (entry.note) {
+          const note = document.createElement('p');
+          note.textContent = entry.note;
+          content.append(note);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'field-log-entry-actions';
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn-auth-secondary';
+        edit.textContent = t.edit;
+        edit.addEventListener('click', () => editFieldLog(entry));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn-admin-delete';
+        remove.textContent = t.remove;
+        remove.addEventListener('click', () => deleteFieldLog(entry));
+        actions.append(edit, remove);
+        item.append(details, content, actions);
+        list.append(item);
+      });
+    }
+
+    function editFieldLog(entry) {
+      const t = uiTranslations[currentLang].fieldLog;
+      document.getElementById('fieldLogId').value = entry.id;
+      document.getElementById('fieldLogType').value = entry.operation_type;
+      document.getElementById('fieldLogDate').value = entry.log_date;
+      document.getElementById('fieldLogAmount').value =
+        entry.amount === null || entry.amount === undefined ? '' : String(entry.amount);
+      document.getElementById('fieldLogUnit').value = entry.unit || '';
+      document.getElementById('fieldLogNote').value = entry.note || '';
+      document.getElementById('cancelFieldLogEditButton').classList.remove('hidden');
+      document.getElementById('saveFieldLogButton').textContent = t.save;
+      document.getElementById('fieldLogStatus').textContent = '';
+    }
+
+    async function saveFieldLog(event) {
+      event.preventDefault();
+      const t = uiTranslations[currentLang].fieldLog;
+      if (!navigator.onLine) {
+        document.getElementById('fieldLogStatus').textContent = t.offline;
+        return;
+      }
+      if (!activeAssignedField?.id || !window.MECMuaAuth?.user) return;
+      const logId = document.getElementById('fieldLogId').value;
+      const amountValue = document.getElementById('fieldLogAmount').value;
+      const payload = {
+        operation_type: document.getElementById('fieldLogType').value,
+        log_date: document.getElementById('fieldLogDate').value,
+        amount: amountValue === '' ? null : Number(amountValue),
+        unit: document.getElementById('fieldLogUnit').value,
+        note: document.getElementById('fieldLogNote').value
+      };
+      const submit = document.getElementById('saveFieldLogButton');
+      submit.disabled = true;
+      try {
+        if (logId) {
+          await window.MECMuaAuth.updateFieldLog(logId, payload);
+          document.getElementById('fieldLogStatus').textContent = t.updated;
+        } else {
+          await window.MECMuaAuth.createFieldLog(activeAssignedField.id, payload);
+          document.getElementById('fieldLogStatus').textContent = t.saved;
+        }
+        cancelFieldLogEdit();
+        await refreshFieldLogs();
+      } catch (error) {
+        console.error('Could not save field log:', error);
+        document.getElementById('fieldLogStatus').textContent =
+          `${t.saveError} ${error.message || String(error)}`;
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    async function deleteFieldLog(entry) {
+      const t = uiTranslations[currentLang].fieldLog;
+      if (!navigator.onLine) {
+        document.getElementById('fieldLogStatus').textContent = t.offline;
+        return;
+      }
+      if (!window.confirm(t.deleteConfirm)) return;
+      try {
+        await window.MECMuaAuth.deleteFieldLog(entry.id);
+        fieldLogEntries = fieldLogEntries.filter(item => item.id !== entry.id);
+        document.getElementById('fieldLogStatus').textContent = t.deleted;
+        renderFieldLogList();
+      } catch (error) {
+        console.error('Could not delete field log:', error);
+        document.getElementById('fieldLogStatus').textContent =
+          `${t.deleteError} ${error.message || String(error)}`;
+      }
+    }
+
     function updateCameraTrigger() {
       const button = document.getElementById('openCameraModalButton');
       if (!button) return;
@@ -5669,6 +6259,13 @@
         'hidden',
         !window.MECMuaAuth?.user || !activeAssignedField?.id
       );
+      const fieldLogButton = document.getElementById('openFieldLogModalButton');
+      if (fieldLogButton) {
+        fieldLogButton.classList.toggle(
+          'hidden',
+          !window.MECMuaAuth?.user || !activeAssignedField?.id
+        );
+      }
     }
 
     function createLocalId(prefix) {
@@ -5867,13 +6464,8 @@
       document.getElementById('cameraModal').classList.add('hidden');
       stopLiveCamera();
       stopPhotoCamera();
-      if (currentWatermarkedPhotoUrl) URL.revokeObjectURL(currentWatermarkedPhotoUrl);
-      currentWatermarkedPhotoUrl = null;
-      currentWatermarkedPhoto = null;
+      clearCapturedPhoto();
       cameraTargetField = null;
-      document.getElementById('photoPreview').classList.add('hidden');
-      document.getElementById('downloadPhotoButton').disabled = true;
-      document.getElementById('savePhotoNoteButton').disabled = true;
       if (photoSourceObjectUrl) URL.revokeObjectURL(photoSourceObjectUrl);
       photoSourceObjectUrl = null;
       photoSource = null;
@@ -5978,11 +6570,16 @@
       if (currentWatermarkedPhotoUrl) URL.revokeObjectURL(currentWatermarkedPhotoUrl);
       currentWatermarkedPhotoUrl = null;
       currentWatermarkedPhoto = null;
+      photoAiRequestId += 1;
       const preview = document.getElementById('photoPreview');
       preview.removeAttribute('src');
       preview.classList.add('hidden');
       document.getElementById('downloadPhotoButton').disabled = true;
       document.getElementById('savePhotoNoteButton').disabled = true;
+      document.getElementById('analyzePhotoButton').disabled = true;
+      document.getElementById('analyzePhotoButton').removeAttribute('aria-busy');
+      document.getElementById('photoAiResult').classList.add('hidden');
+      document.getElementById('photoAiStatus').textContent = '';
     }
 
     async function startPhotoCamera() {
@@ -6045,9 +6642,143 @@
       event.target.value = '';
     }
 
+    function setAiStatus(elementId, message, loading = false, isError = false) {
+      const status = document.getElementById(elementId);
+      status.replaceChildren();
+      status.classList.toggle('error', isError);
+      if (loading) {
+        const spinner = document.createElement('span');
+        spinner.className = 'ai-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        status.append(spinner);
+      }
+      status.append(document.createTextNode(message));
+    }
+
+    function buildGeminiFieldContext() {
+      const forecast = latestAgronomyData.forecast;
+      const soil = latestAgronomyData.soil;
+      const location = regionsData[currentRegionKey]?.[currentLang];
+      const profile = location?.soilPhOrganic || '';
+      const profilePh = profile.match(/pH\s*([0-9]+(?:[.,][0-9]+)?)/i)?.[1];
+      const soilPh = Number.isFinite(soil?.ph)
+        ? soil.ph
+        : (profilePh ? Number(profilePh.replace(',', '.')) : null);
+      const finiteOrNull = value => Number.isFinite(value) ? value : null;
+
+      return {
+        fieldName: activeAssignedField?.field_name || location?.name || null,
+        crop: location?.currentCrop || null,
+        date: new Date().toISOString().slice(0, 10),
+        temperatureC: finiteOrNull(latestLiveMetrics.temp ?? forecast?.temperature),
+        humidityPercent: finiteOrNull(latestLiveMetrics.humidity ?? forecast?.humidity),
+        soilMoisturePercent: finiteOrNull(latestLiveMetrics.moisture ?? forecast?.soilMoisturePercent),
+        soilPh: finiteOrNull(soilPh),
+        ndvi: finiteOrNull(latestNdvi?.value),
+        windSpeedKmh: finiteOrNull(latestLiveMetrics.wind ?? forecast?.windSpeedKmh),
+        waterBalanceMm: finiteOrNull(forecast?.waterBalanceMm)
+      };
+    }
+
+    async function runGeminiAnalysis(payload) {
+      const t = uiTranslations[currentLang].ai;
+      if (!navigator.onLine) throw new Error(t.offline);
+      let session;
+      try {
+        session = await window.MECMuaAuth?.getSession?.();
+      } catch (error) {
+        throw new Error(t.sessionError, { cause: error });
+      }
+      if (!session?.access_token) throw new Error(t.loginRequired);
+      return MECMuaAgriData.analyzeWithGemini(session, payload);
+    }
+
+    function getGeminiErrorMessage(error, translations) {
+      const message = error instanceof Error ? error.message : String(error || '');
+      if (error instanceof TypeError ||
+        message === 'Gemini Edge Function configuration is unavailable.' ||
+        message === 'Gemini analysis returned an unreadable response.' ||
+        message === 'Gemini analysis returned no text.') {
+        return translations.networkError;
+      }
+      return message || translations.networkError;
+    }
+
+    async function generateAiReport() {
+      const t = uiTranslations[currentLang].ai;
+      const requestId = ++aiReportRequestId;
+      const button = document.getElementById('aiReportButton');
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      document.getElementById('aiReportResult').classList.add('hidden');
+      setAiStatus('aiReportStatus', t.reportLoading, true);
+
+      try {
+        const text = await runGeminiAnalysis({
+          mode: 'report',
+          fieldContext: buildGeminiFieldContext()
+        });
+        if (requestId !== aiReportRequestId) return;
+        document.getElementById('aiReportText').textContent = text;
+        document.getElementById('aiReportResult').classList.remove('hidden');
+        setAiStatus('aiReportStatus', t.reportReady);
+      } catch (error) {
+        if (requestId !== aiReportRequestId) return;
+        console.error('Could not generate Gemini agronomy review:', error);
+        setAiStatus('aiReportStatus', `${t.reportError} ${getGeminiErrorMessage(error, t)}`, false, true);
+      } finally {
+        if (requestId === aiReportRequestId) {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+        }
+      }
+    }
+
+    async function analyzeFieldPhoto() {
+      const t = uiTranslations[currentLang].ai;
+      if (!currentWatermarkedPhoto || !cameraTargetField) {
+        setAiStatus('photoAiStatus', t.photoUnavailable, false, true);
+        return;
+      }
+      const requestId = ++photoAiRequestId;
+      const button = document.getElementById('analyzePhotoButton');
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      document.getElementById('photoAiResult').classList.add('hidden');
+      setAiStatus('photoAiStatus', t.photoLoading, true);
+
+      try {
+        let image;
+        try {
+          image = await MECMuaAgriData.encodeImageForGemini(currentWatermarkedPhoto);
+        } catch (error) {
+          throw new Error(t.photoPreparationError, { cause: error });
+        }
+        const text = await runGeminiAnalysis({
+          mode: 'photo',
+          ...image,
+          fieldContext: buildGeminiFieldContext()
+        });
+        if (requestId !== photoAiRequestId) return;
+        document.getElementById('photoAiText').textContent = text;
+        document.getElementById('photoAiResult').classList.remove('hidden');
+        setAiStatus('photoAiStatus', t.photoReady);
+      } catch (error) {
+        if (requestId !== photoAiRequestId) return;
+        console.error('Could not analyze field photo with Gemini:', error);
+        setAiStatus('photoAiStatus', `${t.photoError} ${getGeminiErrorMessage(error, t)}`, false, true);
+      } finally {
+        if (requestId === photoAiRequestId) {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+        }
+      }
+    }
+
     async function captureFieldPhoto() {
       if (!photoSource || !cameraTargetField) return;
       const t = uiTranslations[currentLang].camera;
+      clearCapturedPhoto();
       const latitude = Number(cameraTargetField.latitude);
       const longitude = Number(cameraTargetField.longitude);
       try {
@@ -6065,6 +6796,7 @@
         preview.classList.remove('hidden');
         document.getElementById('downloadPhotoButton').disabled = false;
         document.getElementById('savePhotoNoteButton').disabled = false;
+        document.getElementById('analyzePhotoButton').disabled = false;
         document.getElementById('photoStatus').textContent = t.photoReady;
       } catch (error) {
         console.error('Could not create watermarked field photo:', error);
@@ -6231,6 +6963,7 @@
 
       document.getElementById('assignedFieldsMenu').classList.add('hidden');
       document.getElementById('assignedFieldsButton').setAttribute('aria-expanded', 'false');
+      updateCameraTrigger();
       renderRegionUI(regionKey);
       renderLiveDiagnostics();
       renderDataPanels();
@@ -6287,11 +7020,38 @@
     const initialAuthUser = window.MECMuaAuth?.user;
     updateAuthControls(initialAuthUser);
     updateAuthLabels();
+    updateAiLabels();
     if (initialAuthUser) handleAuthStateChange(initialAuthUser);
+    function updateOfflineStatus() {
+      const banner = document.getElementById('offlineBanner');
+      banner.classList.toggle('hidden', navigator.onLine);
+      if (!navigator.onLine && !document.getElementById('fieldLogModal').classList.contains('hidden')) {
+        document.getElementById('fieldLogStatus').textContent =
+          uiTranslations[currentLang].fieldLog.offline;
+        fieldLogEntries = [];
+        renderFieldLogList();
+      } else if (navigator.onLine && !document.getElementById('fieldLogModal').classList.contains('hidden')) {
+        document.getElementById('fieldLogStatus').textContent = '';
+        refreshFieldLogs();
+      }
+    }
+    window.addEventListener('online', updateOfflineStatus);
+    window.addEventListener('offline', updateOfflineStatus);
+    updateOfflineStatus();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(error => {
+          console.warn('Could not register service worker:', error);
+        });
+      });
+    }
     window.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
       if (!document.getElementById('cameraModal').classList.contains('hidden')) {
         closeCameraModal();
+      }
+      if (!document.getElementById('fieldLogModal').classList.contains('hidden')) {
+        closeFieldLogModal();
       }
       if (!document.getElementById('authModal').classList.contains('hidden')) {
         closeAuthModal();
