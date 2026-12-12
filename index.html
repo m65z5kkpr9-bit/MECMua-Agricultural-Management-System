@@ -1384,6 +1384,10 @@
       width: 100%;
     }
 
+    .map-print-snapshot {
+      display: none;
+    }
+
     #map {
       height: 460px;
       width: 100%;
@@ -1920,14 +1924,13 @@
       .stat-value { font-size: 14px; }
       .stat-note { font-size: 8px; }
       .map-profile-grid {
-        grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-        align-items: start;
-        gap: 8px;
+        display: block !important;
       }
       .map-card {
         height: auto;
-        align-self: start;
+        width: 100%;
       }
+      .profile-card { margin-top: 8px; }
       .map-header { padding: 8px 10px; }
       .map-header .section-title { font-size: 11px; }
       .map-header .section-sub { font-size: 8px; }
@@ -1941,6 +1944,21 @@
       #map {
         aspect-ratio: 16 / 10;
         border: 1px solid var(--border-input);
+        position: relative !important;
+        overflow: hidden !important;
+        transform: none !important;
+      }
+      .map-print-snapshot {
+        display: none;
+        width: 100% !important;
+        height: 260px !important;
+        object-fit: fill;
+      }
+      body.print-map-snapshot #map {
+        display: none !important;
+      }
+      body.print-map-snapshot .map-print-snapshot {
+        display: block !important;
       }
       .leaflet-control-zoom,
       .leaflet-draw,
@@ -2360,6 +2378,7 @@
 
         <div class="map-wrapper">
           <div id="map"></div>
+          <img class="map-print-snapshot" id="mapPrintSnapshot" alt="Harita baskı görüntüsü">
           
           <div id="droneHud" class="drone-hud hidden no-print">
             <div class="hud-top">
@@ -3429,10 +3448,14 @@
       maxBounds: turkeyBounds,
       maxBoundsViscosity: 1.0,
       minZoom: 6,
-      attributionControl: false
+      attributionControl: false,
+      preferCanvas: true,
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false
     }).setView(regionsData.icanadolu.coords, regionsData.icanadolu.zoom);
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       crossOrigin: 'anonymous'
     }).addTo(map);
 
@@ -6356,22 +6379,144 @@
     }
 
     function fitMapToPrintArea() {
-      map.invalidateSize({ pan: false });
+      map.invalidateSize(false);
       const boundsLayer = activeAssignedField?.geojson_data && fieldPolygon
         ? fieldPolygon
         : (droneAreaLayer || fieldPolygon);
       if (boundsLayer && map.hasLayer(boundsLayer)) {
         map.fitBounds(boundsLayer.getBounds(), {
-          padding: [15, 15],
+          padding: [16, 16],
           animate: false
         });
       }
-      map.invalidateSize({ pan: false });
+      map.invalidateSize(false);
     }
 
-    window.addEventListener('beforeprint', fitMapToPrintArea);
+    let mapPrintState = null;
 
-    function generatePDFReport() {
+    window.addEventListener('beforeprint', () => {
+      if (!document.body.classList.contains('print-map-snapshot')) {
+        fitMapToPrintArea();
+      }
+    });
+    window.addEventListener('afterprint', clearMapPrintSnapshot);
+
+    function clearMapPrintSnapshot() {
+      document.body.classList.remove('print-map-snapshot');
+      document.getElementById('mapPrintSnapshot').removeAttribute('src');
+      if (mapPrintState) {
+        const mapElement = map.getContainer();
+        const previousState = mapPrintState;
+        mapPrintState = null;
+        mapElement.style.height = previousState.height;
+        mapElement.style.width = previousState.width;
+        map.setView(previousState.center, previousState.zoom, { animate: false });
+        map.invalidateSize(false);
+      }
+    }
+
+    function prepareMapForPrintSnapshot() {
+      const mapElement = map.getContainer();
+      if (!mapPrintState) {
+        mapPrintState = {
+          height: mapElement.style.height,
+          width: mapElement.style.width,
+          center: map.getCenter(),
+          zoom: map.getZoom()
+        };
+      }
+      mapElement.style.height = '260px';
+      mapElement.style.width = '100%';
+      fitMapToPrintArea();
+    }
+
+    function waitForSatelliteTiles(timeoutMs = 1800) {
+      if (!satelliteLayer.isLoading()) return Promise.resolve();
+
+      return new Promise(resolve => {
+        let timeoutId;
+        const finish = () => {
+          clearTimeout(timeoutId);
+          satelliteLayer.off('load', finish);
+          resolve();
+        };
+        timeoutId = setTimeout(finish, timeoutMs);
+        satelliteLayer.once('load', finish);
+      });
+    }
+
+    async function createMapPrintSnapshot() {
+      if (satelliteLayer.isLoading()) {
+        throw new Error('Uydu karoları baskı görüntüsü için zamanında yüklenmedi.');
+      }
+
+      const mapElement = map.getContainer();
+      const mapRect = mapElement.getBoundingClientRect();
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(mapRect.width * scale);
+      canvas.height = Math.ceil(mapRect.height * scale);
+      const context = canvas.getContext('2d');
+      if (!context || canvas.width === 0 || canvas.height === 0) {
+        throw new Error('Harita baskı kanvası oluşturulamadı.');
+      }
+      context.scale(scale, scale);
+      context.save();
+      context.beginPath();
+      context.rect(0, 0, mapRect.width, mapRect.height);
+      context.clip();
+
+      let drawnTiles = 0;
+      for (const tile of mapElement.querySelectorAll('.leaflet-tile')) {
+        if (!tile.complete || !tile.naturalWidth) continue;
+        const rect = tile.getBoundingClientRect();
+        if (rect.right <= mapRect.left || rect.left >= mapRect.right ||
+            rect.bottom <= mapRect.top || rect.top >= mapRect.bottom) continue;
+
+        let opacity = 1;
+        for (let element = tile; element && element !== mapElement; element = element.parentElement) {
+          const elementOpacity = Number.parseFloat(getComputedStyle(element).opacity);
+          if (Number.isFinite(elementOpacity)) opacity *= elementOpacity;
+        }
+        if (opacity <= 0) continue;
+
+        context.globalAlpha = opacity;
+        context.drawImage(
+          tile,
+          rect.left - mapRect.left,
+          rect.top - mapRect.top,
+          rect.width,
+          rect.height
+        );
+        drawnTiles += 1;
+      }
+
+      context.globalAlpha = 1;
+      for (const overlay of mapElement.querySelectorAll('.leaflet-overlay-pane canvas')) {
+        const rect = overlay.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        context.globalAlpha = Number.parseFloat(getComputedStyle(overlay).opacity) || 1;
+        context.drawImage(
+          overlay,
+          rect.left - mapRect.left,
+          rect.top - mapRect.top,
+          rect.width,
+          rect.height
+        );
+      }
+      context.restore();
+
+      if (!drawnTiles) {
+        throw new Error('Harita görüntüsünde kullanılabilir uydu karosu bulunamadı.');
+      }
+
+      const snapshot = document.getElementById('mapPrintSnapshot');
+      snapshot.src = canvas.toDataURL('image/png');
+      await snapshot.decode();
+      document.body.classList.add('print-map-snapshot');
+    }
+
+    async function generatePDFReport() {
       syncPrintLogo();
       renderDroneOperationSummary();
       const now = new Date();
@@ -6380,10 +6525,16 @@
         year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
       });
 
-      fitMapToPrintArea();
-      setTimeout(() => {
-        window.print();
-      }, 250);
+      prepareMapForPrintSnapshot();
+      try {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        await waitForSatelliteTiles();
+        await createMapPrintSnapshot();
+      } catch (error) {
+        clearMapPrintSnapshot();
+        console.warn('Harita baskı görüntüsü oluşturulamadı; canlı harita ile yazdırılıyor.', error);
+      }
+      window.print();
     }
 
     updateDroneModelOptions();
