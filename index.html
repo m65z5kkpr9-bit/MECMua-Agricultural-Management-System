@@ -2206,9 +2206,96 @@
       .advice-list { gap: 5px; margin-top: 6px; }
       .rotation-header { gap: 6px; margin-bottom: 8px; }
     }
+
+    #mecmua-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      background: #0b2418;
+      color: #f7f2e5;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    #mecmua-splash::before {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(55, 112, 74, 0.24), transparent 65%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .mecmua-splash-content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: mecmua-splash-enter 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+
+    .mecmua-splash-logo {
+      width: min(66vw, 280px);
+      max-height: 38vh;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.24));
+    }
+
+    .mecmua-splash-title {
+      margin-top: -8px;
+      color: #f7f2e5;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(32px, 8vw, 46px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+    }
+
+    .mecmua-splash-subtitle {
+      margin-top: 12px;
+      color: #d4a843;
+      font-size: clamp(10px, 2.8vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      line-height: 1.6;
+    }
+
+    #mecmua-splash.is-hiding {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes mecmua-splash-enter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mecmua-splash-content {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
+  <div id="mecmua-splash" role="status" aria-label="MECMua yükleniyor">
+    <div class="mecmua-splash-content">
+      <img class="mecmua-splash-logo" src="splash-logo.png" alt="MECMua logosu" />
+      <h1 class="mecmua-splash-title">MECMua</h1>
+      <p class="mecmua-splash-subtitle">AKILLI TARIM &amp; UYDU TELEMETRİ</p>
+    </div>
+  </div>
 
   <header class="topbar no-print">
     <div class="container topbar-inner">
@@ -7300,6 +7387,23 @@
     updateDroneModelOptions();
     updateDroneModelSpecs();
     changeRegion('icanadolu');
+  </script>
+  <script>
+    const scheduleMecmuaSplashDismissal = () => {
+      window.setTimeout(() => {
+        const splash = document.getElementById('mecmua-splash');
+        if (!splash) return;
+
+        splash.classList.add('is-hiding');
+        window.setTimeout(() => splash.remove(), 500);
+      }, 1800);
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleMecmuaSplashDismissal();
+    } else {
+      window.addEventListener('load', scheduleMecmuaSplashDismissal, { once: true });
+    }
   </script>
 </body>
 </html>

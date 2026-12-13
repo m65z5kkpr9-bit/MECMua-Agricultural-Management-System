@@ -98,6 +98,19 @@ The application has no custom backend server. Supabase provides authentication, 
    ```
 
    The browser sends the signed-in Supabase access token to the function; it never receives or stores the Gemini key.
+
+## iOS App (Capacitor)
+
+Install the JavaScript dependencies and build the local web assets, then generate and sync the iOS project:
+
+```sh
+npm install
+npm run build
+npx cap add ios
+npx cap sync ios
+```
+
+For later web changes, run `npm run cap:sync`. Open `ios/App/App.xcworkspace` in Xcode, select a signing team and connected iPhone, then build and run the `App` target.
 4. Serve the project over HTTP/HTTPS (for example, run `python3 -m http.server 8000` in the project folder); browser API requests may be blocked when opening the HTML directly as `file://`.
 5. Open `http://localhost:8000/index.html`. Weather and rotation analysis work in demo mode without signing in. After registering users, add admin UUID/email rows to `admin_users` manually in Supabase; only those accounts can assign or delete fields.
 6. Change the region, enter coordinates, or click the map to refresh the forecast, climate history, and soil analysis for that location. Pilot regions remain available in the selector.
