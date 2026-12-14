@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#3D6B4F" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -78,6 +78,7 @@
         linear-gradient(135deg, rgba(200, 180, 150, 0.08) 0%, transparent 50%, rgba(200, 180, 150, 0.06) 100%);
       color: var(--ink-dark);
       line-height: 1.5;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -104,7 +105,7 @@
       z-index: 1000;
       box-shadow: 0 4px 16px rgba(44, 24, 16, 0.2), inset 0 -1px 0 rgba(184, 115, 51, 0.15);
       border-bottom: 1px solid var(--earth-mid);
-      padding-top: env(safe-area-inset-top);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .topbar-inner {
@@ -203,6 +204,47 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .duo-sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid rgba(184, 115, 51, 0.45);
+      border-radius: 999px;
+      background: rgba(26, 21, 16, 0.45);
+      color: #E8D5B5;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .duo-sync-badge .mecmua-icon {
+      width: 16px;
+      height: 16px;
+      color: #d4af37;
+    }
+
+    .duo-sync-badge[data-state="active"] {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #f4efe6;
+    }
+
+    .duo-sync-badge[data-state="active"] .mecmua-icon {
+      color: #10b981;
+    }
+
+    .duo-sync-badge[data-state="offline"],
+    .duo-sync-badge[data-state="error"] {
+      border-color: rgba(220, 110, 92, 0.5);
+      color: #FFD5CC;
+    }
+
+    .duo-sync-badge[data-state="offline"] .mecmua-icon,
+    .duo-sync-badge[data-state="error"] .mecmua-icon {
+      color: #e27d68;
     }
 
     .lang-switch {
@@ -609,7 +651,10 @@
       z-index: 2000;
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: max(18px, env(safe-area-inset-top, 0px))
+        max(18px, env(safe-area-inset-right, 0px))
+        max(18px, env(safe-area-inset-bottom, 0px))
+        max(18px, env(safe-area-inset-left, 0px));
       background: rgba(26, 21, 16, 0.68);
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
@@ -644,7 +689,10 @@
       z-index: 2100;
       display: grid;
       place-items: center;
-      padding: 16px;
+      padding: max(16px, env(safe-area-inset-top, 0px))
+        max(16px, env(safe-area-inset-right, 0px))
+        max(16px, env(safe-area-inset-bottom, 0px))
+        max(16px, env(safe-area-inset-left, 0px));
       background: rgba(26, 21, 16, 0.72);
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
@@ -1155,6 +1203,11 @@
       flex-shrink: 0;
     }
 
+    .stat-icon-box .mecmua-icon {
+      width: 24px;
+      height: 24px;
+    }
+
     .icon-solar { background: #FBF0DC; color: #B87333; border: 1px solid #EADBB8; }
     .icon-moisture { background: #EDE8DB; color: #7A6548; border: 1px solid #D8CCBA; }
     .icon-ndvi { background: var(--patina-soft); color: var(--patina-green); border: 1px solid var(--patina-border); }
@@ -1584,8 +1637,8 @@
 
     .drone-hud {
       position: absolute;
-      bottom: 16px;
-      left: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      left: max(16px, env(safe-area-inset-left, 0px));
       z-index: 500;
       background-color: rgba(44, 24, 16, 0.94);
       -webkit-backdrop-filter: blur(8px);
@@ -1727,7 +1780,19 @@
     }
 
     .info-label { color: var(--ink-muted); }
-    .info-val { font-weight: 700; color: var(--ink-dark); }
+    .info-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .info-val .mecmua-icon--button {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
     .info-amber { font-weight: 700; color: var(--terracotta); }
 
     .crops-wrap {
@@ -2270,6 +2335,104 @@
       pointer-events: none;
     }
 
+    .mecmua-icon {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      overflow: visible;
+      vertical-align: middle;
+      color: #f4efe6;
+    }
+
+    .mecmua-icon--radar,
+    .mecmua-icon--leaf,
+    .mecmua-icon--wind,
+    .mecmua-icon--water {
+      color: #10b981;
+    }
+
+    .mecmua-icon--ai,
+    .mecmua-icon--sync {
+      color: #d4af37;
+    }
+
+    .mecmua-icon--button {
+      width: 16px;
+      height: 16px;
+      margin-right: 6px;
+    }
+
+    .mecmua-icon--radar .radar-sweep {
+      transform-box: view-box;
+      transform-origin: center;
+      animation: mecmua-radar-sweep 5s linear infinite;
+    }
+
+    .mecmua-icon--ai .ai-node-gold,
+    .mecmua-icon--sync .ai-node-gold {
+      fill: #d4af37;
+      animation: mecmua-ai-pulse 2.4s ease-in-out infinite;
+    }
+
+    .mecmua-icon--ai .ai-node-emerald,
+    .mecmua-icon--sync .ai-node-emerald {
+      fill: #10b981;
+      animation: mecmua-ai-pulse 2.4s ease-in-out -1.2s infinite;
+    }
+
+    .mecmua-icon--water .water-drop {
+      transform-box: view-box;
+      transform-origin: center;
+      animation: mecmua-drop-wave 3s ease-in-out infinite;
+    }
+
+    .mecmua-icon--water .water-ripple {
+      transform-box: view-box;
+      transform-origin: center;
+      animation: mecmua-drop-wave 3s ease-in-out -1.5s infinite;
+    }
+
+    .mecmua-icon--wind .wind-stream {
+      stroke-dasharray: 4 3;
+      animation: mecmua-wind-flow 2.5s linear infinite;
+    }
+
+    .mecmua-icon--leaf .leaf-blade {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: mecmua-leaf-sway 3s ease-in-out infinite;
+    }
+
+    @keyframes mecmua-radar-sweep {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes mecmua-ai-pulse {
+      0%, 100% {
+        opacity: 0.68;
+        filter: drop-shadow(0 0 1px #d4af37);
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 4px #10b981);
+      }
+    }
+
+    @keyframes mecmua-drop-wave {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(1px) scale(1.06); }
+    }
+
+    @keyframes mecmua-wind-flow {
+      to { stroke-dashoffset: -14; }
+    }
+
+    @keyframes mecmua-leaf-sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+
     @keyframes mecmua-splash-enter {
       from {
         opacity: 0;
@@ -2282,8 +2445,25 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .mecmua-splash-content {
-        animation: none;
+      .mecmua-splash-content,
+      .mecmua-icon--radar .radar-sweep,
+      .mecmua-icon--ai .ai-node-gold,
+      .mecmua-icon--ai .ai-node-emerald,
+      .mecmua-icon--sync .ai-node-gold,
+      .mecmua-icon--sync .ai-node-emerald,
+      .mecmua-icon--water .water-drop,
+      .mecmua-icon--water .water-ripple,
+      .mecmua-icon--wind .wind-stream,
+      .mecmua-icon--leaf .leaf-blade {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+      select,
+      textarea {
+        font-size: 16px !important;
       }
     }
   </style>
@@ -2296,6 +2476,15 @@
       <p class="mecmua-splash-subtitle">AKILLI TARIM &amp; UYDU TELEMETRİ</p>
     </div>
   </div>
+  <script>
+    window.setTimeout(() => {
+      const splash = document.getElementById('mecmua-splash');
+      if (!splash) return;
+
+      splash.classList.add('is-hiding');
+      window.setTimeout(() => splash.remove(), 500);
+    }, 1800);
+  </script>
 
   <header class="topbar no-print">
     <div class="container topbar-inner">
@@ -2325,6 +2514,11 @@
           <button type="button" id="langBtnTr" class="lang-btn active" onclick="setLanguage('tr')">TR</button>
           <button type="button" id="langBtnEn" class="lang-btn" onclick="setLanguage('en')">EN</button>
         </div>
+
+        <span class="duo-sync-badge" id="duoSyncBadge" data-state="signed-out" role="status" aria-live="polite">
+          <svg data-mecmua-icon="sync"></svg>
+          <span class="duo-sync-label">Duo Sync: Giriş yapın</span>
+        </span>
 
         <div class="select-wrap">
           <select id="regionSelect" onchange="changeRegion(this.value)" class="region-select">
@@ -2480,7 +2674,7 @@
     <section class="stats-grid">
       <div class="card stat-card">
         <div class="stat-icon-box icon-solar">
-          <i data-lucide="sun" style="width:24px;height:24px;"></i>
+          <svg data-mecmua-icon="radar"></svg>
         </div>
         <div>
           <p class="stat-label" id="lblSolar">Güneş Radyasyonu</p>
@@ -2491,7 +2685,7 @@
 
       <div class="card stat-card">
         <div class="stat-icon-box icon-moisture">
-          <i data-lucide="droplets" style="width:24px;height:24px;"></i>
+          <svg data-mecmua-icon="water"></svg>
         </div>
         <div>
           <p class="stat-label" id="lblMoisture">Toprak Nemi (0–7 cm)</p>
@@ -2502,7 +2696,7 @@
 
       <div class="card stat-card">
         <div class="stat-icon-box icon-ndvi">
-          <i data-lucide="leaf" style="width:24px;height:24px;"></i>
+          <svg data-mecmua-icon="leaf"></svg>
         </div>
         <div>
           <p class="stat-label" id="lblNdvi">NDVI Bitki Sağlığı (Model Tahmini)</p>
@@ -2513,7 +2707,7 @@
 
       <div class="card stat-card">
         <div class="stat-icon-box icon-wind">
-          <i data-lucide="wind" style="width:24px;height:24px;"></i>
+          <svg data-mecmua-icon="wind"></svg>
         </div>
         <div>
           <p class="stat-label" id="lblWeather">Rüzgar & Sıcaklık</p>
@@ -2529,7 +2723,7 @@
         <div class="map-header">
           <div class="map-location-controls">
             <h2 class="section-title">
-              <i data-lucide="radar" style="width:20px;height:20px;color:#3D6B4F;"></i>
+              <svg data-mecmua-icon="radar"></svg>
               <span id="mapTitle">Uydu & İHA Telemetrisi</span>
             </h2>
             <p class="section-sub cadastre-info hidden" id="mapCadastre"></p>
@@ -2550,12 +2744,12 @@
 
           <div class="drone-actions no-print">
             <button id="btnStartDrone" onclick="toggleDroneSimulation()" class="btn-drone">
-              <i data-lucide="play" style="width:14px;height:14px;"></i>
+              <svg data-mecmua-icon="drone" data-mecmua-class="mecmua-icon--button"></svg>
               <span id="btnStartDroneText">İlaçlama Dronunu Başlat</span>
             </button>
             <div class="drone-area-picker">
               <button type="button" class="btn-drone-area" id="btnSelectDroneArea" aria-expanded="false" onclick="toggleDroneAreaMenu()">
-                <i data-lucide="square-dashed-mouse-pointer" style="width:14px;height:14px;"></i>
+                <svg data-mecmua-icon="field" data-mecmua-class="mecmua-icon--button"></svg>
                 <span id="btnSelectDroneAreaLabel">Alan Seç</span>
               </button>
               <div id="droneAreaMenu" class="drone-area-menu hidden">
@@ -2565,19 +2759,19 @@
               </div>
             </div>
             <button type="button" class="btn-agras-kml" id="btnExportDroneKml" onclick="exportCurrentDroneKml()">
-              <i data-lucide="file-down" style="width:14px;height:14px;"></i>
+              <svg data-mecmua-icon="download" data-mecmua-class="mecmua-icon--button"></svg>
               <span id="btnExportDroneKmlLabel">KML Görev İndir</span>
             </button>
             <button type="button" class="btn-magic-select" id="btnMagicSelection" aria-pressed="false" onclick="toggleMagicSelection()">
-              <i data-lucide="wand-sparkles" style="width:14px;height:14px;"></i>
+              <svg data-mecmua-icon="ai" data-mecmua-class="mecmua-icon--button"></svg>
               <span id="btnMagicSelectionLabel">Sihirli Seçim</span>
             </button>
             <span id="droneAreaStatus" class="drone-area-status" role="status" aria-live="polite"></span>
             <button onclick="resetDrone()" class="btn-reset" id="btnResetDrone" title="Dronu Üsse Döndür">
-              <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i>
+              <svg data-mecmua-icon="reset"></svg>
             </button>
             <a href="operator-panel.html" class="btn-operator">
-              <i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i>
+              <svg data-mecmua-icon="radar" data-mecmua-class="mecmua-icon--button"></svg>
               <span>Operatör Paneli</span>
             </a>
           </div>
@@ -2670,7 +2864,10 @@
             </div>
           </div>
           <div class="map-layer-controls no-print">
-            <button type="button" class="btn-ndvi-toggle" id="ndviToggleButton" aria-pressed="false" onclick="toggleNdviLayer()">Uydu NDVI Katmanı: Aç</button>
+            <button type="button" class="btn-ndvi-toggle" id="ndviToggleButton" aria-pressed="false" onclick="toggleNdviLayer()">
+              <svg data-mecmua-icon="leaf" data-mecmua-class="mecmua-icon--button"></svg>
+              <span id="ndviToggleLabel">Uydu NDVI Katmanı: Aç</span>
+            </button>
             <div class="ndvi-legend hidden" id="ndviLegend">
               <span id="ndviLegendLow">0.2 Stresli</span>
               <div class="ndvi-gradient" aria-hidden="true"></div>
@@ -2685,7 +2882,7 @@
         <div>
           <div class="card-header-row">
             <h3 class="section-title">
-              <i data-lucide="layers" style="width:20px;height:20px;color:#3D6B4F;"></i>
+              <svg data-mecmua-icon="leaf"></svg>
               <span id="lblSoilProfile">Toprak & Ekoloji Profili</span>
             </h3>
             <span class="pill-sage" id="soilBadge">--</span>
@@ -2707,7 +2904,10 @@
             </div>
             <div class="info-row">
               <span class="info-label" id="lblSoilPh">Toprak Analizi (0–5 cm)</span>
-              <span class="info-val" id="soilPhOrganic">--</span>
+              <span class="info-val">
+                <svg data-mecmua-icon="leaf" data-mecmua-class="mecmua-icon--button"></svg>
+                <span id="soilPhOrganic">--</span>
+              </span>
             </div>
             <div class="info-row">
               <span class="info-label" id="lblSprayStatus">İHA Operasyon Durumu</span>
@@ -2722,16 +2922,20 @@
         </div>
 
         <div class="ai-note-box">
-          <i data-lucide="sparkles" style="width:20px;height:20px;color:#C87A28;flex-shrink:0;margin-top:2px;"></i>
+          <svg data-mecmua-icon="ai"></svg>
           <div>
             <h4 class="ai-note-title" id="lblAiAnalysisTitle">Anlık Saha & İklim Analizi</h4>
             <p class="ai-note-text" id="aiSummaryNote">Veriler analiz ediliyor...</p>
             <button type="button" class="btn-coordinate no-print" id="aiReportButton" onclick="generateAiReport()">
-              AI Ziraat Yorumu Oluştur
+              <svg data-mecmua-icon="ai" data-mecmua-class="mecmua-icon--button"></svg>
+              <span id="aiReportButtonLabel">AI Ziraat Yorumu Oluştur</span>
             </button>
             <p class="ai-analysis-status no-print" id="aiReportStatus" role="status" aria-live="polite"></p>
             <div class="ai-analysis-output hidden" id="aiReportResult">
-              <strong class="ai-analysis-title" id="aiReportResultTitle">AI Ziraat Yorumu</strong>
+              <strong class="ai-analysis-title" id="aiReportResultTitle">
+                <svg data-mecmua-icon="ai" data-mecmua-class="mecmua-icon--button"></svg>
+                <span>AI Ziraat Yorumu</span>
+              </strong>
               <p id="aiReportText"></p>
             </div>
           </div>
@@ -2899,13 +3103,19 @@
         <div class="camera-photo-actions">
           <button type="button" class="btn-auth-secondary" id="downloadPhotoButton" onclick="downloadFieldPhoto()" disabled>Filigranlı Fotoğrafı İndir</button>
           <button type="button" class="btn-coordinate" id="savePhotoNoteButton" onclick="saveFieldPhotoNote()" disabled>Notla Kaydet</button>
-          <button type="button" class="btn-coordinate" id="analyzePhotoButton" onclick="analyzeFieldPhoto()" disabled>Yapay Zeka ile Analiz Et</button>
+          <button type="button" class="btn-coordinate" id="analyzePhotoButton" onclick="analyzeFieldPhoto()" disabled>
+            <svg data-mecmua-icon="ai" data-mecmua-class="mecmua-icon--button"></svg>
+            <span id="analyzePhotoButtonLabel">Yapay Zeka ile Analiz Et</span>
+          </button>
         </div>
         <p class="camera-local-note" id="photoLocalNote">Fotoğraf ve not bu cihazda saklanır.</p>
         <p class="camera-status" id="photoStatus" role="status" aria-live="polite"></p>
         <p class="ai-analysis-status" id="photoAiStatus" role="status" aria-live="polite"></p>
         <div class="ai-analysis-output hidden" id="photoAiResult">
-          <strong class="ai-analysis-title" id="photoAiResultTitle">Fotoğraf Analizi</strong>
+          <strong class="ai-analysis-title" id="photoAiResultTitle">
+            <svg data-mecmua-icon="ai" data-mecmua-class="mecmua-icon--button"></svg>
+            <span>Fotoğraf Analizi</span>
+          </strong>
           <p id="photoAiText"></p>
         </div>
       </div>
@@ -2940,6 +3150,83 @@
   <script src="agronomy-data.js"></script>
   <script src="auth-service.js"></script>
   <script>
+    const mecmuaIconTemplates = Object.freeze({
+      radar: `
+        <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-opacity=".38"/>
+        <circle cx="12" cy="12" r="5.8" stroke="#10b981" stroke-opacity=".28"/>
+        <path class="radar-sweep" d="M12 12V3a9 9 0 0 1 9 9h-9Z" fill="#10b981" fill-opacity=".22" stroke="#10b981" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="1.5" fill="#d4af37"/>
+        <circle cx="17.5" cy="8" r="1" fill="#d4af37"/>
+      `,
+      ai: `
+        <path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5Z" stroke="#d4af37" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z" stroke="#10b981" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle class="ai-node-gold" cx="12" cy="12" r="2.1"/>
+        <circle class="ai-node-emerald" cx="19" cy="5" r="1.15"/>
+      `,
+      water: `
+        <ellipse class="water-ripple" cx="12" cy="20" rx="8" ry="1.7" stroke="#10b981" stroke-opacity=".55"/>
+        <path class="water-drop" d="M12 2.8C9.8 6.1 5.9 10.1 5.9 14.2a6.1 6.1 0 0 0 12.2 0c0-4.1-3.9-8.1-6.1-11.4Z" fill="#10b981" fill-opacity=".15" stroke="#10b981" stroke-width="1.5"/>
+        <path d="M9 15.1a3.1 3.1 0 0 0 3.1 3.1" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round"/>
+      `,
+      wind: `
+        <path class="wind-stream" d="M3 8h13.5a2.5 2.5 0 1 0-2.3-3.5" stroke="#10b981" stroke-width="1.7" stroke-linecap="round"/>
+        <path class="wind-stream" d="M2 12h17a2.5 2.5 0 1 1-2.4 3.2" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round"/>
+        <path class="wind-stream" d="M4 16h7.5" stroke="#10b981" stroke-width="1.7" stroke-linecap="round"/>
+      `,
+      leaf: `
+        <path class="leaf-blade" d="M20.5 3.5C12.2 3.3 5.2 5.8 4 11.6c-.7 3.3 1.5 5.7 4.7 5.2 6.4-1 10.5-6.2 11.8-13.3Z" fill="#10b981" fill-opacity=".16" stroke="#10b981" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M3 21c3.4-5.3 7.3-8.7 13.8-12.5" stroke="#d4af37" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="m9 15 .2-3.1m3.3.8 2.8.2" stroke="#10b981" stroke-width="1.1" stroke-linecap="round"/>
+      `,
+      sync: `
+        <path d="M7.2 8.3a5.4 5.4 0 0 1 9.4-1.6l1.2 1.4" stroke="#10b981" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="m17.7 4.8.1 3.5-3.4-.2M16.8 15.7a5.4 5.4 0 0 1-9.4 1.6l-1.2-1.4" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m6.3 19.2-.1-3.5 3.4.2" stroke="#10b981" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="ai-node-gold" cx="12" cy="12" r="1.7"/>
+        <circle class="ai-node-emerald" cx="18.2" cy="6.5" r="1"/>
+      `,
+      drone: `
+        <path d="M7.5 10.5h9l2.1 2.2-2.1 2.1h-9l-2.1-2.1 2.1-2.2Z" stroke="#f4efe6" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M9 10.3 7 6.5m8 3.8 2-3.8m-8 9.8-2 3.2m8-3.2 2 3.2" stroke="#10b981" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M4.5 5.5h5m5 0h5m-15 13h5m5 0h5" stroke="#d4af37" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="12" cy="12.7" r="1" fill="#10b981"/>
+      `,
+      field: `
+        <path d="m4 6 6-2 4 3 6-1v12l-6 2-4-3-6 1V6Z" fill="#10b981" fill-opacity=".12" stroke="#10b981" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="m10 4 0 13m4-10v13" stroke="#d4af37" stroke-width="1.2"/>
+        <circle cx="10" cy="10" r="1.2" fill="#f4efe6"/>
+      `,
+      download: `
+        <path d="M5 3.5h9l4 4V20H5V3.5Z" stroke="#f4efe6" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M14 3.8v4h4m-6 3.2v6m-2.5-2.5L12 17l2.5-2.5" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="17" r=".8" fill="#d4af37"/>
+      `,
+      reset: `
+        <path d="M5 8a8 8 0 1 1-1 6" stroke="#10b981" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M4 3.5v5h5" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="2.2" stroke="#f4efe6" stroke-width="1.3"/>
+      `
+    });
+
+    function mecmuaIconMarkup(name, modifier = '') {
+      const template = mecmuaIconTemplates[name];
+      if (!template) throw new RangeError(`Unknown MECMua icon: ${name}`);
+
+      const classes = ['mecmua-icon', `mecmua-icon--${name}`, modifier].filter(Boolean).join(' ');
+      return `<svg class="${classes}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${template}</svg>`;
+    }
+
+    function hydrateMecmuaIcons(root = document) {
+      root.querySelectorAll('[data-mecmua-icon]').forEach(icon => {
+        icon.outerHTML = mecmuaIconMarkup(
+          icon.dataset.mecmuaIcon,
+          icon.dataset.mecmuaClass || ''
+        );
+      });
+    }
+
+    hydrateMecmuaIcons();
     if (window.lucide) {
       lucide.createIcons();
     }
@@ -3878,6 +4165,9 @@
     let latestLiveMetrics = { temp: null, moisture: null, wind: null, humidity: null };
     let aiReportRequestId = 0;
     let photoAiRequestId = 0;
+    let duoSyncDisconnect = null;
+    let duoSyncUserId = null;
+    let duoRealtimeStatus = 'CLOSED';
 
     const turkeyBounds = L.latLngBounds(
       L.latLng(35.80, 25.60),
@@ -4076,7 +4366,7 @@
       document.getElementById('refreshAdminAssignments').textContent = t.refresh;
       document.getElementById('drawParcelButton').textContent = pageText.drawParcel;
       document.getElementById('clearParcelButton').textContent = pageText.clearParcel;
-      document.getElementById('ndviToggleButton').textContent =
+      document.getElementById('ndviToggleLabel').textContent =
         ndviLayerEnabled ? pageText.ndviToggleOff : pageText.ndviToggleOn;
       document.getElementById('ndviLegendLow').textContent = pageText.ndviLegendLow;
       document.getElementById('ndviLegendHigh').textContent = pageText.ndviLegendHigh;
@@ -4148,25 +4438,23 @@
 
     function updateAiLabels() {
       const t = uiTranslations[currentLang].ai;
-      document.getElementById('aiReportButton').textContent = t.reportButton;
-      document.getElementById('analyzePhotoButton').textContent = t.photoButton;
-      document.getElementById('aiReportResultTitle').textContent = t.reportTitle;
-      document.getElementById('photoAiResultTitle').textContent = t.photoTitle;
+      document.getElementById('aiReportButtonLabel').textContent = t.reportButton;
+      document.getElementById('analyzePhotoButtonLabel').textContent = t.photoButton;
+      document.querySelector('#aiReportResultTitle span').textContent = t.reportTitle;
+      document.querySelector('#photoAiResultTitle span').textContent = t.photoTitle;
     }
 
     function updateDroneButtonLabel() {
-      const btn = document.getElementById('btnStartDrone');
       const t = uiTranslations[currentLang];
       if (isDroneFlying) {
-        btn.innerHTML = `<i data-lucide="pause" style="width:14px;height:14px;"></i><span>${t.btnPauseDrone}</span>`;
+        document.getElementById('btnStartDroneText').textContent = t.btnPauseDrone;
       } else if (isDroneCompleted) {
-        btn.innerHTML = `<i data-lucide="check-circle" style="width:14px;height:14px;"></i><span>${t.btnDoneDrone}</span>`;
+        document.getElementById('btnStartDroneText').textContent = t.btnDoneDrone;
       } else if (currentStep > 0) {
-        btn.innerHTML = `<i data-lucide="play" style="width:14px;height:14px;"></i><span>${t.btnResumeDrone}</span>`;
+        document.getElementById('btnStartDroneText').textContent = t.btnResumeDrone;
       } else {
-        btn.innerHTML = `<i data-lucide="play" style="width:14px;height:14px;"></i><span>${t.btnStartDrone}</span>`;
+        document.getElementById('btnStartDroneText').textContent = t.btnStartDrone;
       }
-      if (window.lucide) lucide.createIcons();
     }
 
     function getPolygonParts(geojson, result = []) {
@@ -4730,7 +5018,8 @@
       const t = uiTranslations[currentLang];
       const button = document.getElementById('ndviToggleButton');
       button.setAttribute('aria-pressed', String(ndviLayerEnabled));
-      button.textContent = ndviLayerEnabled ? t.ndviToggleOff : t.ndviToggleOn;
+      document.getElementById('ndviToggleLabel').textContent =
+        ndviLayerEnabled ? t.ndviToggleOff : t.ndviToggleOn;
       document.getElementById('ndviLegend').classList.toggle('hidden', !ndviLayerEnabled);
       renderNdviLayer();
     }
@@ -4851,10 +5140,17 @@
     function renderAdviceList(recommendations) {
       document.getElementById('regionalAdviceList').innerHTML = recommendations.map(item => `
         <div class="advice-item">
-          <h4 class="advice-title"><span class="dot-amber"></span>${item.title}</h4>
+          <h4 class="advice-title">${mecmuaIconMarkup(adviceIconType(item.title, item.detail), 'mecmua-icon--button')}<span>${item.title}</span></h4>
           <p class="advice-desc">${item.detail}</p>
         </div>
       `).join('');
+    }
+
+    function adviceIconType(title, detail) {
+      const description = `${title} ${detail}`.toLocaleLowerCase();
+      if (description.includes('rüzgar') || description.includes('wind')) return 'wind';
+      if (description.includes('su ') || description.includes('water') || description.includes('sulama')) return 'water';
+      return 'leaf';
     }
 
     function regionalSoilProfileText(soil, regionKey) {
@@ -5054,7 +5350,7 @@
       };
     }
 
-    async function fetchLiveTelemetryAndAnalyze(lat, lon, regionKey) {
+    async function fetchLiveTelemetryAndAnalyze(lat, lon, regionKey, broadcastMeasurements = true) {
       const requestId = ++locationRequestId;
       latestLiveMetrics = { temp: null, moisture: null, wind: null, humidity: null };
       latestAgronomyData = {
@@ -5107,6 +5403,19 @@
           }
         }
       }));
+
+      if (broadcastMeasurements && requestId === locationRequestId
+        && (latestAgronomyData.forecast || latestAgronomyData.climate || latestAgronomyData.soil)) {
+        publishDuoSyncEvent('measurements', {
+          fieldId: activeAssignedField?.id || null,
+          regionKey,
+          coordinates: [lat, lon],
+          metrics: { ...latestLiveMetrics },
+          forecast: latestAgronomyData.forecast,
+          climate: latestAgronomyData.climate,
+          soil: latestAgronomyData.soil
+        });
+      }
     }
 
     function renderRegionUI(regionKey) {
@@ -5441,12 +5750,21 @@
       if (fieldPolygon) renderDroneRoute(fieldPolygon.toGeoJSON());
     }
 
-    function selectLocation(regionKey, coordinates, moveMap, customLocation = !moveMap, preserveSavedAnalysis = false) {
+    function selectLocation(regionKey, coordinates, moveMap, customLocation = !moveMap, preserveSavedAnalysis = false, fromDuoSync = false) {
       const baseData = regionsData[regionKey];
       if (!baseData || !Array.isArray(coordinates) || coordinates.length !== 2
         || !coordinates.every(Number.isFinite)) {
         console.error('Cannot select invalid map location:', regionKey, coordinates);
         return;
+      }
+
+      if (!fromDuoSync) {
+        publishDuoSyncEvent('location', {
+          regionKey,
+          coordinates: [...coordinates],
+          customLocation,
+          fieldId: preserveSavedAnalysis ? activeAssignedField?.id || null : null
+        });
       }
 
       aiReportRequestId += 1;
@@ -5516,7 +5834,12 @@
 
       renderDroneRoute(routeGeometry);
 
-      return fetchLiveTelemetryAndAnalyze(selectedCoordinates[0], selectedCoordinates[1], regionKey);
+      return fetchLiveTelemetryAndAnalyze(
+        selectedCoordinates[0],
+        selectedCoordinates[1],
+        regionKey,
+        !fromDuoSync
+      );
     }
 
     function nearestRegionKey(latitude, longitude) {
@@ -5604,6 +5927,267 @@
         isSignup ? t.email : t.loginIdentifier;
       document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
       if (clearMessage) setAuthMessage('authMessage', '');
+    }
+
+    let pendingDuoSyncEvents = new Map();
+
+    function updateDuoSyncBadge() {
+      const badge = document.getElementById('duoSyncBadge');
+      if (!badge) return;
+
+      let state = 'signed-out';
+      let label = 'Duo Sync: Giriş yapın';
+      let description = 'Senkronizasyon için aynı hesapla giriş yapın.';
+      if (window.MECMuaAuth?.user) {
+        if (!navigator.onLine) {
+          state = 'offline';
+          label = 'Duo Sync: Çevrimdışı';
+          description = 'İnternet bağlantısı bekleniyor.';
+        } else if (duoRealtimeStatus === 'SUBSCRIBED') {
+          state = 'active';
+          label = 'Duo Sync: Aktif';
+          description = 'Aynı hesapla giriş yapan cihazlar senkronize.';
+        } else if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(duoRealtimeStatus)) {
+          state = 'error';
+          label = 'Duo Sync: Bağlantı yok';
+          description = 'Senkronizasyon kanalı bağlanamadı.';
+        } else {
+          state = 'connecting';
+          label = 'Duo Sync: Bağlanıyor';
+          description = 'Senkronizasyon kanalı kuruluyor.';
+        }
+      }
+
+      badge.dataset.state = state;
+      badge.querySelector('.duo-sync-label').textContent = label;
+      badge.title = description;
+    }
+
+    function sendDuoSyncEvent(type, payload) {
+      window.MECMuaAuth.sendDuoSync(type, payload).catch(error => {
+        console.error(`Duo Sync event '${type}' could not be sent:`, error);
+      });
+    }
+
+    function publishDuoSyncEvent(type, payload) {
+      if (!window.MECMuaAuth?.user) return;
+
+      if (duoRealtimeStatus === 'SUBSCRIBED') {
+        sendDuoSyncEvent(type, payload);
+      } else {
+        pendingDuoSyncEvents.set(type, payload);
+      }
+    }
+
+    function connectDuoSync(user) {
+      const nextUserId = user?.id || null;
+      if (nextUserId && duoSyncUserId === nextUserId && duoSyncDisconnect) return;
+
+      duoSyncDisconnect?.();
+      duoSyncDisconnect = null;
+      pendingDuoSyncEvents.clear();
+      duoSyncUserId = nextUserId;
+      duoRealtimeStatus = nextUserId ? 'CONNECTING' : 'CLOSED';
+      updateDuoSyncBadge();
+      if (!user) return;
+
+      try {
+        duoSyncDisconnect = window.MECMuaAuth.subscribeDuoSync(
+          user.id,
+          message => {
+            handleDuoSyncEvent(message).catch(error => {
+              console.error('Could not apply Duo Sync update:', error);
+            });
+          },
+          (status, error) => {
+            if (duoSyncUserId !== user.id) return;
+            duoRealtimeStatus = status;
+            if (error) console.error('Duo Sync channel error:', error);
+            updateDuoSyncBadge();
+            if (status === 'SUBSCRIBED') {
+              const queuedEvents = [...pendingDuoSyncEvents.entries()];
+              pendingDuoSyncEvents.clear();
+              queuedEvents.forEach(([type, payload]) => sendDuoSyncEvent(type, payload));
+            }
+          }
+        );
+      } catch (error) {
+        duoRealtimeStatus = 'CHANNEL_ERROR';
+        console.error('Could not start Duo Sync:', error);
+        updateDuoSyncBadge();
+      }
+    }
+
+    async function refreshDuoAssignedFields() {
+      const user = window.MECMuaAuth?.user;
+      if (!user) return;
+      const activeFieldId = activeAssignedField?.id;
+      await refreshAssignedFields(user);
+      if (window.MECMuaAuth.user?.id !== user.id || assignedFieldsError || !activeFieldId) return;
+
+      const updatedField = assignedFields.find(field => field.id === activeFieldId);
+      if (!updatedField) {
+        activeAssignedField = null;
+        if (savedFieldMarker) {
+          map.removeLayer(savedFieldMarker);
+          savedFieldMarker = null;
+        }
+        updateCameraTrigger();
+        await selectLocation('icanadolu', [...regionsData.icanadolu.coords], true, false, false, true);
+        return;
+      }
+
+      activeAssignedField = {
+        ...updatedField,
+        geojson_data: normalizeGeojson(updatedField.geojson_data)
+      };
+      renderRegionUI(currentRegionKey);
+      updateCameraTrigger();
+    }
+
+    async function applyDuoLocation(payload) {
+      if (!payload || !regionsData[payload.regionKey]
+        || !Array.isArray(payload.coordinates)
+        || payload.coordinates.length !== 2
+        || !payload.coordinates.every(Number.isFinite)
+        || !turkeyBounds.contains(payload.coordinates)) {
+        console.warn('Ignoring invalid Duo Sync location:', payload);
+        return;
+      }
+
+      if (payload.fieldId) {
+        if (!assignedFieldsLoaded) await refreshAssignedFields();
+        let field = assignedFields.find(item => item.id === payload.fieldId);
+        if (!field) {
+          await refreshAssignedFields();
+          field = assignedFields.find(item => item.id === payload.fieldId);
+        }
+        if (!field) {
+          console.warn('Duo Sync field is not assigned to this account:', payload.fieldId);
+          return;
+        }
+        await loadAssignedField(field, true);
+        return;
+      }
+
+      activeAssignedField = null;
+      if (savedFieldMarker) {
+        map.removeLayer(savedFieldMarker);
+        savedFieldMarker = null;
+      }
+      updateCameraTrigger();
+      await selectLocation(
+        payload.regionKey,
+        payload.coordinates,
+        true,
+        Boolean(payload.customLocation),
+        false,
+        true
+      );
+    }
+
+    function duoContextMatches(payload) {
+      if (!payload || typeof payload.text !== 'string' || payload.text.length > 20000) return false;
+      if (payload.fieldId) return activeAssignedField?.id === payload.fieldId;
+      if (activeAssignedField || payload.regionKey !== currentRegionKey
+        || Boolean(payload.customLocation) !== isCustomLocation
+        || !Array.isArray(payload.coordinates) || payload.coordinates.length !== 2) {
+        return false;
+      }
+      return payload.coordinates.every((coordinate, index) =>
+        Number.isFinite(coordinate) && Math.abs(coordinate - selectedCoordinates[index]) < 0.00001
+      );
+    }
+
+    function applyDuoMeasurements(payload) {
+      if (!payload || payload.regionKey !== currentRegionKey
+        || !Array.isArray(payload.coordinates) || payload.coordinates.length !== 2
+        || !payload.coordinates.every((coordinate, index) =>
+          Number.isFinite(coordinate) && Math.abs(coordinate - selectedCoordinates[index]) < 0.00001
+        )
+        || (payload.fieldId
+          ? activeAssignedField?.id !== payload.fieldId
+          : Boolean(activeAssignedField))
+        || !payload.metrics || typeof payload.metrics !== 'object') {
+        return;
+      }
+
+      const metricKeys = ['temp', 'moisture', 'wind', 'humidity'];
+      if (!metricKeys.every(key =>
+        payload.metrics[key] === null || Number.isFinite(payload.metrics[key])
+      )) {
+        console.warn('Ignoring invalid Duo Sync measurements:', payload);
+        return;
+      }
+
+      const isRecord = value => value === null
+        || (typeof value === 'object' && !Array.isArray(value));
+      if (!isRecord(payload.forecast) || !isRecord(payload.climate) || !isRecord(payload.soil)) {
+        console.warn('Ignoring invalid Duo Sync agronomy data:', payload);
+        return;
+      }
+
+      latestLiveMetrics = Object.fromEntries(
+        metricKeys.map(key => [key, payload.metrics[key]])
+      );
+      latestAgronomyData = {
+        forecast: payload.forecast,
+        climate: payload.climate,
+        soil: payload.soil,
+        forecastError: null,
+        climateError: null,
+        soilError: null,
+        loading: false
+      };
+      renderLiveDiagnostics();
+      renderDataPanels();
+      evaluateAndRenderRules();
+    }
+
+    async function handleDuoSyncEvent(message) {
+      if (!message || typeof message !== 'object') return;
+
+      if (message.type === 'fields') {
+        await refreshDuoAssignedFields();
+        return;
+      }
+
+      if (message.type === 'field_logs') {
+        const modalOpen = !document.getElementById('fieldLogModal').classList.contains('hidden');
+        if (modalOpen && (!message.fieldId || message.fieldId === activeAssignedField?.id)) {
+          await refreshFieldLogs();
+        }
+        return;
+      }
+
+      if (message.type === 'location') {
+        await applyDuoLocation(message.payload);
+        return;
+      }
+
+      if (message.type === 'measurements') {
+        applyDuoMeasurements(message.payload);
+        return;
+      }
+
+      if (message.type === 'ai-report' && duoContextMatches(message.payload)) {
+        document.getElementById('aiReportText').textContent = message.payload.text;
+        document.getElementById('aiReportResult').classList.remove('hidden');
+        setAiStatus(
+          'aiReportStatus',
+          currentLang === 'tr' ? 'Diğer iPhone’dan senkronize edildi.' : 'Synced from the other iPhone.'
+        );
+        return;
+      }
+
+      if (message.type === 'photo-ai' && duoContextMatches(message.payload)) {
+        document.getElementById('photoAiText').textContent = message.payload.text;
+        document.getElementById('photoAiResult').classList.remove('hidden');
+        setAiStatus(
+          'photoAiStatus',
+          currentLang === 'tr' ? 'Diğer iPhone’dan senkronize edildi.' : 'Synced from the other iPhone.'
+        );
+      }
     }
 
     function updateAuthControls(user) {
@@ -6809,6 +7393,13 @@
         document.getElementById('aiReportText').textContent = text;
         document.getElementById('aiReportResult').classList.remove('hidden');
         setAiStatus('aiReportStatus', t.reportReady);
+        publishDuoSyncEvent('ai-report', {
+          text,
+          fieldId: activeAssignedField?.id || null,
+          regionKey: currentRegionKey,
+          coordinates: [...selectedCoordinates],
+          customLocation: isCustomLocation
+        });
       } catch (error) {
         if (requestId !== aiReportRequestId) return;
         console.error('Could not generate Gemini agronomy review:', error);
@@ -6850,6 +7441,13 @@
         document.getElementById('photoAiText').textContent = text;
         document.getElementById('photoAiResult').classList.remove('hidden');
         setAiStatus('photoAiStatus', t.photoReady);
+        publishDuoSyncEvent('photo-ai', {
+          text,
+          fieldId: cameraTargetField?.id || activeAssignedField?.id || null,
+          regionKey: currentRegionKey,
+          coordinates: [...selectedCoordinates],
+          customLocation: isCustomLocation
+        });
       } catch (error) {
         if (requestId !== photoAiRequestId) return;
         console.error('Could not analyze field photo with Gemini:', error);
@@ -7018,7 +7616,7 @@
       }
     }
 
-    async function loadAssignedField(field) {
+    async function loadAssignedField(field, fromDuoSync = false) {
       let latitude = Number(field.latitude);
       let longitude = Number(field.longitude);
       const savedGeojson = normalizeGeojson(field.geojson_data);
@@ -7034,7 +7632,7 @@
 
       const regionKey = nearestRegionKey(latitude, longitude);
       activeAssignedField = { ...field, geojson_data: savedGeojson };
-      const refreshPromise = selectLocation(regionKey, coordinates, true, true, true);
+      const refreshPromise = selectLocation(regionKey, coordinates, true, true, true, fromDuoSync);
 
       if (savedFieldMarker) map.removeLayer(savedFieldMarker);
       savedFieldMarker = L.circleMarker(coordinates, {
@@ -7060,6 +7658,7 @@
     let authStateRequestId = 0;
     async function handleAuthStateChange(user) {
       const requestId = ++authStateRequestId;
+      connectDuoSync(user);
       const userId = user?.id || null;
       if (activeAssignedField && activeAssignedField.user_id !== userId) {
         selectLocation('icanadolu', [...regionsData.icanadolu.coords], true, false);
@@ -7112,6 +7711,7 @@
     function updateOfflineStatus() {
       const banner = document.getElementById('offlineBanner');
       banner.classList.toggle('hidden', navigator.onLine);
+      updateDuoSyncBadge();
       if (!navigator.onLine && !document.getElementById('fieldLogModal').classList.contains('hidden')) {
         document.getElementById('fieldLogStatus').textContent =
           uiTranslations[currentLang].fieldLog.offline;
@@ -7387,23 +7987,6 @@
     updateDroneModelOptions();
     updateDroneModelSpecs();
     changeRegion('icanadolu');
-  </script>
-  <script>
-    const scheduleMecmuaSplashDismissal = () => {
-      window.setTimeout(() => {
-        const splash = document.getElementById('mecmua-splash');
-        if (!splash) return;
-
-        splash.classList.add('is-hiding');
-        window.setTimeout(() => splash.remove(), 500);
-      }, 1800);
-    };
-
-    if (document.readyState === 'complete') {
-      scheduleMecmuaSplashDismissal();
-    } else {
-      window.addEventListener('load', scheduleMecmuaSplashDismissal, { once: true });
-    }
   </script>
 </body>
 </html>

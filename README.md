@@ -90,6 +90,7 @@ The application has no custom backend server. Supabase provides authentication, 
 
 1. Clone the repository.
 2. Ensure Supabase has `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) and `admin_users` (`user_id`, `email`) tables, then run `supabase-rls.sql` in the SQL Editor. It adds the `user_profiles.username` field and unique index, creates the `resolve_login_email` RPC, adds `user_fields.cameras`, creates the RLS-protected `field_logs` table, and configures row-level security. The username resolver is callable before login and returns the matching email, so usernames should not be treated as secret. Add localhost and the deployed app URL to Supabase Auth's allowed redirect URLs. The browser uses a publishable key; RLS is required to protect assignments and journal records.
+   For Duo Sync, re-run `supabase-rls.sql` after pulling updates so the `user_fields` and `field_logs` Realtime publication and private, user-scoped sync-channel policies are installed. Sign in with the same account on both iPhones; field assignments, journal measurements, selected location/telemetry, and AI analysis results sync while both devices are online.
 3. Configure and deploy the AI function from the repository root. Store the Google AI key only as a Supabase secret, then deploy the function:
 
    ```sh
@@ -290,6 +291,7 @@ Kullanım
 
 1. Repository’yi klonlayın.
 2. Supabase’te `user_fields` (`id`, `user_id`, `field_name`, `latitude`, `longitude`, `geojson_data`, `rotation_plan`, `created_at`) ve `admin_users` (`user_id`, `email`) tablolarının bulunduğunu doğrulayıp SQL Editor’da `supabase-rls.sql` dosyasını çalıştırın. Dosya `user_profiles.username` sütununu ve benzersiz indeksini, giriş öncesi kullanıcı adını e-postaya çözen `resolve_login_email` RPC’sini, `user_fields.cameras` alanını ve kamera güncelleme RPC’sini ekler; RLS korumalı `field_logs` tarla günlüğü tablosunu ve politikaları kurar; mevcut kullanıcı profillerini de aktarır. Kullanıcı adı çözümleme fonksiyonu eşleşen e-postayı döndürdüğünden kullanıcı adlarını gizli bilgi kabul etmeyin. Yerel ve yayınlanan adresleri Supabase Auth izin verilen yönlendirme URL’lerine ekleyin.
+   Duo Sync için `supabase-rls.sql` dosyasını güncelledikten sonra yeniden çalıştırın; bu, `user_fields` ve `field_logs` Realtime yayınını ve kullanıcıya özel gizli senkronizasyon kanalı politikalarını ekler. Her iki iPhone’da da aynı hesapla oturum açıldığında tarla atamaları, günlük ölçümleri, seçili konum/telemetri ve AI analiz sonuçları cihazlar çevrimiçiyken eşitlenir.
 3. Google AI API anahtarını yalnızca Supabase secret olarak ekleyip Edge Function’ı yayınlayın:
 
    ```sh

@@ -81,6 +81,59 @@ grant select, insert, update, delete on public.field_logs to authenticated;
 create index if not exists field_logs_field_date_idx
   on public.field_logs(field_id, log_date desc);
 
+do $$
+declare
+  publication_covers_all_tables boolean;
+begin
+  select puballtables
+  into publication_covers_all_tables
+  from pg_publication
+  where pubname = 'supabase_realtime';
+
+  if not found then
+    raise exception 'Supabase Realtime publication is unavailable.';
+  end if;
+
+  if publication_covers_all_tables then
+    return;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'user_fields'
+  ) then
+    execute 'alter publication supabase_realtime add table public.user_fields';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'field_logs'
+  ) then
+    execute 'alter publication supabase_realtime add table public.field_logs';
+  end if;
+end;
+$$;
+
+drop policy if exists "MECMua users receive their private Duo Sync events" on realtime.messages;
+create policy "MECMua users receive their private Duo Sync events"
+  on realtime.messages
+  for select
+  to authenticated
+  using (realtime.topic() = 'mecmua-duo:' || (select auth.uid()::text));
+
+drop policy if exists "MECMua users send their private Duo Sync events" on realtime.messages;
+create policy "MECMua users send their private Duo Sync events"
+  on realtime.messages
+  for insert
+  to authenticated
+  with check (realtime.topic() = 'mecmua-duo:' || (select auth.uid()::text));
+
 grant select on public.user_profiles, public.admin_users, public.user_fields to authenticated;
 grant insert, delete on public.user_fields to authenticated;
 

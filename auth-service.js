@@ -23,7 +23,9 @@
       listAllFields: async () => { throw sdkError; },
       assignField: async () => { throw sdkError; },
       updateFieldCameras: async () => { throw sdkError; },
-      deleteField: async () => { throw sdkError; }
+      deleteField: async () => { throw sdkError; },
+      subscribeDuoSync: () => { throw sdkError; },
+      sendDuoSync: async () => { throw sdkError; }
     };
     return;
   }
@@ -36,6 +38,77 @@
       persistSession: true
     }
   });
+  let duoChannel = null;
+  let duoChannelUserId = null;
+
+  function removeDuoChannel(channel = duoChannel) {
+    if (!channel) return;
+    if (duoChannel === channel) {
+      duoChannel = null;
+      duoChannelUserId = null;
+    }
+    client.removeChannel(channel).catch(error => {
+      console.error('Could not close the Duo Sync channel:', error);
+    });
+  }
+
+  function subscribeDuoSync(userId, onEvent, onStatus) {
+    if (!currentUser || currentUser.id !== userId) {
+      throw new Error('Duo Sync requires the signed-in user.');
+    }
+    if (typeof onEvent !== 'function' || typeof onStatus !== 'function') {
+      throw new TypeError('Duo Sync event and status handlers are required.');
+    }
+
+    removeDuoChannel();
+    const channel = client
+      .channel(`mecmua-duo:${userId}`, {
+        config: { private: true, broadcast: { self: false } }
+      })
+      .on('broadcast', { event: 'sync' }, ({ payload }) => onEvent(payload))
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'user_fields',
+        filter: `user_id=eq.${userId}`
+      }, () => onEvent({ type: 'fields' }))
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'field_logs'
+      }, payload => onEvent({
+        type: 'field_logs',
+        fieldId: payload.new?.field_id || payload.old?.field_id || null
+      }));
+
+    duoChannel = channel;
+    duoChannelUserId = userId;
+    channel.subscribe((status, error) => {
+      if (duoChannel === channel) onStatus(status, error || null);
+    });
+
+    return () => removeDuoChannel(channel);
+  }
+
+  async function sendDuoSync(type, payload) {
+    if (!currentUser || !duoChannel || duoChannelUserId !== currentUser.id) {
+      throw new Error('Duo Sync is not connected for the signed-in user.');
+    }
+
+    const result = await duoChannel.send({
+      type: 'broadcast',
+      event: 'sync',
+      payload: {
+        type,
+        payload,
+        senderId: currentUser.id,
+        sentAt: new Date().toISOString()
+      }
+    });
+    if (result !== 'ok') {
+      throw new Error(`Duo Sync delivery failed: ${result}`);
+    }
+  }
 
   async function checkAdmin(userId) {
     if (!currentUser || currentUser.id !== userId) return false;
@@ -265,10 +338,15 @@
         .single();
       if (error) throw error;
       return data;
-    }
+    },
+    subscribeDuoSync,
+    sendDuoSync
   };
 
   client.auth.onAuthStateChange((_event, session) => {
+    if (duoChannelUserId && duoChannelUserId !== session?.user?.id) {
+      removeDuoChannel();
+    }
     currentUser = session?.user ?? null;
     window.dispatchEvent(new CustomEvent('mecmua-auth-state', {
       detail: { user: currentUser }
