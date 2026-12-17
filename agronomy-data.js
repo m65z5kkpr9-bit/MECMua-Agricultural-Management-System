@@ -1301,6 +1301,9 @@
     if (typeof result?.text !== "string" || !result.text.trim()) {
       throw new Error("Gemini analysis returned no text.");
     }
+    if (result.finishReason === "MAX_TOKENS") {
+      console.warn("Gemini response reached maxOutputTokens; response may be incomplete.");
+    }
     return result.text.trim();
   }
 

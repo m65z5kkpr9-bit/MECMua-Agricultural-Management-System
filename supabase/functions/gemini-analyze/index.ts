@@ -205,7 +205,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
         contents: [{ role: "user", parts }],
         generationConfig: {
           temperature: 0.35,
-          maxOutputTokens: 900,
+          maxOutputTokens: 4096,
         },
       }),
     });
@@ -234,7 +234,12 @@ Deno.serve(async (request: Request): Promise<Response> => {
       }, 502);
     }
 
-    return jsonResponse({ text });
+    const finishReason = result?.candidates?.[0]?.finishReason;
+    if (finishReason === "MAX_TOKENS") {
+      console.warn("Gemini response reached maxOutputTokens; response may be incomplete.");
+    }
+
+    return jsonResponse({ text, finishReason: finishReason || null });
   } catch (error) {
     console.error("Gemini Edge Function error:", error);
     return jsonResponse({
