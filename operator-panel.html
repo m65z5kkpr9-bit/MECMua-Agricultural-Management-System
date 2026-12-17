@@ -182,6 +182,175 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .bar-actions button { padding: 0 12px; }
   #stop { margin-left: 0; }
 }
+
+.operator-admin-console {
+  max-width: 1480px;
+  margin: 0 auto 20px;
+  padding: 0 20px;
+}
+
+.operator-admin-console > section {
+  padding: 18px;
+}
+
+.operator-admin-header,
+.operator-admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.operator-admin-header p,
+.operator-admin-status {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.operator-admin-status[data-state="error"] { color: var(--bad); }
+.operator-admin-status[data-state="success"] { color: var(--ok); }
+
+.operator-login-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.operator-login-form label,
+.operator-reply-form label {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 5px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.operator-login-form input,
+.operator-reply-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+.operator-admin-workspace[hidden],
+.operator-login-form[hidden],
+.operator-admin-panel[hidden] { display: none !important; }
+
+.operator-admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.operator-admin-tabs button[aria-selected="true"] {
+  border-color: var(--acc);
+  background: var(--acc);
+  color: #fff;
+}
+
+.operator-admin-panel {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.operator-ai-log-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.operator-ai-log,
+.operator-message {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.operator-ai-log header,
+.operator-message header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.operator-ai-log details + details { margin-top: 8px; }
+.operator-ai-log summary { color: var(--ink); font-weight: 700; cursor: pointer; }
+.operator-ai-log p,
+.operator-message p {
+  margin: 7px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.operator-message-workspace {
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.operator-thread-list,
+.operator-message-thread {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.operator-thread-list button {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  min-height: 0;
+  gap: 3px;
+  padding: 10px;
+  text-align: left;
+}
+
+.operator-thread-list button[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: var(--field);
+}
+
+.operator-thread-list small { color: var(--mut); }
+.operator-message[data-role="admin"] { border-left: 3px solid var(--ok); }
+.operator-message[data-role="user"] { border-left: 3px solid var(--acc); }
+
+.operator-reply-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.operator-reply-form textarea { min-height: 92px; resize: vertical; }
+.operator-reply-form button { justify-self: end; }
+
+@media (max-width: 700px) {
+  .operator-admin-console { padding: 0 14px; }
+  .operator-admin-console > section { padding: 14px; }
+  .operator-message-workspace { grid-template-columns: 1fr; }
+  .operator-thread-list { max-height: 180px; }
+}
 </style>
 </head>
 <body>
@@ -241,12 +410,326 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     <section><h2>Olay günlüğü</h2><ul id="log" aria-live="polite"></ul></section>
   </div>
 </main>
+<section class="operator-admin-console">
+  <section aria-labelledby="operatorAdminTitle">
+    <div class="operator-admin-header">
+      <div>
+        <h2 id="operatorAdminTitle">MECMua Yönetim Merkezi</h2>
+        <p>AI kayıtları ve kullanıcı destek konuşmaları</p>
+      </div>
+      <button type="button" id="operatorAdminRefresh" hidden>Yenile</button>
+    </div>
+    <p class="operator-admin-status" id="operatorAdminStatus" role="status" aria-live="polite">Yönetici oturumu kontrol ediliyor…</p>
+    <form class="operator-login-form" id="operatorLoginForm" hidden>
+      <label>Kullanıcı adı veya e-posta
+        <input id="operatorLoginIdentifier" type="text" autocomplete="username" required>
+      </label>
+      <label>Şifre
+        <input id="operatorLoginPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" id="operatorLoginSubmit">Yönetici olarak giriş yap</button>
+      <span class="operator-admin-status" id="operatorLoginStatus" role="status" aria-live="polite"></span>
+    </form>
+    <div class="operator-admin-workspace" id="operatorAdminWorkspace" hidden>
+      <div class="operator-admin-tabs" role="tablist" aria-label="Yönetim bölümleri">
+        <button type="button" id="operatorAiLogsTab" role="tab" aria-controls="operatorAiLogsPanel" aria-selected="true">MECMuAİ Sohbet Geçmişi</button>
+        <button type="button" id="operatorMessagesTab" role="tab" aria-controls="operatorMessagesPanel" aria-selected="false">Kullanıcı Mesajları</button>
+      </div>
+      <section class="operator-admin-panel" id="operatorAiLogsPanel" role="tabpanel" aria-labelledby="operatorAiLogsTab">
+        <div class="operator-admin-toolbar">
+          <h2>AI konuşmaları</h2>
+          <span id="operatorAiLogCount" class="operator-admin-status"></span>
+        </div>
+        <div id="operatorAiLogList" class="operator-ai-log-list" aria-live="polite"></div>
+      </section>
+      <section class="operator-admin-panel" id="operatorMessagesPanel" role="tabpanel" aria-labelledby="operatorMessagesTab" hidden>
+        <h2>Kullanıcı ↔ yönetici mesajları</h2>
+        <div class="operator-message-workspace">
+          <div id="operatorThreadList" class="operator-thread-list" aria-label="Kullanıcı konuşmaları"></div>
+          <div>
+            <div id="operatorMessageThread" class="operator-message-thread" aria-live="polite"></div>
+            <form id="operatorReplyForm" class="operator-reply-form" hidden>
+              <label for="operatorReplyText">Yanıtınız</label>
+              <textarea id="operatorReplyText" maxlength="4000" required></textarea>
+              <button type="submit">Yanıtı gönder</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</section>
 <div class="bar-actions">
   <button id="main">Görevi başlat</button>
   <button id="rth">Eve dön</button>
   <button id="reset">Sıfırla</button>
   <button id="stop">Acil durdur</button>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-service.js"></script>
+<script>
+(() => {
+  const statusElement = document.getElementById("operatorAdminStatus");
+  const loginForm = document.getElementById("operatorLoginForm");
+  const loginStatus = document.getElementById("operatorLoginStatus");
+  const workspace = document.getElementById("operatorAdminWorkspace");
+  const refreshButton = document.getElementById("operatorAdminRefresh");
+  const aiLogsPanel = document.getElementById("operatorAiLogsPanel");
+  const messagesPanel = document.getElementById("operatorMessagesPanel");
+  const aiLogsTab = document.getElementById("operatorAiLogsTab");
+  const messagesTab = document.getElementById("operatorMessagesTab");
+  let activeUserId = null;
+  let authRequestId = 0;
+
+  function setStatus(element, message, state = "") {
+    element.textContent = message;
+    element.dataset.state = state;
+  }
+
+  function formatDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  }
+
+  function createTextBlock(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  function renderAiLogs(logs) {
+    const list = document.getElementById("operatorAiLogList");
+    const count = document.getElementById("operatorAiLogCount");
+    list.replaceChildren();
+    count.textContent = `${logs.length} kayıt`;
+    if (!logs.length) {
+      list.append(createTextBlock("p", "operator-admin-status", "Henüz AI konuşması kaydedilmedi."));
+      return;
+    }
+
+    for (const log of logs) {
+      const article = document.createElement("article");
+      article.className = "operator-ai-log";
+      const header = document.createElement("header");
+      header.append(
+        createTextBlock("strong", "", log.user_email || log.user_id),
+        createTextBlock("time", "", formatDate(log.created_at))
+      );
+      article.append(header);
+
+      for (const [label, text] of [["Kullanıcı sorusu", log.prompt], ["MECMuAİ yanıtı", log.response]]) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = label;
+        details.append(summary, createTextBlock("p", "", text));
+        article.append(details);
+      }
+      list.append(article);
+    }
+  }
+
+  function renderThreadList(messages, profiles) {
+    const list = document.getElementById("operatorThreadList");
+    list.replaceChildren();
+    const profileById = new Map(profiles.map(profile => [profile.id, profile]));
+    const latestByUser = new Map();
+    for (const message of messages) {
+      const current = latestByUser.get(message.user_id) || { unread: 0 };
+      current.latest = message;
+      if (message.sender_role === "user" && !message.is_read) current.unread++;
+      latestByUser.set(message.user_id, current);
+    }
+
+    const threads = [...latestByUser.entries()].sort((a, b) =>
+      new Date(b[1].latest.created_at) - new Date(a[1].latest.created_at)
+    );
+    if (!threads.length) {
+      list.append(createTextBlock("p", "operator-admin-status", "Henüz kullanıcı mesajı yok."));
+      activeUserId = null;
+      document.getElementById("operatorReplyForm").hidden = true;
+      return;
+    }
+
+    for (const [userId, thread] of threads) {
+      const profile = profileById.get(userId);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(userId === activeUserId));
+      button.append(
+        createTextBlock("strong", "", profile?.email || userId),
+        createTextBlock("small", "", `${thread.unread ? `${thread.unread} okunmamış · ` : ""}${thread.latest.message.slice(0, 90)}`)
+      );
+      button.addEventListener("click", () => loadThread(userId));
+      list.append(button);
+    }
+    if (!threads.some(([userId]) => userId === activeUserId)) activeUserId = threads[0][0];
+  }
+
+  async function loadThread(userId) {
+    activeUserId = userId;
+    const thread = document.getElementById("operatorMessageThread");
+    const replyForm = document.getElementById("operatorReplyForm");
+    replyForm.hidden = false;
+    thread.replaceChildren(createTextBlock("p", "operator-admin-status", "Mesajlar yükleniyor…"));
+    try {
+      let messages = await window.MECMuaAuth.listAdminMessages(userId, 500);
+      await window.MECMuaAuth.markAdminMessagesRead(userId);
+      messages = messages.map(message => message.sender_role === "user"
+        ? { ...message, is_read: true }
+        : message);
+      thread.replaceChildren();
+      for (const message of messages) {
+        const article = document.createElement("article");
+        article.className = "operator-message";
+        article.dataset.role = message.sender_role;
+        article.append(
+          createTextBlock("header", "", `${message.sender_role === "admin" ? "Yönetici" : "Kullanıcı"} · ${formatDate(message.created_at)}`),
+          createTextBlock("p", "", message.message)
+        );
+        thread.append(article);
+      }
+      if (!messages.length) thread.append(createTextBlock("p", "operator-admin-status", "Bu kullanıcı için mesaj bulunamadı."));
+      const { data: profiles, error } = await window.supabase
+        .from("user_profiles")
+        .select("id,email")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      replyForm.dataset.userEmail = profiles?.email || userId;
+      await loadAdminData();
+    } catch (error) {
+      console.error("Could not load admin message thread:", error);
+      thread.replaceChildren(createTextBlock("p", "operator-admin-status", error.message || String(error)));
+    }
+  }
+
+  async function loadAdminData() {
+    const [logs, messages, profiles] = await Promise.all([
+      window.MECMuaAuth.listAiChatLogs(200),
+      window.MECMuaAuth.listAdminMessages(null, 1000),
+      window.MECMuaAuth.listProfiles()
+    ]);
+    renderAiLogs(logs);
+    renderThreadList(messages, profiles);
+    if (activeUserId) await loadThreadWithoutRefresh(activeUserId, messages);
+  }
+
+  async function loadThreadWithoutRefresh(userId, allMessages) {
+    const messages = allMessages.filter(message => message.user_id === userId);
+    const thread = document.getElementById("operatorMessageThread");
+    const replyForm = document.getElementById("operatorReplyForm");
+    replyForm.hidden = false;
+    thread.replaceChildren();
+    for (const message of messages) {
+      const article = document.createElement("article");
+      article.className = "operator-message";
+      article.dataset.role = message.sender_role;
+      article.append(
+        createTextBlock("header", "", `${message.sender_role === "admin" ? "Yönetici" : "Kullanıcı"} · ${formatDate(message.created_at)}`),
+        createTextBlock("p", "", message.message)
+      );
+      thread.append(article);
+    }
+  }
+
+  async function refreshAdminConsole() {
+    const requestId = ++authRequestId;
+    try {
+      const session = await window.MECMuaAuth.getSession();
+      if (requestId !== authRequestId) return;
+      if (!session?.user) {
+        workspace.hidden = true;
+        refreshButton.hidden = true;
+        loginForm.hidden = false;
+        setStatus(statusElement, "Yönetici hesabıyla giriş yapın.");
+        return;
+      }
+
+      const isAdmin = await window.MECMuaAuth.isAdmin(session.user.id);
+      if (requestId !== authRequestId) return;
+      if (!isAdmin) {
+        workspace.hidden = true;
+        refreshButton.hidden = true;
+        loginForm.hidden = false;
+        setStatus(statusElement, "Bu hesap yönetici yetkisine sahip değil.", "error");
+        return;
+      }
+
+      loginForm.hidden = true;
+      workspace.hidden = false;
+      refreshButton.hidden = false;
+      setStatus(statusElement, `Yönetici erişimi doğrulandı: ${session.user.email || session.user.id}`, "success");
+      await loadAdminData();
+    } catch (error) {
+      if (requestId !== authRequestId) return;
+      console.error("Could not initialize the operator admin console:", error);
+      workspace.hidden = true;
+      loginForm.hidden = false;
+      setStatus(statusElement, error.message || String(error), "error");
+    }
+  }
+
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = document.getElementById("operatorLoginSubmit");
+    submit.disabled = true;
+    setStatus(loginStatus, "");
+    try {
+      await window.MECMuaAuth.signIn(
+        document.getElementById("operatorLoginIdentifier").value,
+        document.getElementById("operatorLoginPassword").value
+      );
+      document.getElementById("operatorLoginPassword").value = "";
+      await refreshAdminConsole();
+    } catch (error) {
+      console.error("Operator admin sign-in failed:", error);
+      setStatus(loginStatus, error.message || String(error), "error");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  document.getElementById("operatorAdminRefresh").addEventListener("click", () => {
+    refreshAdminConsole().catch(error => {
+      console.error("Could not refresh operator admin data:", error);
+      setStatus(statusElement, error.message || String(error), "error");
+    });
+  });
+
+  document.getElementById("operatorReplyForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const input = document.getElementById("operatorReplyText");
+    const button = event.currentTarget.querySelector("button");
+    if (!activeUserId) return;
+    button.disabled = true;
+    try {
+      await window.MECMuaAuth.sendAdminReply(activeUserId, input.value);
+      input.value = "";
+      await loadAdminData();
+      setStatus(statusElement, `Yanıt gönderildi: ${event.currentTarget.dataset.userEmail}`, "success");
+    } catch (error) {
+      console.error("Could not send admin reply:", error);
+      setStatus(statusElement, error.message || String(error), "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  function activateAdminTab(name) {
+    const aiSelected = name === "ai";
+    aiLogsTab.setAttribute("aria-selected", String(aiSelected));
+    messagesTab.setAttribute("aria-selected", String(!aiSelected));
+    aiLogsPanel.hidden = !aiSelected;
+    messagesPanel.hidden = aiSelected;
+  }
+
+  aiLogsTab.addEventListener("click", () => activateAdminTab("ai"));
+  messagesTab.addEventListener("click", () => activateAdminTab("messages"));
+  window.addEventListener("mecmua-auth-state", refreshAdminConsole);
+  refreshAdminConsole();
+})();
+</script>
 <script>
 const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
 const SC=.5,SW=5,SWP=SW/SC,TANK=40,HOME=[45,492];

@@ -24,6 +24,13 @@
       assignField: async () => { throw sdkError; },
       updateFieldCameras: async () => { throw sdkError; },
       deleteField: async () => { throw sdkError; },
+      createAiChatLog: async () => { throw sdkError; },
+      listAiChatLogs: async () => { throw sdkError; },
+      listMyAdminMessages: async () => { throw sdkError; },
+      sendAdminMessage: async () => { throw sdkError; },
+      listAdminMessages: async () => { throw sdkError; },
+      sendAdminReply: async () => { throw sdkError; },
+      markAdminMessagesRead: async () => { throw sdkError; },
       subscribeDuoSync: () => { throw sdkError; },
       sendDuoSync: async () => { throw sdkError; }
     };
@@ -125,6 +132,15 @@
     if (!currentUser || !(await checkAdmin(currentUser.id))) {
       throw new Error('Admin access is required.');
     }
+  }
+
+  function validateMessage(message) {
+    if (typeof message !== 'string') throw new TypeError('Message must be text.');
+    const normalized = message.trim();
+    if (!normalized || normalized.length > 4000) {
+      throw new RangeError('Message must contain between 1 and 4000 characters.');
+    }
+    return normalized;
   }
 
   function copyFieldGeojson(geojson) {
@@ -338,6 +354,108 @@
         .single();
       if (error) throw error;
       return data;
+    },
+    async createAiChatLog(prompt, response) {
+      if (!currentUser) throw new Error('Sign in before saving an AI conversation.');
+      if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 20000) {
+        throw new RangeError('AI prompt must contain between 1 and 20000 characters.');
+      }
+      if (typeof response !== 'string' || !response.trim() || response.length > 100000) {
+        throw new RangeError('AI response must contain between 1 and 100000 characters.');
+      }
+      const { data, error } = await client
+        .from('ai_chat_logs')
+        .insert({
+          user_id: currentUser.id,
+          user_email: currentUser.email,
+          prompt: prompt.trim(),
+          response: response.trim()
+        })
+        .select('id,user_id,user_email,prompt,response,created_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    async listAiChatLogs(limit = 200) {
+      await requireAdmin();
+      const safeLimit = Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 500) : 200;
+      const { data, error } = await client
+        .from('ai_chat_logs')
+        .select('id,user_id,user_email,prompt,response,created_at')
+        .order('created_at', { ascending: false })
+        .limit(safeLimit);
+      if (error) throw error;
+      return data;
+    },
+    async listMyAdminMessages() {
+      if (!currentUser) throw new Error('Sign in to view support messages.');
+      const { data, error } = await client
+        .from('admin_messages')
+        .select('id,user_id,sender_role,message,is_read,created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: true })
+        .limit(500);
+      if (error) throw error;
+      return data;
+    },
+    async sendAdminMessage(message) {
+      if (!currentUser) throw new Error('Sign in to message the admin team.');
+      const { data, error } = await client
+        .from('admin_messages')
+        .insert({
+          user_id: currentUser.id,
+          sender_role: 'user',
+          message: validateMessage(message)
+        })
+        .select('id,user_id,sender_role,message,is_read,created_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    async listAdminMessages(userId = null, limit = 500) {
+      await requireAdmin();
+      const safeLimit = Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 1000) : 500;
+      let query = client
+        .from('admin_messages')
+        .select('id,user_id,sender_role,message,is_read,created_at')
+        .order('created_at', { ascending: true })
+        .limit(safeLimit);
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+    async sendAdminReply(userId, message) {
+      await requireAdmin();
+      if (typeof userId !== 'string' || !userId) {
+        throw new TypeError('A user is required for an admin reply.');
+      }
+      const { data, error } = await client
+        .from('admin_messages')
+        .insert({
+          user_id: userId,
+          sender_role: 'admin',
+          message: validateMessage(message)
+        })
+        .select('id,user_id,sender_role,message,is_read,created_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    async markAdminMessagesRead(userId) {
+      await requireAdmin();
+      if (typeof userId !== 'string' || !userId) {
+        throw new TypeError('A user is required to mark messages as read.');
+      }
+      const { data, error } = await client
+        .from('admin_messages')
+        .update({ is_read: true })
+        .eq('user_id', userId)
+        .eq('sender_role', 'user')
+        .eq('is_read', false)
+        .select('id');
+      if (error) throw error;
+      return data.length;
     },
     subscribeDuoSync,
     sendDuoSync

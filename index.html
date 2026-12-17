@@ -933,6 +933,7 @@
       font-size: 12px;
       line-height: 1.55;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .ai-analysis-title {
@@ -2708,9 +2709,178 @@
         display: none !important;
       }
     }
+
+    body.auth-pending #applicationShell,
+    body.auth-locked #applicationShell {
+      display: none !important;
+    }
+
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 11000;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      overflow-y: auto;
+      padding: max(24px, env(safe-area-inset-top, 0px)) 18px
+        max(16px, env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(16, 185, 129, 0.13), transparent 55%),
+        linear-gradient(145deg, #0b2418 0%, #2b1e16 68%, #3a281d 100%);
+      color: #f4efe6;
+    }
+
+    .auth-gate[hidden] {
+      display: none !important;
+    }
+
+    .auth-gate-card {
+      align-self: center;
+      width: min(440px, 100%);
+      margin: 20px auto;
+      padding: 26px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 18px;
+      background: rgba(244, 239, 230, 0.98);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      color: #2b1e16;
+    }
+
+    .auth-gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .auth-gate-brand img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      border: 1px solid #d4af37;
+      border-radius: 12px;
+      background: #2b1e16;
+    }
+
+    .auth-gate-brand h1 {
+      margin: 0;
+      font: 800 24px/1.2 'Playfair Display', Georgia, serif;
+    }
+
+    .auth-gate-brand p {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .auth-gate .auth-tabs {
+      margin-bottom: 18px;
+      border-color: var(--copper-border);
+      background: #eee6d4;
+    }
+
+    .auth-gate .auth-tab {
+      color: var(--ink-muted);
+    }
+
+    .auth-gate .auth-tab.active {
+      background: #2b1e16;
+      color: #f4efe6;
+      box-shadow: 0 2px 6px rgba(43, 30, 22, 0.25);
+    }
+
+    .auth-gate .auth-form {
+      display: grid;
+      gap: 9px;
+    }
+
+    .auth-gate .auth-input {
+      width: 100%;
+      margin-bottom: 4px;
+      background: #fffdf7;
+    }
+
+    .auth-gate .btn-auth-submit {
+      width: 100%;
+      margin-top: 6px;
+      background: #2b1e16;
+      color: #f4efe6;
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.45);
+    }
+
+    .auth-gate-contact {
+      width: min(440px, 100%);
+      margin: 0 auto;
+      padding: 12px 0 4px;
+      border-top: 1px solid rgba(212, 175, 55, 0.4);
+      color: #d4af37;
+      text-align: center;
+    }
+
+    .auth-gate-contact h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .support-chat-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .support-chat-messages {
+      display: grid;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .support-chat-message {
+      max-width: min(92%, 680px);
+      justify-self: start;
+      padding: 10px 12px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 12px 12px 12px 3px;
+      background: var(--surface-soft);
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .support-chat-message[data-role="user"] {
+      justify-self: end;
+      border-color: var(--copper-border);
+      border-radius: 12px 12px 3px 12px;
+      background: #f4efe6;
+    }
+
+    .support-chat-message time {
+      display: block;
+      margin-top: 5px;
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
+
+    .support-chat-form {
+      display: grid;
+      gap: 9px;
+    }
+
+    .support-chat-form textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-input);
+      border-radius: 9px;
+      background: var(--surface-card);
+      color: var(--ink-dark);
+      font: inherit;
+      resize: vertical;
+    }
   </style>
 </head>
-<body>
+<body class="auth-pending">
   <div id="mecmua-splash" role="status" aria-label="MECMua yükleniyor">
     <div class="mecmua-splash-content">
       <img class="mecmua-splash-logo" src="splash-logo.png" alt="MECMua logosu" />
@@ -2719,15 +2889,55 @@
     </div>
   </div>
   <script>
-    window.setTimeout(() => {
+    window.mecmuaSplashElapsed = false;
+    window.completeMecmuaSplash = () => {
+      if (!window.mecmuaSplashElapsed || document.body.classList.contains('auth-pending')) return;
       const splash = document.getElementById('mecmua-splash');
       if (!splash) return;
-
       splash.classList.add('is-hiding');
-      window.setTimeout(() => splash.remove(), 500);
+      window.setTimeout(() => {
+        splash.remove();
+        if (document.body.classList.contains('auth-locked')) {
+          document.getElementById('authGate').hidden = false;
+        }
+      }, 500);
+    };
+    window.setTimeout(() => {
+      window.mecmuaSplashElapsed = true;
+      window.completeMecmuaSplash();
     }, 1800);
   </script>
 
+  <div class="auth-gate" id="authGate" hidden>
+    <section class="auth-gate-card" aria-labelledby="authGateTitle">
+      <div class="auth-gate-brand">
+        <img src="icons/icon.svg" alt="">
+        <div>
+          <h1 id="authGateTitle">MECMua</h1>
+          <p data-tr="Akıllı tarım platformuna güvenli erişim" data-en="Secure access to the smart agriculture platform">Akıllı tarım platformuna güvenli erişim</p>
+        </div>
+      </div>
+      <div class="auth-tabs" role="tablist" aria-label="Kimlik doğrulama">
+        <button type="button" class="auth-tab active" id="authGateLoginTab" role="tab" aria-controls="authGateForm" aria-selected="true">Giriş Yap</button>
+        <button type="button" class="auth-tab" id="authGateSignupTab" role="tab" aria-controls="authGateForm" aria-selected="false">Kayıt Ol</button>
+      </div>
+      <form class="auth-form" id="authGateForm">
+        <label for="authGateUsername" id="authGateUsernameLabel" class="hidden">Kullanıcı adı</label>
+        <input class="auth-input hidden" id="authGateUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" autocapitalize="off" spellcheck="false">
+        <label for="authGateIdentifier" id="authGateIdentifierLabel">Kullanıcı adı veya e-posta</label>
+        <input class="auth-input" id="authGateIdentifier" type="text" autocomplete="username" required>
+        <label for="authGatePassword" id="authGatePasswordLabel">Şifre</label>
+        <input class="auth-input" id="authGatePassword" type="password" autocomplete="current-password" minlength="6" required>
+        <p class="auth-message" id="authGateStatus" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn-auth-submit" id="authGateSubmit">Giriş Yap</button>
+      </form>
+    </section>
+    <footer class="auth-gate-contact">
+      <h2 data-tr="İletişim" data-en="Contact">İletişim</h2>
+    </footer>
+  </div>
+
+  <div id="applicationShell">
   <header class="topbar no-print">
     <div class="container topbar-inner">
       
@@ -3386,6 +3596,7 @@
       </form>
     </section>
   </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -3607,6 +3818,20 @@
           <strong data-tr="Cihaz bilgisi" data-en="Device information">Cihaz bilgisi</strong>
           <span id="workspaceDeviceInfo" aria-live="polite"></span>
         </div>
+        <section class="card card-padded support-chat-card" aria-labelledby="supportChatTitle">
+          <div class="workspace-settings-title">
+            <svg data-mecmua-icon="sync"></svg>
+            <span data-tr="Destek mesajları" data-en="Support messages" id="supportChatTitle">Destek mesajları</span>
+            <button type="button" class="btn-auth-secondary" id="supportChatRefresh" data-tr="Yenile" data-en="Refresh">Yenile</button>
+          </div>
+          <p class="ai-analysis-status" id="supportChatStatus" role="status" aria-live="polite"></p>
+          <div class="support-chat-messages" id="supportChatMessages" role="log" aria-live="polite"></div>
+          <form class="support-chat-form" id="supportChatForm">
+            <label for="supportChatInput" data-tr="Mesajınız" data-en="Your message">Mesajınız</label>
+            <textarea id="supportChatInput" maxlength="4000" required></textarea>
+            <button type="submit" class="btn-coordinate" id="supportChatSend" data-tr="Yöneticiye gönder" data-en="Send to admin">Yöneticiye gönder</button>
+          </form>
+        </section>
       `;
 
       const photoEntry = document.createElement('section');
@@ -3623,6 +3848,94 @@
       panels.settings.append(settingsCard, adminPanel);
       settingsCard.querySelector('#workspaceAccountControls').append(syncBadge, authControls);
       mapProfileGrid.remove();
+
+      const supportChatForm = settingsCard.querySelector('#supportChatForm');
+      const supportChatInput = settingsCard.querySelector('#supportChatInput');
+      const supportChatSend = settingsCard.querySelector('#supportChatSend');
+      const supportChatStatus = settingsCard.querySelector('#supportChatStatus');
+      const supportChatMessages = settingsCard.querySelector('#supportChatMessages');
+
+      function renderSupportMessages(messages) {
+        supportChatMessages.replaceChildren();
+        if (!messages.length) {
+          supportChatMessages.textContent = document.documentElement.lang === 'en'
+            ? 'No messages yet. Send a message to the MECMua team.'
+            : 'Henüz mesaj yok. MECMua ekibine mesaj gönderebilirsiniz.';
+          return;
+        }
+
+        for (const message of messages) {
+          const item = document.createElement('article');
+          item.className = 'support-chat-message';
+          item.dataset.role = message.sender_role;
+          const sender = document.createElement('strong');
+          sender.textContent = message.sender_role === 'admin'
+            ? (document.documentElement.lang === 'en' ? 'MECMua support' : 'MECMua Yönetimi')
+            : (document.documentElement.lang === 'en' ? 'You' : 'Siz');
+          const content = document.createElement('div');
+          content.textContent = message.message;
+          const time = document.createElement('time');
+          time.dateTime = message.created_at;
+          time.textContent = new Date(message.created_at).toLocaleString();
+          item.append(sender, content, time);
+          supportChatMessages.append(item);
+        }
+        supportChatMessages.scrollTop = supportChatMessages.scrollHeight;
+      }
+
+      async function refreshSupportMessages() {
+        if (!window.MECMuaAuth?.user) {
+          supportChatForm.hidden = true;
+          supportChatStatus.textContent = document.documentElement.lang === 'en'
+            ? 'Sign in to message the admin team.'
+            : 'Yöneticilere mesaj göndermek için giriş yapın.';
+          return;
+        }
+
+        supportChatForm.hidden = false;
+        supportChatStatus.textContent = document.documentElement.lang === 'en'
+          ? 'Loading messages…'
+          : 'Mesajlar yükleniyor…';
+        try {
+          const messages = await window.MECMuaAuth.listMyAdminMessages();
+          renderSupportMessages(messages);
+          supportChatStatus.textContent = '';
+          supportChatStatus.classList.remove('error');
+        } catch (error) {
+          console.error('Could not load support messages:', error);
+          supportChatStatus.textContent = error.message || String(error);
+          supportChatStatus.classList.add('error');
+        }
+      }
+
+      supportChatForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        supportChatSend.disabled = true;
+        try {
+          await window.MECMuaAuth.sendAdminMessage(supportChatInput.value);
+          supportChatInput.value = '';
+          supportChatStatus.classList.remove('error');
+          await refreshSupportMessages();
+          supportChatStatus.textContent = document.documentElement.lang === 'en'
+            ? 'Message sent to the admin team.'
+            : 'Mesaj yöneticilere gönderildi.';
+        } catch (error) {
+          console.error('Could not send support message:', error);
+          supportChatStatus.textContent = error.message || String(error);
+          supportChatStatus.classList.add('error');
+        } finally {
+          supportChatSend.disabled = false;
+        }
+      });
+
+      settingsCard.querySelector('#supportChatRefresh').addEventListener('click', refreshSupportMessages);
+      window.addEventListener('mecmua-auth-state', () => refreshSupportMessages());
+      window.setInterval(() => {
+        if (!document.hidden && window.MECMuaAuth?.user) {
+          refreshSupportMessages();
+        }
+      }, 15000);
+      window.refreshMecmuaSupportMessages = refreshSupportMessages;
 
       const tabs = Array.from(navigation.querySelectorAll('[data-workspace-tab]'));
       const tabPanels = Array.from(main.querySelectorAll('[data-workspace-panel]'));
@@ -3767,6 +4080,7 @@
           photoLoading: "Fotoğraf Gemini ile analiz ediliyor…",
           reportReady: "Ziraat yorumu hazır.",
           photoReady: "Fotoğraf analizi hazır.",
+          logSaveWarning: "Yanıt üretildi ancak sohbet geçmişine kaydedilemedi.",
           offline: "Gemini analizi için internet bağlantısı gerekir.",
           sessionError: "Supabase oturumu doğrulanamadı. Yeniden giriş yapıp tekrar deneyin.",
           networkError: "Gemini analiz servisine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
@@ -4068,6 +4382,7 @@
           photoLoading: "Gemini is analyzing the photo…",
           reportReady: "Agronomy review is ready.",
           photoReady: "Photo analysis is ready.",
+          logSaveWarning: "The response was generated but could not be saved to chat history.",
           offline: "Gemini analysis requires an internet connection.",
           sessionError: "Could not verify the Supabase session. Sign in again and retry.",
           networkError: "Could not reach Gemini analysis. Check your connection and retry.",
@@ -4851,6 +5166,12 @@
       document.getElementById('authPassword').autocomplete =
         authMode === 'signup' ? 'new-password' : 'current-password';
       setAuthMode(authMode, false);
+      setAuthGateMode(
+        document.getElementById('authGateSignupTab').getAttribute('aria-selected') === 'true'
+          ? 'signup'
+          : 'signin',
+        false
+      );
       renderAssignedFieldsList();
       renderAdminAssignments();
       renderAdminParcelArea();
@@ -7834,6 +8155,17 @@
       return MECMuaAgriData.analyzeWithGemini(session, payload);
     }
 
+    async function saveGeminiConversation(prompt, response, statusId) {
+      try {
+        await window.MECMuaAuth.createAiChatLog(prompt, response);
+      } catch (error) {
+        console.error('Could not save Gemini conversation:', error);
+        const t = uiTranslations[currentLang].ai;
+        const detail = error.message || String(error);
+        setAiStatus(statusId, `${t.logSaveWarning} ${detail}`, false, true);
+      }
+    }
+
     function getGeminiErrorMessage(error, translations) {
       const message = error instanceof Error ? error.message : String(error || '');
       if (error instanceof TypeError ||
@@ -7855,14 +8187,16 @@
       setAiStatus('aiReportStatus', t.reportLoading, true);
 
       try {
+        const fieldContext = buildGeminiFieldContext();
         const text = await runGeminiAnalysis({
           mode: 'report',
-          fieldContext: buildGeminiFieldContext()
+          fieldContext
         });
         if (requestId !== aiReportRequestId) return;
         document.getElementById('aiReportText').textContent = text;
         document.getElementById('aiReportResult').classList.remove('hidden');
         setAiStatus('aiReportStatus', t.reportReady);
+        await saveGeminiConversation(JSON.stringify({ mode: 'report', fieldContext }), text, 'aiReportStatus');
         publishDuoSyncEvent('ai-report', {
           text,
           fieldId: activeAssignedField?.id || null,
@@ -7902,15 +8236,21 @@
         } catch (error) {
           throw new Error(t.photoPreparationError, { cause: error });
         }
+        const fieldContext = buildGeminiFieldContext();
         const text = await runGeminiAnalysis({
           mode: 'photo',
           ...image,
-          fieldContext: buildGeminiFieldContext()
+          fieldContext
         });
         if (requestId !== photoAiRequestId) return;
         document.getElementById('photoAiText').textContent = text;
         document.getElementById('photoAiResult').classList.remove('hidden');
         setAiStatus('photoAiStatus', t.photoReady);
+        await saveGeminiConversation(JSON.stringify({
+          mode: 'photo',
+          request: 'Analyze the uploaded field photo',
+          fieldContext
+        }), text, 'photoAiStatus');
         publishDuoSyncEvent('photo-ai', {
           text,
           fieldId: cameraTargetField?.id || activeAssignedField?.id || null,
@@ -8038,6 +8378,91 @@
       document.getElementById('authEmail').focus();
     }
 
+    function setAuthGateMode(mode, clearMessage = true) {
+      const signup = mode === 'signup';
+      const loginTab = document.getElementById('authGateLoginTab');
+      const signupTab = document.getElementById('authGateSignupTab');
+      const username = document.getElementById('authGateUsername');
+      const usernameLabel = document.getElementById('authGateUsernameLabel');
+      const identifier = document.getElementById('authGateIdentifier');
+      const identifierLabel = document.getElementById('authGateIdentifierLabel');
+      const password = document.getElementById('authGatePassword');
+      const submit = document.getElementById('authGateSubmit');
+      const english = document.documentElement.lang === 'en';
+
+      loginTab.textContent = english ? 'Sign in' : 'Giriş Yap';
+      signupTab.textContent = english ? 'Create account' : 'Kayıt Ol';
+      loginTab.classList.toggle('active', !signup);
+      loginTab.setAttribute('aria-selected', String(!signup));
+      signupTab.classList.toggle('active', signup);
+      signupTab.setAttribute('aria-selected', String(signup));
+      username.classList.toggle('hidden', !signup);
+      usernameLabel.classList.toggle('hidden', !signup);
+      username.required = signup;
+      identifier.type = signup ? 'email' : 'text';
+      identifier.autocomplete = signup ? 'email' : 'username';
+      identifierLabel.textContent = signup
+        ? (english ? 'Email' : 'E-posta')
+        : (english ? 'Username or email' : 'Kullanıcı adı veya e-posta');
+      password.autocomplete = signup ? 'new-password' : 'current-password';
+      submit.textContent = signup
+        ? (english ? 'Create account' : 'Kayıt Ol')
+        : (english ? 'Sign in' : 'Giriş Yap');
+      document.getElementById('authGateUsernameLabel').textContent =
+        english ? 'Username' : 'Kullanıcı adı';
+      document.getElementById('authGateUsername').placeholder =
+        english ? 'Choose a username' : 'Bir kullanıcı adı seçin';
+      if (clearMessage) {
+        const status = document.getElementById('authGateStatus');
+        status.textContent = '';
+        status.classList.remove('success', 'error');
+      }
+    }
+
+    async function submitAuthGate(event) {
+      event.preventDefault();
+      const signup = document.getElementById('authGateSignupTab').getAttribute('aria-selected') === 'true';
+      const identifier = document.getElementById('authGateIdentifier').value.trim();
+      const username = document.getElementById('authGateUsername').value.trim().toLowerCase();
+      const password = document.getElementById('authGatePassword').value;
+      const submit = document.getElementById('authGateSubmit');
+      const status = document.getElementById('authGateStatus');
+      submit.disabled = true;
+      status.textContent = '';
+      status.classList.remove('success', 'error');
+
+      try {
+        const result = signup
+          ? await window.MECMuaAuth.signUp(identifier, password, username)
+          : await window.MECMuaAuth.signIn(identifier, password);
+        if (signup && !result.session) {
+          status.textContent = document.documentElement.lang === 'en'
+            ? 'Account created. Check your email to confirm it, then sign in.'
+            : 'Hesabınız oluşturuldu. E-postanızı doğruladıktan sonra giriş yapın.';
+          status.classList.add('success');
+          setAuthGateMode('signin', false);
+          return;
+        }
+        status.textContent = document.documentElement.lang === 'en'
+          ? 'Signed in successfully.'
+          : 'Başarıyla giriş yapıldı.';
+        status.classList.add('success');
+      } catch (error) {
+        console.error('Authentication failed:', error);
+        status.textContent = error.code === 'invalid_credentials'
+          ? (document.documentElement.lang === 'en' ? 'Username/email or password is incorrect.' : 'Kullanıcı adı/e-posta veya şifre hatalı.')
+          : (error.message || String(error));
+        status.classList.add('error');
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    document.getElementById('authGateLoginTab').addEventListener('click', () => setAuthGateMode('signin'));
+    document.getElementById('authGateSignupTab').addEventListener('click', () => setAuthGateMode('signup'));
+    document.getElementById('authGateForm').addEventListener('submit', submitAuthGate);
+    setAuthGateMode('signin', false);
+
     function closeAuthModal() {
       document.getElementById('authModal').classList.add('hidden');
     }
@@ -8125,13 +8550,41 @@
       return refreshPromise;
     }
 
+    function updateAuthGateAccess(user) {
+      const signedIn = Boolean(user);
+      document.body.classList.remove('auth-pending');
+      document.body.classList.toggle('auth-locked', !signedIn);
+      const gate = document.getElementById('authGate');
+      gate.hidden = signedIn || !window.mecmuaSplashElapsed;
+      if (signedIn) {
+        document.getElementById('authGateStatus').textContent = '';
+        window.requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+      }
+      window.completeMecmuaSplash?.();
+    }
+
     let authStateRequestId = 0;
+    let initialRegionLoaded = false;
     async function handleAuthStateChange(user) {
       const requestId = ++authStateRequestId;
+      updateAuthGateAccess(user);
       connectDuoSync(user);
       const userId = user?.id || null;
-      if (activeAssignedField && activeAssignedField.user_id !== userId) {
+      if (user && activeAssignedField && activeAssignedField.user_id !== userId) {
         selectLocation('icanadolu', [...regionsData.icanadolu.coords], true, false);
+      }
+      if (user && !initialRegionLoaded) {
+        initialRegionLoaded = true;
+        window.requestAnimationFrame(() => {
+          if (document.body.classList.contains('auth-locked')) {
+            initialRegionLoaded = false;
+            return;
+          }
+          map.invalidateSize({ pan: false });
+          changeRegion('icanadolu').catch(error => {
+            console.error('Could not initialize the default field region:', error);
+          });
+        });
       }
       authUserIsAdmin = false;
       assignedFieldsLoaded = false;
@@ -8169,7 +8622,9 @@
       }
     }
 
+    let authStateRevision = 0;
     window.addEventListener('mecmua-auth-state', event => {
+      authStateRevision++;
       handleAuthStateChange(event.detail.user);
     });
 
@@ -8177,7 +8632,21 @@
     updateAuthControls(initialAuthUser);
     updateAuthLabels();
     updateAiLabels();
-    if (initialAuthUser) handleAuthStateChange(initialAuthUser);
+    if (initialAuthUser) updateAuthGateAccess(initialAuthUser);
+    const authBootstrapRevision = authStateRevision;
+    window.MECMuaAuth?.getSession?.().then(session => {
+      if (authStateRevision !== authBootstrapRevision) return;
+      handleAuthStateChange(session?.user || null);
+    }).catch(error => {
+      if (authStateRevision !== authBootstrapRevision) return;
+      console.error('Could not restore the Supabase session:', error);
+      const status = document.getElementById('authGateStatus');
+      status.textContent = error.message || (document.documentElement.lang === 'en'
+        ? 'Could not verify your session. Sign in to continue.'
+        : 'Oturum doğrulanamadı. Devam etmek için giriş yapın.');
+      status.classList.add('error');
+      handleAuthStateChange(null);
+    });
     function updateOfflineStatus() {
       const banner = document.getElementById('offlineBanner');
       banner.classList.toggle('hidden', navigator.onLine);
@@ -8456,7 +8925,6 @@
 
     updateDroneModelOptions();
     updateDroneModelSpecs();
-    changeRegion('icanadolu');
   </script>
 </body>
 </html>

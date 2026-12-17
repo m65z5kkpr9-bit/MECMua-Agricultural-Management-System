@@ -396,3 +396,122 @@ $$;
 
 revoke all on function public.update_field_cameras(uuid, jsonb) from public;
 grant execute on function public.update_field_cameras(uuid, jsonb) to authenticated;
+
+create table if not exists public.ai_chat_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  user_email text not null,
+  prompt text not null,
+  response text not null,
+  created_at timestamptz not null default now(),
+  constraint ai_chat_logs_prompt_limit check (length(prompt) between 1 and 20000),
+  constraint ai_chat_logs_response_limit check (length(response) between 1 and 100000)
+);
+
+alter table public.ai_chat_logs enable row level security;
+grant select, insert on public.ai_chat_logs to authenticated;
+
+create index if not exists ai_chat_logs_created_at_idx
+  on public.ai_chat_logs(created_at desc);
+create index if not exists ai_chat_logs_user_created_at_idx
+  on public.ai_chat_logs(user_id, created_at desc);
+
+drop policy if exists "Users create their own AI chat logs" on public.ai_chat_logs;
+create policy "Users create their own AI chat logs"
+  on public.ai_chat_logs
+  for insert
+  to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and user_email = (select auth.jwt() ->> 'email')
+  );
+
+drop policy if exists "Users and admins read AI chat logs" on public.ai_chat_logs;
+create policy "Users and admins read AI chat logs"
+  on public.ai_chat_logs
+  for select
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    or exists (
+      select 1
+      from public.admin_users
+      where admin_users.user_id = (select auth.uid())
+    )
+  );
+
+create table if not exists public.admin_messages (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  sender_role text not null check (sender_role in ('user', 'admin')),
+  message text not null check (length(message) between 1 and 4000),
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_messages enable row level security;
+grant select, insert, update on public.admin_messages to authenticated;
+
+create index if not exists admin_messages_user_created_at_idx
+  on public.admin_messages(user_id, created_at);
+create index if not exists admin_messages_unread_idx
+  on public.admin_messages(is_read, created_at desc);
+
+drop policy if exists "Users and admins read admin messages" on public.admin_messages;
+create policy "Users and admins read admin messages"
+  on public.admin_messages
+  for select
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    or exists (
+      select 1
+      from public.admin_users
+      where admin_users.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Users send their own messages" on public.admin_messages;
+create policy "Users send their own messages"
+  on public.admin_messages
+  for insert
+  to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and sender_role = 'user'
+    and is_read = false
+  );
+
+drop policy if exists "Admins reply to users" on public.admin_messages;
+create policy "Admins reply to users"
+  on public.admin_messages
+  for insert
+  to authenticated
+  with check (
+    sender_role = 'admin'
+    and exists (
+      select 1
+      from public.admin_users
+      where admin_users.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Admins mark messages as read" on public.admin_messages;
+create policy "Admins mark messages as read"
+  on public.admin_messages
+  for update
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.admin_users
+      where admin_users.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1
+      from public.admin_users
+      where admin_users.user_id = (select auth.uid())
+    )
+  );
