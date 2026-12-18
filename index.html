@@ -2121,6 +2121,14 @@
 
       body { margin: 0; }
       .no-print { display: none !important; }
+      button,
+      .btn-pdf,
+      .sidebar,
+      .bottom-tab-bar,
+      .workspace-navigation,
+      .workspace-nav-backdrop {
+        display: none !important;
+      }
       .container {
         width: 100%;
         max-width: none;
@@ -2216,10 +2224,28 @@
       .two-col-grid > .card,
       .rotation-card,
       .rule-item,
-      .advice-item {
+      .advice-item,
+      .workspace-settings-card,
+      .support-chat-card,
+      .support-chat-message,
+      .operator-message,
+      .operator-ai-log {
         break-inside: avoid;
         page-break-inside: avoid;
         box-shadow: none !important;
+      }
+      .workspace-tab-panel,
+      .workspace-tab-panel[hidden] {
+        display: flex !important;
+      }
+      .workspace-tab-panel[hidden] {
+        visibility: visible !important;
+      }
+      .support-chat-form,
+      .auth-modal-backdrop,
+      .auth-gate,
+      .operator-reply-form {
+        display: none !important;
       }
       .card-padded { padding: 12px; }
       .profile-card {
@@ -2708,6 +2734,11 @@
       .workspace-nav-backdrop {
         display: none !important;
       }
+
+      .workspace-tab-panel[hidden] {
+        display: flex !important;
+        visibility: visible !important;
+      }
     }
 
     body.auth-pending #applicationShell,
@@ -2824,6 +2855,20 @@
       text-transform: uppercase;
     }
 
+    .auth-gate-contact a {
+      display: inline-block;
+      margin-top: 7px;
+      color: #f4efe6;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration-color: rgba(212, 175, 55, 0.75);
+      text-underline-offset: 3px;
+    }
+
+    .auth-gate-contact a:hover {
+      color: #d4af37;
+    }
+
     .support-chat-card {
       display: grid;
       gap: 12px;
@@ -2921,19 +2966,20 @@
         <button type="button" class="auth-tab active" id="authGateLoginTab" role="tab" aria-controls="authGateForm" aria-selected="true">Giriş Yap</button>
         <button type="button" class="auth-tab" id="authGateSignupTab" role="tab" aria-controls="authGateForm" aria-selected="false">Kayıt Ol</button>
       </div>
-      <form class="auth-form" id="authGateForm">
+      <form class="auth-form" id="authGateForm" novalidate>
         <label for="authGateUsername" id="authGateUsernameLabel" class="hidden">Kullanıcı adı</label>
-        <input class="auth-input hidden" id="authGateUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" autocapitalize="off" spellcheck="false">
+        <input class="auth-input hidden" id="authGateUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" autocapitalize="off" spellcheck="false">
         <label for="authGateIdentifier" id="authGateIdentifierLabel">Kullanıcı adı veya e-posta</label>
-        <input class="auth-input" id="authGateIdentifier" type="text" autocomplete="username" required>
+        <input class="auth-input" id="authGateIdentifier" name="email" type="email" autocomplete="username" required>
         <label for="authGatePassword" id="authGatePasswordLabel">Şifre</label>
-        <input class="auth-input" id="authGatePassword" type="password" autocomplete="current-password" minlength="6" required>
+        <input class="auth-input" id="authGatePassword" name="password" type="password" autocomplete="current-password" minlength="6" required>
         <p class="auth-message" id="authGateStatus" role="status" aria-live="polite"></p>
         <button type="submit" class="btn-auth-submit" id="authGateSubmit">Giriş Yap</button>
       </form>
     </section>
     <footer class="auth-gate-contact">
       <h2 data-tr="İletişim" data-en="Contact">İletişim</h2>
+      <a href="mailto:destekmecmua@gmail.com">destekmecmua@gmail.com</a>
     </footer>
   </div>
 
@@ -3584,13 +3630,13 @@
         <button type="button" class="auth-tab active" id="authLoginTab" role="tab" aria-selected="true" onclick="setAuthMode('signin')">Giriş Yap</button>
         <button type="button" class="auth-tab" id="authSignupTab" role="tab" aria-selected="false" onclick="setAuthMode('signup')">Kayıt Ol</button>
       </div>
-      <form class="auth-form" id="authForm" onsubmit="submitAuth(event)">
+      <form class="auth-form" id="authForm" onsubmit="submitAuth(event)" novalidate>
         <label for="authUsername" id="authUsernameLabel" class="hidden">Kullanıcı Adı</label>
-        <input class="auth-input hidden" id="authUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.toLowerCase()">
+        <input class="auth-input hidden" id="authUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9_.]{3,24}" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.toLowerCase()">
         <label for="authEmail" id="authEmailLabel">Kullanıcı Adı veya E-posta</label>
-        <input class="auth-input" id="authEmail" type="text" autocomplete="username" placeholder="Kullanıcı Adı veya E-posta" required>
+        <input class="auth-input" id="authEmail" name="email" type="email" autocomplete="username" placeholder="Kullanıcı Adı veya E-posta" required>
         <label for="authPassword" id="authPasswordLabel">Şifre</label>
-        <input class="auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+        <input class="auth-input" id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" required>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
         <button class="btn-auth-submit" id="authSubmitButton" type="submit">Giriş Yap</button>
       </form>
@@ -3883,6 +3929,41 @@
         supportChatMessages.scrollTop = supportChatMessages.scrollHeight;
       }
 
+      function buildSupportMessageMetadata() {
+        const coordinates = Array.isArray(selectedCoordinates) ? selectedCoordinates : [];
+        const region = regionsData[currentRegionKey];
+        const forecast = latestAgronomyData.forecast || {};
+        const nativePlatform = window.Capacitor?.getPlatform?.();
+        const userAgent = navigator.userAgent || '';
+        const platform = nativePlatform && nativePlatform !== 'web'
+          ? nativePlatform
+          : /iPhone|iPad|iPod/i.test(userAgent)
+            ? 'iOS'
+            : /Android/i.test(userAgent)
+              ? 'Android'
+              : 'Web';
+        const finiteValue = value => Number.isFinite(value) ? value : null;
+
+        return {
+          fieldName: activeAssignedField?.field_name || region?.tr?.name || currentRegionKey,
+          regionName: region?.tr?.name || currentRegionKey,
+          coordinates: {
+            latitude: finiteValue(Number(coordinates[0])),
+            longitude: finiteValue(Number(coordinates[1]))
+          },
+          device: {
+            platform,
+            userAgent,
+            viewport: `${window.innerWidth} × ${window.innerHeight}`
+          },
+          weather: {
+            temperatureC: finiteValue(latestLiveMetrics.temp ?? forecast.temperature),
+            humidityPercent: finiteValue(latestLiveMetrics.humidity ?? forecast.humidity),
+            windSpeedKmh: finiteValue(latestLiveMetrics.wind ?? forecast.windSpeedKmh)
+          }
+        };
+      }
+
       async function refreshSupportMessages() {
         if (!window.MECMuaAuth?.user) {
           supportChatForm.hidden = true;
@@ -3912,7 +3993,10 @@
         event.preventDefault();
         supportChatSend.disabled = true;
         try {
-          await window.MECMuaAuth.sendAdminMessage(supportChatInput.value);
+          await window.MECMuaAuth.sendAdminMessage(
+            supportChatInput.value,
+            buildSupportMessageMetadata()
+          );
           supportChatInput.value = '';
           supportChatStatus.classList.remove('error');
           await refreshSupportMessages();
@@ -6711,12 +6795,14 @@
       document.getElementById('authUsernameLabel').classList.toggle('hidden', !isSignup);
       usernameInput.required = isSignup;
       const identifierInput = document.getElementById('authEmail');
-      identifierInput.type = isSignup ? 'email' : 'text';
-      identifierInput.autocomplete = isSignup ? 'email' : 'username';
+      identifierInput.type = 'email';
+      identifierInput.autocomplete = 'username';
       identifierInput.placeholder = isSignup ? t.email : t.loginIdentifier;
       document.getElementById('authEmailLabel').textContent =
         isSignup ? t.email : t.loginIdentifier;
-      document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
+      const passwordInput = document.getElementById('authPassword');
+      passwordInput.name = isSignup ? 'new-password' : 'password';
+      passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
       if (clearMessage) setAuthMessage('authMessage', '');
     }
 
@@ -8399,11 +8485,12 @@
       username.classList.toggle('hidden', !signup);
       usernameLabel.classList.toggle('hidden', !signup);
       username.required = signup;
-      identifier.type = signup ? 'email' : 'text';
-      identifier.autocomplete = signup ? 'email' : 'username';
+      identifier.type = 'email';
+      identifier.autocomplete = 'username';
       identifierLabel.textContent = signup
         ? (english ? 'Email' : 'E-posta')
         : (english ? 'Username or email' : 'Kullanıcı adı veya e-posta');
+      password.name = signup ? 'new-password' : 'password';
       password.autocomplete = signup ? 'new-password' : 'current-password';
       submit.textContent = signup
         ? (english ? 'Create account' : 'Kayıt Ol')
@@ -8432,6 +8519,11 @@
       status.classList.remove('success', 'error');
 
       try {
+        if (!identifier || !password || (signup && document.getElementById('authGateIdentifier').validity.typeMismatch)) {
+          throw new Error(document.documentElement.lang === 'en'
+            ? 'Enter a valid email address and password.'
+            : 'Geçerli bir e-posta adresi ve şifre girin.');
+        }
         const result = signup
           ? await window.MECMuaAuth.signUp(identifier, password, username)
           : await window.MECMuaAuth.signIn(identifier, password);
@@ -8481,6 +8573,11 @@
       setAuthMessage('authMessage', '');
 
       try {
+        if (!identifier || !password || (authMode === 'signup' && document.getElementById('authEmail').validity.typeMismatch)) {
+          throw new Error(currentLang === 'en'
+            ? 'Enter a valid email address and password.'
+            : 'Geçerli bir e-posta adresi ve şifre girin.');
+        }
         const result = authMode === 'signup'
           ? await window.MECMuaAuth.signUp(identifier, password, username)
           : await window.MECMuaAuth.signIn(identifier, password);
@@ -8779,15 +8876,40 @@
     }
 
     let mapPrintState = null;
+    let printWorkspaceState = null;
+
+    function showWorkspacePanelsForPrint() {
+      if (!printWorkspaceState) {
+        printWorkspaceState = Array.from(document.querySelectorAll('[data-workspace-panel]'))
+          .map(panel => ({ panel, hidden: panel.hidden }));
+      }
+      document.body.classList.add('print-report');
+      for (const { panel } of printWorkspaceState) {
+        panel.hidden = false;
+      }
+      map.invalidateSize(false);
+    }
+
+    function restoreWorkspaceAfterPrint() {
+      if (printWorkspaceState) {
+        for (const { panel, hidden } of printWorkspaceState) {
+          panel.hidden = hidden;
+        }
+        printWorkspaceState = null;
+      }
+      document.body.classList.remove('print-report');
+    }
 
     window.addEventListener('beforeprint', () => {
+      showWorkspacePanelsForPrint();
       if (!document.body.classList.contains('print-map-snapshot')) {
+        rememberMapPrintState();
         fitMapToPrintArea();
       }
     });
-    window.addEventListener('afterprint', clearMapPrintSnapshot);
+    window.addEventListener('afterprint', () => clearMapPrintSnapshot());
 
-    function clearMapPrintSnapshot() {
+    function clearMapPrintSnapshot(preserveWorkspace = false) {
       document.body.classList.remove('print-map-snapshot');
       document.getElementById('mapPrintSnapshot').removeAttribute('src');
       if (mapPrintState) {
@@ -8799,9 +8921,10 @@
         map.setView(previousState.center, previousState.zoom, { animate: false });
         map.invalidateSize(false);
       }
+      if (!preserveWorkspace) restoreWorkspaceAfterPrint();
     }
 
-    function prepareMapForPrintSnapshot() {
+    function rememberMapPrintState() {
       const mapElement = map.getContainer();
       if (!mapPrintState) {
         mapPrintState = {
@@ -8811,6 +8934,11 @@
           zoom: map.getZoom()
         };
       }
+    }
+
+    function prepareMapForPrintSnapshot() {
+      const mapElement = map.getContainer();
+      rememberMapPrintState();
       mapElement.style.height = '260px';
       mapElement.style.width = '100%';
       fitMapToPrintArea();
@@ -8903,24 +9031,30 @@
     }
 
     async function generatePDFReport() {
-      syncPrintLogo();
-      renderDroneOperationSummary();
-      const now = new Date();
-      const locale = currentLang === 'tr' ? 'tr-TR' : 'en-US';
-      document.getElementById('printDate').textContent = now.toLocaleDateString(locale, {
-        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
-
-      prepareMapForPrintSnapshot();
+      showWorkspacePanelsForPrint();
       try {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        syncPrintLogo();
+        renderDroneOperationSummary();
+        const now = new Date();
+        const locale = currentLang === 'tr' ? 'tr-TR' : 'en-US';
+        document.getElementById('printDate').textContent = now.toLocaleDateString(locale, {
+          year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        prepareMapForPrintSnapshot();
         await new Promise(resolve => setTimeout(resolve, 400));
         await waitForSatelliteTiles();
         await createMapPrintSnapshot();
       } catch (error) {
-        clearMapPrintSnapshot();
+        clearMapPrintSnapshot(true);
         console.warn('Harita baskı görüntüsü oluşturulamadı; canlı harita ile yazdırılıyor.', error);
       }
-      window.print();
+      try {
+        window.print();
+      } finally {
+        clearMapPrintSnapshot();
+      }
     }
 
     updateDroneModelOptions();
