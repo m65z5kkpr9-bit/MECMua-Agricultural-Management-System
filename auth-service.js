@@ -391,23 +391,31 @@
       if (!currentUser) throw new Error('Sign in to view support messages.');
       const { data, error } = await client
         .from('admin_messages')
-        .select('id,user_id,sender_role,message,is_read,created_at')
+        .select('id,user_id,sender_role,message,metadata,is_read,created_at')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: true })
         .limit(500);
       if (error) throw error;
       return data;
     },
-    async sendAdminMessage(message) {
+    async sendAdminMessage(message, metadata = null) {
       if (!currentUser) throw new Error('Sign in to message the admin team.');
+      if (metadata !== null && (
+        typeof metadata !== 'object' ||
+        Array.isArray(metadata) ||
+        JSON.stringify(metadata).length > 12000
+      )) {
+        throw new TypeError('Support message metadata must be a JSON object no larger than 12000 characters.');
+      }
       const { data, error } = await client
         .from('admin_messages')
         .insert({
           user_id: currentUser.id,
           sender_role: 'user',
-          message: validateMessage(message)
+          message: validateMessage(message),
+          metadata
         })
-        .select('id,user_id,sender_role,message,is_read,created_at')
+        .select('id,user_id,sender_role,message,metadata,is_read,created_at')
         .single();
       if (error) throw error;
       return data;
@@ -417,7 +425,7 @@
       const safeLimit = Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 1000) : 500;
       let query = client
         .from('admin_messages')
-        .select('id,user_id,sender_role,message,is_read,created_at')
+        .select('id,user_id,sender_role,message,metadata,is_read,created_at')
         .order('created_at', { ascending: true })
         .limit(safeLimit);
       if (userId) query = query.eq('user_id', userId);
@@ -435,9 +443,10 @@
         .insert({
           user_id: userId,
           sender_role: 'admin',
-          message: validateMessage(message)
+          message: validateMessage(message),
+          metadata: null
         })
-        .select('id,user_id,sender_role,message,is_read,created_at')
+        .select('id,user_id,sender_role,message,metadata,is_read,created_at')
         .single();
       if (error) throw error;
       return data;

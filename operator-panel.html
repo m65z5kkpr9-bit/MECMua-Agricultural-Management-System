@@ -301,6 +301,24 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   white-space: pre-wrap;
 }
 
+.operator-message-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.operator-message-context span {
+  max-width: 100%;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--mut);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
 .operator-message-workspace {
   display: grid;
   grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
@@ -420,12 +438,12 @@ button:disabled { opacity: .45; cursor: not-allowed; }
       <button type="button" id="operatorAdminRefresh" hidden>Yenile</button>
     </div>
     <p class="operator-admin-status" id="operatorAdminStatus" role="status" aria-live="polite">Yönetici oturumu kontrol ediliyor…</p>
-    <form class="operator-login-form" id="operatorLoginForm" hidden>
+    <form class="operator-login-form" id="operatorLoginForm" hidden novalidate>
       <label>Kullanıcı adı veya e-posta
-        <input id="operatorLoginIdentifier" type="text" autocomplete="username" required>
+        <input id="operatorLoginIdentifier" name="email" type="email" autocomplete="username" required>
       </label>
       <label>Şifre
-        <input id="operatorLoginPassword" type="password" autocomplete="current-password" required>
+        <input id="operatorLoginPassword" name="password" type="password" autocomplete="current-password" required>
       </label>
       <button type="submit" id="operatorLoginSubmit">Yönetici olarak giriş yap</button>
       <span class="operator-admin-status" id="operatorLoginStatus" role="status" aria-live="polite"></span>
@@ -566,6 +584,66 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     if (!threads.some(([userId]) => userId === activeUserId)) activeUserId = threads[0][0];
   }
 
+  function createMessageContext(metadata) {
+    if (!metadata || typeof metadata !== "object") return null;
+    const items = [];
+    const add = (text, title = "") => {
+      if (!text) return;
+      const badge = createTextBlock("span", "", text);
+      if (title) badge.title = title;
+      items.push(badge);
+    };
+
+    if (metadata.fieldName) {
+      add(`Tarla · ${metadata.fieldName}${metadata.regionName ? ` / ${metadata.regionName}` : ""}`);
+    }
+    const latitude = metadata.coordinates?.latitude;
+    const longitude = metadata.coordinates?.longitude;
+    if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+      add(`Konum · ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+    }
+    if (metadata.device && typeof metadata.device === "object") {
+      add(
+        `Cihaz · ${metadata.device.platform || "Bilinmiyor"} · ${metadata.device.viewport || "Ekran boyutu bilinmiyor"}`,
+        metadata.device.userAgent || ""
+      );
+      if (metadata.device.userAgent) {
+        add(`Tarayıcı · ${metadata.device.userAgent.slice(0, 100)}`, metadata.device.userAgent);
+      }
+    }
+    if (metadata.weather && typeof metadata.weather === "object") {
+      const { temperatureC, humidityPercent, windSpeedKmh } = metadata.weather;
+      const weather = [
+        Number.isFinite(temperatureC) ? `${temperatureC}°C` : null,
+        Number.isFinite(humidityPercent) ? `Nem ${humidityPercent}%` : null,
+        Number.isFinite(windSpeedKmh) ? `Rüzgâr ${windSpeedKmh} km/sa` : null
+      ].filter(Boolean);
+      if (weather.length) add(`Hava · ${weather.join(" · ")}`);
+    }
+
+    if (!items.length) return null;
+    const context = document.createElement("div");
+    context.className = "operator-message-context";
+    context.setAttribute("aria-label", "Mesaj bağlamı");
+    context.append(...items);
+    return context;
+  }
+
+  function createMessageArticle(message) {
+    const article = document.createElement("article");
+    article.className = "operator-message";
+    article.dataset.role = message.sender_role;
+    article.append(
+      createTextBlock("header", "", `${message.sender_role === "admin" ? "Yönetici" : "Kullanıcı"} · ${formatDate(message.created_at)}`),
+      createTextBlock("p", "", message.message)
+    );
+    if (message.sender_role === "user") {
+      const context = createMessageContext(message.metadata);
+      if (context) article.append(context);
+    }
+    return article;
+  }
+
   async function loadThread(userId) {
     activeUserId = userId;
     const thread = document.getElementById("operatorMessageThread");
@@ -580,14 +658,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
         : message);
       thread.replaceChildren();
       for (const message of messages) {
-        const article = document.createElement("article");
-        article.className = "operator-message";
-        article.dataset.role = message.sender_role;
-        article.append(
-          createTextBlock("header", "", `${message.sender_role === "admin" ? "Yönetici" : "Kullanıcı"} · ${formatDate(message.created_at)}`),
-          createTextBlock("p", "", message.message)
-        );
-        thread.append(article);
+        thread.append(createMessageArticle(message));
       }
       if (!messages.length) thread.append(createTextBlock("p", "operator-admin-status", "Bu kullanıcı için mesaj bulunamadı."));
       const { data: profiles, error } = await window.supabase
@@ -622,14 +693,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     replyForm.hidden = false;
     thread.replaceChildren();
     for (const message of messages) {
-      const article = document.createElement("article");
-      article.className = "operator-message";
-      article.dataset.role = message.sender_role;
-      article.append(
-        createTextBlock("header", "", `${message.sender_role === "admin" ? "Yönetici" : "Kullanıcı"} · ${formatDate(message.created_at)}`),
-        createTextBlock("p", "", message.message)
-      );
-      thread.append(article);
+      thread.append(createMessageArticle(message));
     }
   }
 
@@ -676,6 +740,10 @@ button:disabled { opacity: .45; cursor: not-allowed; }
     submit.disabled = true;
     setStatus(loginStatus, "");
     try {
+      if (!document.getElementById("operatorLoginIdentifier").value.trim() ||
+          !document.getElementById("operatorLoginPassword").value) {
+        throw new Error("Kullanıcı adı/e-posta ve şifre gereklidir.");
+      }
       await window.MECMuaAuth.signIn(
         document.getElementById("operatorLoginIdentifier").value,
         document.getElementById("operatorLoginPassword").value

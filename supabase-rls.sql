@@ -449,6 +449,9 @@ create table if not exists public.admin_messages (
   created_at timestamptz not null default now()
 );
 
+alter table public.admin_messages
+  add column if not exists metadata jsonb;
+
 alter table public.admin_messages enable row level security;
 grant select, insert, update on public.admin_messages to authenticated;
 
