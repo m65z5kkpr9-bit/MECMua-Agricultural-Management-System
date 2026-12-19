@@ -4,13 +4,39 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.js",
-    "cap:sync": "npm run build && cap sync ios"
+    "cap:sync": "npm run build && cap sync ios",
+    "desktop:dev": "npm run build && electron electron/main.js",
+    "desktop:mac": "npm run build && electron-builder --mac dmg"
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
-    "@capacitor/ios": "^7.0.0"
+    "@capacitor/ios": "^7.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.mecmua.desktop",
+    "productName": "MECMua",
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "electron/assets/icon.icns"
+    }
   }
 }

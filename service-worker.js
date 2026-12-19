@@ -1,9 +1,10 @@
-const CACHE_NAME = 'mecmua-shell-v3';
+const CACHE_NAME = 'mecmua-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './auth-service.js',
   './agronomy-data.js',
+  './offline-store.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -32,9 +33,15 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const isAppAsset = url.origin === self.location.origin;
+  const isTrustedVendor = [
+    'unpkg.com',
+    'cdnjs.cloudflare.com',
+    'cdn.jsdelivr.net'
+  ].includes(url.hostname);
+  if (!isAppAsset && !isTrustedVendor) return;
 
-  if (request.mode === 'navigate') {
+  if (isAppAsset && request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then(response => {
@@ -50,15 +57,20 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => {
-      const network = fetch(request).then(response => {
+    caches.match(request).then(async cached => {
+      try {
+        const response = await fetch(request);
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          caches.open(CACHE_NAME)
+            .then(cache => cache.put(request, copy))
+            .catch(error => console.error('Could not cache app asset:', error));
         }
         return response;
-      });
-      return cached || network;
+      } catch (error) {
+        if (cached) return cached;
+        throw error;
+      }
     })
   );
 });

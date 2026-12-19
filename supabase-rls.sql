@@ -518,3 +518,316 @@ create policy "Admins mark messages as read"
       where admin_users.user_id = (select auth.uid())
     )
   );
+
+create table if not exists public.field_diagnosis_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  field_id uuid references public.user_fields(id) on delete set null,
+  field_name text not null,
+  image_data_url text,
+  ai_diagnosis text not null,
+  severity text not null default 'unknown'
+    check (severity in ('low', 'moderate', 'high', 'unknown')),
+  notes text,
+  created_at timestamptz not null default now(),
+  constraint field_diagnosis_logs_field_name_limit check (length(field_name) between 1 and 200),
+  constraint field_diagnosis_logs_image_limit check (image_data_url is null or length(image_data_url) <= 1600000),
+  constraint field_diagnosis_logs_diagnosis_limit check (length(ai_diagnosis) between 1 and 20000),
+  constraint field_diagnosis_logs_notes_limit check (notes is null or length(notes) <= 2000)
+);
+
+alter table public.field_diagnosis_logs enable row level security;
+grant select, insert, update on public.field_diagnosis_logs to authenticated;
+
+create index if not exists field_diagnosis_logs_user_field_created_idx
+  on public.field_diagnosis_logs(user_id, field_id, created_at desc);
+
+drop policy if exists "Users read their own field diagnoses" on public.field_diagnosis_logs;
+create policy "Users read their own field diagnoses"
+  on public.field_diagnosis_logs
+  for select
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "Users add diagnoses to their fields" on public.field_diagnosis_logs;
+create policy "Users add diagnoses to their fields"
+  on public.field_diagnosis_logs
+  for insert
+  to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and (
+      field_id is null
+      or exists (
+        select 1
+        from public.user_fields
+        where user_fields.id = field_diagnosis_logs.field_id
+          and user_fields.user_id = (select auth.uid())
+      )
+    )
+  );
+
+drop policy if exists "Users update their own field diagnoses" on public.field_diagnosis_logs;
+create policy "Users update their own field diagnoses"
+  on public.field_diagnosis_logs
+  for update
+  to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and (
+      field_id is null
+      or exists (
+        select 1
+        from public.user_fields
+        where user_fields.id = field_diagnosis_logs.field_id
+          and user_fields.user_id = (select auth.uid())
+      )
+    )
+  );
+
+create table if not exists public.field_finances (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  field_id uuid not null references public.user_fields(id) on delete cascade,
+  field_name text not null,
+  entry_type text not null check (entry_type in ('expense', 'income')),
+  category text not null check (category in ('gübre', 'ilaç', 'mazot', 'sulama', 'işçilik', 'hasat', 'diğer')),
+  amount numeric(14,2) not null check (amount > 0),
+  area_dekar numeric(12,3) not null check (area_dekar > 0),
+  note text,
+  entry_date date not null default current_date,
+  created_at timestamptz not null default now(),
+  constraint field_finances_field_name_limit check (length(field_name) between 1 and 200),
+  constraint field_finances_note_limit check (note is null or length(note) <= 1000)
+);
+
+alter table public.field_finances enable row level security;
+grant select, insert, update, delete on public.field_finances to authenticated;
+
+create index if not exists field_finances_user_field_date_idx
+  on public.field_finances(user_id, field_id, entry_date desc);
+
+drop policy if exists "Users manage finances for their assigned fields" on public.field_finances;
+create policy "Users manage finances for their assigned fields"
+  on public.field_finances
+  for all
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_finances.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_finances.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  );
+
+create table if not exists public.field_alerts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  field_id uuid not null references public.user_fields(id) on delete cascade,
+  alert_type text not null check (alert_type in ('frost', 'wind', 'moisture')),
+  severity text not null check (severity in ('warning', 'critical')),
+  message text not null,
+  is_read boolean not null default false,
+  alert_date date not null default current_date,
+  created_at timestamptz not null default now(),
+  constraint field_alerts_message_limit check (length(message) between 1 and 1000),
+  constraint field_alerts_daily_unique unique (user_id, field_id, alert_type, alert_date)
+);
+
+alter table public.field_alerts enable row level security;
+grant select, insert, update on public.field_alerts to authenticated;
+
+create index if not exists field_alerts_user_created_idx
+  on public.field_alerts(user_id, created_at desc);
+
+drop policy if exists "Users manage alerts for their assigned fields" on public.field_alerts;
+create policy "Users manage alerts for their assigned fields"
+  on public.field_alerts
+  for all
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_alerts.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_alerts.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  );
+
+create table if not exists public.field_telemetry_history (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  field_id uuid not null references public.user_fields(id) on delete cascade,
+  field_name text not null,
+  ndvi double precision,
+  soil_moisture double precision,
+  temperature double precision,
+  wind_speed double precision,
+  recorded_at timestamptz not null default now(),
+  sample_date date not null default current_date,
+  constraint field_telemetry_history_field_name_limit check (length(field_name) between 1 and 200),
+  constraint field_telemetry_history_ndvi_range check (ndvi is null or ndvi between -1 and 1),
+  constraint field_telemetry_history_moisture_range check (soil_moisture is null or soil_moisture between 0 and 100),
+  constraint field_telemetry_history_unique_day unique (user_id, field_id, sample_date)
+);
+
+alter table public.field_telemetry_history enable row level security;
+grant select, insert, update on public.field_telemetry_history to authenticated;
+
+create index if not exists field_telemetry_history_user_field_date_idx
+  on public.field_telemetry_history(user_id, field_id, recorded_at desc);
+
+drop policy if exists "Users manage telemetry for their assigned fields" on public.field_telemetry_history;
+create policy "Users manage telemetry for their assigned fields"
+  on public.field_telemetry_history
+  for all
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_telemetry_history.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  )
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.user_fields
+      where user_fields.id = field_telemetry_history.field_id
+        and user_fields.user_id = (select auth.uid())
+    )
+  );
+
+create table if not exists public.agronomy_knowledge (
+  id uuid primary key default gen_random_uuid(),
+  region text not null default 'all',
+  crop text not null default 'all',
+  topic text not null,
+  content text not null,
+  source text not null,
+  search_vector tsvector generated always as (
+    to_tsvector('simple', coalesce(region, '') || ' ' || coalesce(crop, '') || ' ' ||
+      coalesce(topic, '') || ' ' || coalesce(content, ''))
+  ) stored,
+  created_at timestamptz not null default now(),
+  constraint agronomy_knowledge_topic_source_unique unique (region, crop, topic, source),
+  constraint agronomy_knowledge_content_limit check (length(content) between 1 and 10000)
+);
+
+alter table public.agronomy_knowledge
+  add column if not exists search_vector tsvector generated always as (
+    to_tsvector('simple', coalesce(region, '') || ' ' || coalesce(crop, '') || ' ' ||
+      coalesce(topic, '') || ' ' || coalesce(content, ''))
+  ) stored;
+alter table public.agronomy_knowledge enable row level security;
+grant select on public.agronomy_knowledge to authenticated;
+
+create index if not exists agronomy_knowledge_search_vector_idx
+  on public.agronomy_knowledge using gin(search_vector);
+create index if not exists agronomy_knowledge_region_crop_idx
+  on public.agronomy_knowledge(region, crop);
+
+drop policy if exists "Authenticated users can read agronomy knowledge" on public.agronomy_knowledge;
+create policy "Authenticated users can read agronomy knowledge"
+  on public.agronomy_knowledge
+  for select
+  to authenticated
+  using (true);
+
+insert into public.agronomy_knowledge (region, crop, topic, content, source)
+values
+  (
+    'all', 'buğday', 'Gübreleme ve toprak analizi',
+    'Buğdayda gübreleme planı toprak analizi, önceki ürün, hedef verim ve yerel önerilere göre hazırlanmalıdır. Azot uygulamalarını gelişme dönemlerine bölmek kayıpları azaltabilir. Toprak analizi olmadan kesin doz önermeyin; gübre etiketi ve yerel ziraat uzmanı tavsiyesine uyun.',
+    'MECMua temel agronomi notu'
+  ),
+  (
+    'all', 'all', 'İlaçlama ve rüzgâr güvenliği',
+    'Bitki koruma uygulamasından önce ürün etiketi, hedef zararlı/hastalık, rüzgâr, yağış ve sıcaklık koşullarını kontrol edin. Rüzgâr 20 km/saat veya üzerindeyse sürüklenme riski nedeniyle uygulamayı erteleyin. Etken madde veya doz tahmin etmeyin; ruhsatlı ürün etiketi ve yerel uzman yönlendirmesi esas alınmalıdır.',
+    'MECMua temel agronomi notu'
+  ),
+  (
+    'all', 'all', 'Sulama ve toprak nemi',
+    'Sulama kararını tek bir yüzey nem ölçümüne göre vermeyin; kök bölgesi, ürün gelişme dönemi, yağış beklentisi ve toprak bünyesini birlikte değerlendirin. Düşük nem ölçümünü doğrulayın, tarla gözlemi ve yerel sulama planı ile karşılaştırın; su kısıtında önceliği kritik gelişme dönemlerine verin.',
+    'MECMua temel agronomi notu'
+  ),
+  (
+    'icanadolu', 'buğday', 'İç Anadolu kuraklık takibi',
+    'İç Anadolu buğday alanlarında yağış açığı ve yüksek buharlaşma dönemlerinde toprak nemini düzenli izleyin. Sulama planını yerel su hakkı, toprak bünyesi ve gelişme dönemine göre ayarlayın; yalnızca bölge adına bakarak sulama miktarı belirlemeyin.',
+    'MECMua bölgesel saha notu'
+  ),
+  (
+    'ege', 'zeytin', 'Ege zeytin su yönetimi',
+    'Ege zeytinliklerinde su yönetimini toprak nemi, ağaç gelişimi ve mevsimsel yağışa göre planlayın. Uzun sıcak ve kurak dönemlerde düzenli saha kontrolü yapın; sulama miktarı ve aralığını toprak analizi ile yerel uzman önerisine göre belirleyin.',
+    'MECMua bölgesel saha notu'
+  )
+on conflict (region, crop, topic, source) do nothing;
+
+create or replace function public.match_agronomy_knowledge(
+  p_query text,
+  p_region text default null,
+  p_crop text default null,
+  p_limit integer default 4
+)
+returns table (
+  id uuid,
+  region text,
+  crop text,
+  topic text,
+  content text,
+  source text
+)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  with search_terms as (
+    select plainto_tsquery('simple', left(coalesce(p_query, ''), 1200)) as query
+  )
+  select
+    knowledge.id,
+    knowledge.region,
+    knowledge.crop,
+    knowledge.topic,
+    knowledge.content,
+    knowledge.source
+  from public.agronomy_knowledge as knowledge
+  cross join search_terms
+  where (lower(knowledge.region) = lower(coalesce(nullif(p_region, ''), 'all')) or knowledge.region = 'all')
+    and (lower(knowledge.crop) = lower(coalesce(nullif(p_crop, ''), 'all')) or knowledge.crop = 'all')
+  order by
+    ts_rank(knowledge.search_vector, search_terms.query) desc,
+    (lower(knowledge.region) = lower(coalesce(nullif(p_region, ''), 'all'))) desc,
+    (lower(knowledge.crop) = lower(coalesce(nullif(p_crop, ''), 'all'))) desc,
+    knowledge.created_at desc
+  limit greatest(1, least(coalesce(p_limit, 4), 8))
+$$;
+
+revoke all on function public.match_agronomy_knowledge(text, text, text, integer) from public, anon;
+grant execute on function public.match_agronomy_knowledge(text, text, text, integer) to authenticated;

@@ -2923,6 +2923,252 @@
       font: inherit;
       resize: vertical;
     }
+
+    .ai-question-form,
+    .finance-entry-form {
+      display: grid;
+      gap: 9px;
+    }
+
+    .ai-question-form textarea {
+      width: 100%;
+      min-height: 96px;
+      padding: 12px;
+      border: 1px solid var(--border-input);
+      border-radius: 10px;
+      background: var(--surface-card);
+      color: var(--ink-dark);
+      font: inherit;
+      resize: vertical;
+    }
+
+    .ai-question-actions,
+    .telemetry-section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ai-question-actions > button,
+    .voice-question-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .voice-question-button svg,
+    .ai-question-actions svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .voice-question-button.is-listening {
+      border-color: #10b981;
+      color: #0b2418;
+      animation: mecmua-ai-pulse 1.1s ease-in-out infinite;
+    }
+
+    .finance-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .finance-summary-grid article,
+    .field-alert-item,
+    .diagnosis-entry,
+    .telemetry-history-item,
+    .finance-entry {
+      padding: 14px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+
+    .finance-summary-grid article span,
+    .finance-summary-grid article strong {
+      display: block;
+    }
+
+    .finance-summary-grid article span {
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .finance-summary-grid article strong {
+      margin-top: 6px;
+      color: var(--ink-dark);
+      font-size: 19px;
+    }
+
+    .finance-entry-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .finance-entry-form label,
+    .finance-entry-form button {
+      grid-column: 1 / -1;
+    }
+
+    .finance-entry-list,
+    .field-alert-list,
+    .diagnosis-timeline-list,
+    .telemetry-history-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .finance-entry,
+    .telemetry-history-item,
+    .field-alert-item,
+    .diagnosis-entry {
+      overflow-wrap: anywhere;
+    }
+
+    .finance-entry header,
+    .diagnosis-entry header,
+    .telemetry-history-item header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .finance-entry[data-type="income"] strong {
+      color: #047857;
+    }
+
+    .finance-entry[data-type="expense"] strong {
+      color: #9a3412;
+    }
+
+    .field-alert-item[data-severity="critical"] {
+      border-color: #dc6b4c;
+      background: #fff3ec;
+    }
+
+    .field-alert-item[data-severity="warning"] {
+      border-color: #d4af37;
+      background: #fcf8e9;
+    }
+
+    .field-alert-item p,
+    .diagnosis-entry p,
+    .telemetry-history-item p,
+    .finance-entry p {
+      margin: 5px 0 0;
+      white-space: pre-wrap;
+    }
+
+    .diagnosis-comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .diagnosis-comparison article {
+      padding: 13px;
+      border: 1px solid var(--border-sketch);
+      border-radius: 12px;
+    }
+
+    .diagnosis-comparison article img,
+    .diagnosis-entry img {
+      display: block;
+      width: min(100%, 220px);
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 9px;
+      margin: 8px 0;
+    }
+
+    .telemetry-chart {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 140px;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+
+    .telemetry-chart figure {
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      align-items: center;
+      min-width: 0;
+      gap: 6px;
+      margin: 0;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .telemetry-chart svg {
+      width: min(100%, 130px);
+      height: 96px;
+      overflow: visible;
+    }
+
+    .offline-sync-banner {
+      position: fixed;
+      z-index: 1200;
+      right: 16px;
+      bottom: 16px;
+      max-width: min(420px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border: 1px solid #d4af37;
+      border-radius: 12px;
+      background: #2b1e16;
+      color: #f4efe6;
+      box-shadow: 0 8px 28px #0003;
+      font-size: 13px;
+    }
+
+    .offline-sync-banner[hidden] {
+      display: none;
+    }
+
+    .telemetry-panel-status {
+      margin: 10px 0 0;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .ai-question-actions,
+      .telemetry-section-heading {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .finance-entry-form {
+        grid-template-columns: 1fr;
+      }
+
+      .diagnosis-comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .offline-sync-banner {
+        right: 12px;
+        bottom: calc(76px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .voice-question-button.is-listening {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body class="auth-pending">
@@ -3647,6 +3893,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="agronomy-data.js"></script>
+  <script src="offline-store.js"></script>
   <script src="auth-service.js"></script>
   <script>
     const mecmuaIconTemplates = Object.freeze({
@@ -3773,6 +4020,10 @@
           <svg data-mecmua-icon="ai"></svg>
           <span data-tr="MECMuAİ" data-en="MECMuAİ">MECMuAİ</span>
         </button>
+        <button type="button" class="workspace-tab" id="workspaceTabFinance" role="tab" aria-controls="workspacePanelFinance" aria-selected="false" tabindex="-1" data-workspace-tab="finance">
+          <svg data-mecmua-icon="leaf"></svg>
+          <span data-tr="Finans" data-en="Finance">Finans</span>
+        </button>
         <button type="button" class="workspace-tab" id="workspaceTabSettings" role="tab" aria-controls="workspacePanelSettings" aria-selected="false" tabindex="-1" data-workspace-tab="settings">
           <svg data-mecmua-icon="sync"></svg>
           <span data-tr="Ayarlar" data-en="Settings">Ayarlar</span>
@@ -3785,6 +4036,12 @@
       navigationBackdrop.setAttribute('aria-label', 'Menüyü kapat');
       navigation.querySelector('#workspaceNavLogo').src = document.getElementById('brandLogo').src;
       main.before(navigationBackdrop, navigation);
+      const offlineBanner = document.createElement('div');
+      offlineBanner.id = 'offlineSyncBanner';
+      offlineBanner.className = 'offline-sync-banner no-print';
+      offlineBanner.setAttribute('role', 'status');
+      offlineBanner.hidden = true;
+      document.body.append(offlineBanner);
 
       const logoToggle = document.getElementById('logoBox');
       const topbar = document.querySelector('.topbar');
@@ -3838,7 +4095,7 @@
         }
       });
 
-      const panelNames = ['map', 'telemetry', 'ai', 'settings'];
+      const panelNames = ['map', 'telemetry', 'ai', 'finance', 'settings'];
       const panels = Object.fromEntries(panelNames.map(name => {
         const panel = document.createElement('section');
         panel.id = `workspacePanel${name[0].toUpperCase()}${name.slice(1)}`;
@@ -3887,10 +4144,94 @@
         <p class="section-sub" data-tr="Kamerayı açın veya saha fotoğrafını seçip Gemini ile analiz edin." data-en="Open the camera or choose a field photo to analyze with Gemini.">Kamerayı açın veya saha fotoğrafını seçip Gemini ile analiz edin.</p>
       `;
 
+      const questionCard = document.createElement('section');
+      questionCard.className = 'card card-padded ai-question-card';
+      questionCard.innerHTML = `
+        <h2 class="section-title" data-tr="Çiftçi Modu · MECMuAİ'ye Sor" data-en="Farmer Mode · Ask MECMuAİ">Çiftçi Modu · MECMuAİ'ye Sor</h2>
+        <p class="section-sub" data-tr="Tarlanıza ve güncel ölçümlere göre yanıt alın. Mikrofonla Türkçe sorun." data-en="Ask in Turkish by voice and get answers based on your field and current readings.">Tarlanıza ve güncel ölçümlere göre yanıt alın. Mikrofonla Türkçe sorun.</p>
+        <form id="aiQuestionForm" class="ai-question-form">
+          <label for="aiQuestionInput" data-tr="Sorunuz" data-en="Your question">Sorunuz</label>
+          <textarea id="aiQuestionInput" maxlength="4000" required placeholder="Örneğin: Bu hafta sulama yapmalı mıyım?"></textarea>
+          <div class="ai-question-actions">
+            <button type="button" class="btn-auth-secondary voice-question-button" id="aiQuestionMic" aria-label="Türkçe sesli soru">
+              <svg data-mecmua-icon="wind"></svg><span data-tr="Sesli sor" data-en="Ask by voice">Sesli sor</span>
+            </button>
+            <button type="submit" class="btn-coordinate" id="aiQuestionSubmit"><svg data-mecmua-icon="ai"></svg><span data-tr="MECMuAİ'ye sor" data-en="Ask MECMuAİ">MECMuAİ'ye sor</span></button>
+          </div>
+        </form>
+        <p class="ai-analysis-status" id="aiQuestionStatus" role="status" aria-live="polite"></p>
+        <div class="ai-analysis-output hidden" id="aiQuestionResult"><strong class="ai-analysis-title">MECMuAİ</strong><p id="aiQuestionText"></p></div>
+      `;
+
+      const diagnosisSection = document.createElement('section');
+      diagnosisSection.className = 'card card-padded diagnosis-timeline';
+      diagnosisSection.innerHTML = `
+        <h2 class="section-title" data-tr="Teşhis Zaman Çizelgesi" data-en="Diagnosis timeline">Teşhis Zaman Çizelgesi</h2>
+        <p class="section-sub" data-tr="Fotoğraf analizleri seçili tarlaya göre saklanır ve önceki durumla karşılaştırılır." data-en="Photo analyses are saved for the selected field and compared with previous findings.">Fotoğraf analizleri seçili tarlaya göre saklanır ve önceki durumla karşılaştırılır.</p>
+        <p class="telemetry-panel-status" id="diagnosisTimelineStatus" role="status" aria-live="polite"></p>
+        <div class="diagnosis-comparison" id="diagnosisComparison"></div>
+        <div class="diagnosis-timeline-list" id="diagnosisTimelineList"></div>
+      `;
+
+      const alertSection = document.createElement('section');
+      alertSection.className = 'card card-padded field-alerts-card';
+      alertSection.innerHTML = `
+        <div class="telemetry-section-heading">
+          <div><h2 class="section-title" data-tr="Saha Uyarıları" data-en="Field alerts">Saha Uyarıları</h2>
+          <p class="section-sub" data-tr="Don, kuvvetli rüzgâr ve kritik toprak nemi eşiklerini izler." data-en="Monitors frost, high wind and critical soil moisture thresholds.">Don, kuvvetli rüzgâr ve kritik toprak nemi eşiklerini izler.</p></div>
+          <button type="button" class="btn-auth-secondary" id="enableFieldNotifications" data-tr="Bildirimleri aç" data-en="Enable notifications">Bildirimleri aç</button>
+        </div>
+        <div class="field-alert-list" id="fieldAlertList" aria-live="polite"></div>
+      `;
+
+      const historySection = document.createElement('section');
+      historySection.className = 'card card-padded telemetry-history-card';
+      historySection.innerHTML = `
+        <h2 class="section-title" data-tr="Geçmiş & Karşılaştırma" data-en="History & comparison">Geçmiş & Karşılaştırma</h2>
+        <p class="section-sub" data-tr="Günlük NDVI, toprak nemi, sıcaklık ve rüzgâr ölçümlerini karşılaştırın." data-en="Compare daily NDVI, soil moisture, temperature and wind readings.">Günlük NDVI, toprak nemi, sıcaklık ve rüzgâr ölçümlerini karşılaştırın.</p>
+        <div class="telemetry-chart" id="telemetryHistoryChart" role="img" aria-label="Telemetri geçmişi grafiği"></div>
+        <div class="telemetry-history-list" id="telemetryHistoryList"></div>
+        <p class="telemetry-panel-status" id="telemetryHistoryStatus" role="status" aria-live="polite"></p>
+      `;
+
+      const financeSection = document.createElement('section');
+      financeSection.className = 'card card-padded finance-workspace';
+      financeSection.innerHTML = `
+        <h2 class="section-title" data-tr="Hasat, Maliyet & Kâr/Zarar" data-en="Harvest, costs & profit/loss">Hasat, Maliyet & Kâr/Zarar</h2>
+        <p class="section-sub" data-tr="Gelir ve giderlerinizi seçili tarla bazında takip edin." data-en="Track income and expenses for the selected field.">Gelir ve giderlerinizi seçili tarla bazında takip edin.</p>
+        <div class="finance-summary-grid">
+          <article><span data-tr="Toplam Gider" data-en="Total expenses">Toplam Gider</span><strong id="financeTotalExpense">₺0</strong></article>
+          <article><span data-tr="Toplam Gelir" data-en="Total income">Toplam Gelir</span><strong id="financeTotalIncome">₺0</strong></article>
+          <article><span data-tr="Net Kâr/Zarar" data-en="Net profit/loss">Net Kâr/Zarar</span><strong id="financeNetTotal">₺0</strong></article>
+          <article><span data-tr="Dekar başına maliyet" data-en="Cost per decare">Dekar başına maliyet</span><strong id="financeCostPerDecare">₺0</strong></article>
+          <article><span data-tr="Dekar başına kâr/zarar" data-en="Profit/loss per decare">Dekar başına kâr/zarar</span><strong id="financePerDecare">₺0</strong></article>
+        </div>
+        <form id="financeEntryForm" class="finance-entry-form">
+          <label for="financeEntryType" data-tr="Kayıt türü" data-en="Entry type">Kayıt türü</label>
+          <select class="form-control" id="financeEntryType" required><option value="expense">Gider</option><option value="income">Gelir</option></select>
+          <label for="financeCategory" data-tr="Kategori" data-en="Category">Kategori</label>
+          <select class="form-control" id="financeCategory" required>
+            <option value="gübre">Gübre</option><option value="ilaç">İlaç</option><option value="mazot">Mazot</option><option value="sulama">Sulama</option><option value="işçilik">İşçilik</option><option value="hasat">Hasat</option><option value="diğer">Diğer</option>
+          </select>
+          <label for="financeAmount" data-tr="Tutar (₺)" data-en="Amount (₺)">Tutar (₺)</label>
+          <input class="form-control" id="financeAmount" type="number" min="0.01" step="0.01" required>
+          <label for="financeArea" data-tr="Alan (dekar)" data-en="Area (decare)">Alan (dekar)</label>
+          <input class="form-control" id="financeArea" type="number" min="0.001" step="0.001" required>
+          <label for="financeDate" data-tr="Tarih" data-en="Date">Tarih</label>
+          <input class="form-control" id="financeDate" type="date" required>
+          <label for="financeNote" data-tr="Not" data-en="Note">Not</label>
+          <input class="form-control" id="financeNote" type="text" maxlength="1000">
+          <button class="btn-coordinate" type="submit" id="financeSaveButton" data-tr="Kaydı ekle" data-en="Add entry">Kaydı ekle</button>
+        </form>
+        <p class="telemetry-panel-status" id="financeStatus" role="status" aria-live="polite"></p>
+        <div class="finance-entry-list" id="financeEntryList"></div>
+      `;
+
       panels.map.append(mapCard);
-      panels.telemetry.append(statsGrid, profileCard, automationGrid, rotationSection);
-      panels.ai.append(aiNoteBox, photoEntry);
+      panels.telemetry.append(statsGrid, profileCard, alertSection, historySection, automationGrid, rotationSection);
+      panels.ai.append(aiNoteBox, questionCard, photoEntry, diagnosisSection);
       photoEntry.append(cameraButton);
+      panels.finance.append(financeSection);
       panels.settings.append(settingsCard, adminPanel);
       settingsCard.querySelector('#workspaceAccountControls').append(syncBadge, authControls);
       mapProfileGrid.remove();
@@ -4020,6 +4361,20 @@
         }
       }, 15000);
       window.refreshMecmuaSupportMessages = refreshSupportMessages;
+
+      document.getElementById('aiQuestionForm').addEventListener('submit', submitAiQuestion);
+      document.getElementById('aiQuestionMic').addEventListener('click', startAiVoiceInput);
+      document.getElementById('financeEntryForm').addEventListener('submit', saveFinanceEntry);
+      document.getElementById('enableFieldNotifications').addEventListener('click', requestFieldNotifications);
+      window.addEventListener('mecmua-auth-state', () => refreshAdvancedWorkspace());
+      document.getElementById('financeDate').value = new Date().toISOString().slice(0, 10);
+      window.addEventListener('mecmua-field-selected', () => {
+        const area = fieldAreaInDecares();
+        if (area) document.getElementById('financeArea').value = String(area);
+        refreshAdvancedWorkspace();
+      });
+      window.addEventListener('mecmua-offline-queue-change', updateOfflineQueueBadge);
+      window.refreshAdvancedWorkspace = refreshAdvancedWorkspace;
 
       const tabs = Array.from(navigation.querySelectorAll('[data-workspace-tab]'));
       const tabPanels = Array.from(main.querySelectorAll('[data-workspace-panel]'));
@@ -6241,6 +6596,20 @@
       renderDataPanels();
       evaluateAndRenderRules();
 
+      const liveSnapshotKey = `live-data:${window.MECMuaAuth?.user?.id || 'guest'}:${activeAssignedField?.id || regionKey}`;
+      if (!navigator.onLine) {
+        const snapshot = await window.MECMuaOfflineStore?.getSnapshot(liveSnapshotKey);
+        if (snapshot) {
+          latestAgronomyData = { ...latestAgronomyData, ...snapshot, loading: false };
+          latestLiveMetrics = { ...latestLiveMetrics, ...(snapshot.metrics || {}) };
+        }
+        renderLiveDiagnostics();
+        renderDataPanels();
+        evaluateAndRenderRules();
+        await recordAndRenderFieldSignals();
+        return;
+      }
+
       const requests = [
         { key: 'forecast', load: () => MECMuaAgriData.fetchForecast(lat, lon) },
         { key: 'climate', load: () => MECMuaAgriData.fetchHistoricalClimate(lat, lon) },
@@ -6290,6 +6659,38 @@
           climate: latestAgronomyData.climate,
           soil: latestAgronomyData.soil
         });
+      }
+
+      if (requestId === locationRequestId) {
+        const snapshot = {
+          forecast: latestAgronomyData.forecast,
+          climate: latestAgronomyData.climate,
+          soil: latestAgronomyData.soil,
+          metrics: { ...latestLiveMetrics }
+        };
+        try {
+          await window.MECMuaOfflineStore?.putSnapshot(liveSnapshotKey, snapshot);
+        } catch (error) {
+          console.error('Could not cache live field telemetry:', error);
+        }
+
+        if (activeAssignedField?.id && window.MECMuaAuth?.user) {
+          const sample = {
+            field_id: activeAssignedField.id,
+            field_name: activeAssignedField.field_name,
+            ndvi: Number.isFinite(latestNdvi?.value) ? latestNdvi.value : null,
+            soil_moisture: Number.isFinite(latestLiveMetrics.moisture) ? latestLiveMetrics.moisture : null,
+            temperature: Number.isFinite(latestLiveMetrics.temp) ? latestLiveMetrics.temp : null,
+            wind_speed: Number.isFinite(latestLiveMetrics.wind) ? latestLiveMetrics.wind : null
+          };
+          try {
+            await window.MECMuaAuth.recordFieldTelemetry(sample);
+          } catch (error) {
+            console.error('Could not save field telemetry history:', error);
+          }
+          await refreshTelemetryHistory();
+        }
+        await recordAndRenderFieldSignals();
       }
     }
 
@@ -6650,6 +7051,7 @@
       setMagicSelectionActive(false);
       if (!preserveSavedAnalysis) {
         activeAssignedField = null;
+        window.dispatchEvent(new CustomEvent('mecmua-field-selected'));
         if (savedFieldMarker) {
           map.removeLayer(savedFieldMarker);
           savedFieldMarker = null;
@@ -7148,6 +7550,16 @@
         if (window.MECMuaAuth.user?.id !== user.id) return;
         assignedFields = fields;
         assignedFieldsLoaded = true;
+        let savedFieldId = null;
+        try {
+          savedFieldId = localStorage.getItem(`mecmua-active-field:${user.id}`);
+        } catch (error) {
+          console.warn('Could not restore the last selected field:', error);
+        }
+        const savedField = fields.find(field => field.id === savedFieldId);
+        if (savedField && activeAssignedField?.id !== savedField.id) {
+          await loadAssignedField(savedField);
+        }
       } catch (error) {
         if (window.MECMuaAuth.user?.id !== user.id) return;
         assignedFieldsError = error.message || String(error);
@@ -7650,17 +8062,13 @@
     async function refreshFieldLogs() {
       if (!activeAssignedField?.id || !window.MECMuaAuth?.user) return;
       const t = uiTranslations[currentLang].fieldLog;
-      if (!navigator.onLine) {
-        fieldLogEntries = [];
-        fieldLogLoading = false;
-        document.getElementById('fieldLogStatus').textContent = t.offline;
-        renderFieldLogList();
-        return;
-      }
       fieldLogLoading = true;
       renderFieldLogList();
       try {
         fieldLogEntries = await window.MECMuaAuth.listFieldLogs(activeAssignedField.id);
+        document.getElementById('fieldLogStatus').textContent = !navigator.onLine
+          ? (currentLang === 'tr' ? 'Çevrimdışı kayıtlar ve önbellek gösteriliyor.' : 'Showing offline entries and cached records.')
+          : '';
       } catch (error) {
         console.error('Could not load field logs:', error);
         document.getElementById('fieldLogStatus').textContent =
@@ -7695,6 +8103,9 @@
         const details = document.createElement('div');
         const type = document.createElement('strong');
         type.textContent = t.operations[entry.operation_type] || entry.operation_type;
+        if (entry.queued) {
+          type.textContent += currentLang === 'tr' ? ' · Senkronizasyon bekliyor' : ' · Awaiting sync';
+        }
         const date = document.createElement('small');
         date.textContent = formatFieldLogDate(entry.log_date);
         details.append(type, document.createElement('br'), date);
@@ -7746,12 +8157,12 @@
     async function saveFieldLog(event) {
       event.preventDefault();
       const t = uiTranslations[currentLang].fieldLog;
-      if (!navigator.onLine) {
+      if (!activeAssignedField?.id || !window.MECMuaAuth?.user) return;
+      const logId = document.getElementById('fieldLogId').value;
+      if (logId && !navigator.onLine) {
         document.getElementById('fieldLogStatus').textContent = t.offline;
         return;
       }
-      if (!activeAssignedField?.id || !window.MECMuaAuth?.user) return;
-      const logId = document.getElementById('fieldLogId').value;
       const amountValue = document.getElementById('fieldLogAmount').value;
       const payload = {
         operation_type: document.getElementById('fieldLogType').value,
@@ -7768,7 +8179,9 @@
           document.getElementById('fieldLogStatus').textContent = t.updated;
         } else {
           await window.MECMuaAuth.createFieldLog(activeAssignedField.id, payload);
-          document.getElementById('fieldLogStatus').textContent = t.saved;
+          document.getElementById('fieldLogStatus').textContent = navigator.onLine
+            ? t.saved
+            : (currentLang === 'tr' ? 'Çevrimdışı kaydedildi · Senkronizasyon bekliyor' : 'Saved offline · Waiting to sync');
         }
         cancelFieldLogEdit();
         await refreshFieldLogs();
@@ -8203,6 +8616,646 @@
       status.append(document.createTextNode(message));
     }
 
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat(currentLang === 'tr' ? 'tr-TR' : 'en-US', {
+        style: 'currency',
+        currency: 'TRY',
+        maximumFractionDigits: 2
+      }).format(Number(amount) || 0);
+    }
+
+    function fieldAreaInDecares() {
+      const measurement = activeAssignedField?.geojson_data
+        ? parcelMeasurement(activeAssignedField.geojson_data)
+        : null;
+      const area = measurement?.areaDecares ??
+        Number(activeAssignedField?.geojson_data?.properties?.area_decare);
+      return Number.isFinite(area) && area > 0 ? area : null;
+    }
+
+    async function refreshAdvancedWorkspace() {
+      updateOfflineQueueBadge();
+      if (!window.MECMuaAuth?.user || !activeAssignedField?.id) {
+        document.getElementById('financeStatus').textContent = currentLang === 'tr'
+          ? 'Finans, teşhis ve geçmiş kayıtları için bir tarla seçin.'
+          : 'Select a field to view finance, diagnosis and history records.';
+        document.getElementById('diagnosisTimelineStatus').textContent = '';
+        document.getElementById('telemetryHistoryStatus').textContent = '';
+        document.getElementById('fieldAlertList').textContent = currentLang === 'tr'
+          ? 'Uyarılar seçili tarla için gösterilir.'
+          : 'Alerts are shown for the selected field.';
+        return;
+      }
+
+      await Promise.all([
+        refreshFieldFinances(),
+        refreshDiagnosisTimeline(),
+        refreshTelemetryHistory(),
+        refreshFieldAlerts()
+      ]);
+    }
+
+    async function refreshFieldFinances() {
+      const status = document.getElementById('financeStatus');
+      try {
+        const entries = await window.MECMuaAuth.listFieldFinances(activeAssignedField.id);
+        renderFinanceEntries(entries);
+        status.textContent = !navigator.onLine
+          ? (currentLang === 'tr' ? 'Çevrimdışı önbellek ve bekleyen kayıtlar gösteriliyor.' : 'Showing cached and queued records.')
+          : '';
+      } catch (error) {
+        console.error('Could not load field finance records:', error);
+        status.textContent = error.message || String(error);
+      }
+    }
+
+    function renderFinanceEntries(entries) {
+      const expense = entries
+        .filter(entry => entry.entry_type === 'expense')
+        .reduce((sum, entry) => sum + Number(entry.amount), 0);
+      const income = entries
+        .filter(entry => entry.entry_type === 'income')
+        .reduce((sum, entry) => sum + Number(entry.amount), 0);
+      const area = fieldAreaInDecares() ||
+        entries.reduce((largest, entry) => Math.max(largest, Number(entry.area_dekar) || 0), 0);
+      const net = income - expense;
+      document.getElementById('financeTotalExpense').textContent = formatCurrency(expense);
+      document.getElementById('financeTotalIncome').textContent = formatCurrency(income);
+      document.getElementById('financeNetTotal').textContent = formatCurrency(net);
+      document.getElementById('financeCostPerDecare').textContent =
+        area > 0 ? formatCurrency(expense / area) : '—';
+      document.getElementById('financePerDecare').textContent =
+        area > 0 ? formatCurrency(net / area) : '—';
+
+      const list = document.getElementById('financeEntryList');
+      list.replaceChildren();
+      if (!entries.length) {
+        list.textContent = currentLang === 'tr' ? 'Bu tarlada finans kaydı yok.' : 'No finance records for this field.';
+        return;
+      }
+
+      for (const entry of entries) {
+        const card = document.createElement('article');
+        card.className = 'finance-entry';
+        card.dataset.type = entry.entry_type;
+        const header = document.createElement('header');
+        const category = document.createElement('strong');
+        category.textContent = `${entry.category} · ${entry.entry_type === 'income' ? 'Gelir' : 'Gider'}`;
+        if (entry.queued) category.textContent += currentLang === 'tr' ? ' · Bekliyor' : ' · Queued';
+        const amount = document.createElement('strong');
+        amount.textContent = formatCurrency(entry.amount);
+        header.append(category, amount);
+        const meta = document.createElement('small');
+        meta.textContent = `${entry.entry_date} · ${entry.area_dekar} da`;
+        card.append(header, meta);
+        if (entry.note) {
+          const note = document.createElement('p');
+          note.textContent = entry.note;
+          card.append(note);
+        }
+        list.append(card);
+      }
+    }
+
+    async function saveFinanceEntry(event) {
+      event.preventDefault();
+      const status = document.getElementById('financeStatus');
+      const button = document.getElementById('financeSaveButton');
+      if (!window.MECMuaAuth?.user || !activeAssignedField?.id) {
+        status.textContent = currentLang === 'tr' ? 'Önce bir tarla seçin.' : 'Select a field first.';
+        return;
+      }
+      const area = Number(document.getElementById('financeArea').value);
+      const parcelArea = fieldAreaInDecares();
+      const entry = {
+        field_id: activeAssignedField.id,
+        field_name: activeAssignedField.field_name,
+        entry_type: document.getElementById('financeEntryType').value,
+        category: document.getElementById('financeCategory').value,
+        amount: Number(document.getElementById('financeAmount').value),
+        area_dekar: area || parcelArea,
+        entry_date: document.getElementById('financeDate').value,
+        note: document.getElementById('financeNote').value
+      };
+      button.disabled = true;
+      try {
+        await window.MECMuaAuth.createFieldFinance(entry);
+        event.currentTarget.reset();
+        document.getElementById('financeDate').value = new Date().toISOString().slice(0, 10);
+        if (parcelArea) document.getElementById('financeArea').value = String(parcelArea);
+        status.textContent = navigator.onLine
+          ? (currentLang === 'tr' ? 'Finans kaydı eklendi.' : 'Finance entry saved.')
+          : (currentLang === 'tr' ? 'Çevrimdışı - Senkronize Edilmeyi Bekliyor' : 'Offline - waiting to sync');
+        await refreshFieldFinances();
+      } catch (error) {
+        console.error('Could not save field finance entry:', error);
+        status.textContent = error.message || String(error);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function refreshDiagnosisTimeline() {
+      const status = document.getElementById('diagnosisTimelineStatus');
+      try {
+        const diagnoses = await window.MECMuaAuth.listFieldDiagnoses(activeAssignedField.id);
+        renderDiagnosisTimeline(diagnoses);
+        status.textContent = !navigator.onLine
+          ? (currentLang === 'tr' ? 'Çevrimdışı kayıtlar ve önbellek gösteriliyor.' : 'Showing offline entries and cached records.')
+          : '';
+      } catch (error) {
+        console.error('Could not load field diagnosis timeline:', error);
+        status.textContent = error.message || String(error);
+      }
+    }
+
+    function renderDiagnosisTimeline(diagnoses) {
+      const list = document.getElementById('diagnosisTimelineList');
+      const comparison = document.getElementById('diagnosisComparison');
+      list.replaceChildren();
+      comparison.replaceChildren();
+      const latest = diagnoses[0];
+      const previous = diagnoses[1];
+      if (latest) {
+        for (const [label, entry] of [
+          [currentLang === 'tr' ? 'Önceki Durum' : 'Previous status', previous],
+          [currentLang === 'tr' ? 'Bugün / Son Analiz' : 'Today / latest analysis', latest]
+        ]) {
+          const card = document.createElement('article');
+          const title = document.createElement('strong');
+          title.textContent = label;
+          card.append(title);
+          if (entry) {
+            const date = document.createElement('small');
+            date.textContent = new Date(entry.created_at).toLocaleString();
+            const text = document.createElement('p');
+            text.textContent = entry.ai_diagnosis;
+            card.append(date, text);
+            if (entry.image_data_url) {
+              const image = document.createElement('img');
+              image.src = entry.image_data_url;
+              image.alt = currentLang === 'tr' ? 'Teşhis fotoğrafı' : 'Diagnosis photo';
+              image.loading = 'lazy';
+              card.append(image);
+            }
+          } else {
+            const empty = document.createElement('p');
+            empty.textContent = currentLang === 'tr' ? 'Karşılaştırma kaydı yok.' : 'No comparison record.';
+            card.append(empty);
+          }
+          comparison.append(card);
+        }
+      }
+
+      for (const entry of diagnoses) {
+        const card = document.createElement('article');
+        card.className = 'diagnosis-entry';
+        const header = document.createElement('header');
+        const field = document.createElement('strong');
+        field.textContent = `${entry.field_name} · ${entry.severity}`;
+        if (entry.queued) field.textContent += currentLang === 'tr' ? ' · Senkronizasyon bekliyor' : ' · Awaiting sync';
+        const time = document.createElement('time');
+        time.dateTime = entry.created_at;
+        time.textContent = new Date(entry.created_at).toLocaleString();
+        header.append(field, time);
+        const body = document.createElement('p');
+        body.textContent = entry.analysis_pending
+          ? (currentLang === 'tr' ? 'Fotoğraf internet bağlantısı geldiğinde analiz edilecek.' : 'Photo will be analyzed when the connection returns.')
+          : entry.ai_diagnosis;
+        card.append(header, body);
+        if (entry.image_data_url) {
+          const image = document.createElement('img');
+          image.src = entry.image_data_url;
+          image.alt = currentLang === 'tr' ? 'Saha teşhis fotoğrafı' : 'Field diagnosis photo';
+          image.loading = 'lazy';
+          card.append(image);
+        }
+        if (entry.notes) {
+          const note = document.createElement('small');
+          note.textContent = entry.notes;
+          card.append(note);
+        }
+        list.append(card);
+      }
+      if (!diagnoses.length) {
+        list.textContent = currentLang === 'tr' ? 'Henüz teşhis kaydı yok.' : 'No diagnosis records yet.';
+      }
+    }
+
+    async function imageBlobToDataUrl(blob) {
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error('Could not decode the diagnosis photo.'));
+          image.src = objectUrl;
+        });
+        let width = image.naturalWidth;
+        let height = image.naturalHeight;
+        const scale = Math.min(1, 1000 / Math.max(width, height));
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Could not prepare the diagnosis photo.');
+          context.drawImage(image, 0, 0, width, height);
+          const compressed = await new Promise((resolve, reject) => {
+            canvas.toBlob(result => result
+              ? resolve(result)
+              : reject(new Error('Could not compress the diagnosis photo.')), 'image/jpeg', 0.66 - attempt * 0.08);
+          });
+          if (compressed.size <= 1_500_000) {
+            return await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(reader.error || new Error('Could not read the diagnosis photo.'));
+              reader.readAsDataURL(compressed);
+            });
+          }
+          width = Math.max(1, Math.round(width * 0.78));
+          height = Math.max(1, Math.round(height * 0.78));
+        }
+        throw new RangeError('Photo is too large to save to the diagnosis timeline.');
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    function diagnosisSeverity(text) {
+      if (/(?:yüksek|acil|high)/i.test(text)) return 'high';
+      if (/(?:orta|moderate|medium)/i.test(text)) return 'moderate';
+      if (/(?:düşük|low)/i.test(text)) return 'low';
+      return 'unknown';
+    }
+
+    async function savePhotoDiagnosis(text, photoBlob, analysisPending = false) {
+      const field = cameraTargetField || activeAssignedField;
+      if (!window.MECMuaAuth?.user || !field) return;
+      const imageDataUrl = await imageBlobToDataUrl(photoBlob);
+      const diagnosis = await window.MECMuaAuth.createFieldDiagnosis({
+        field_id: field.id || null,
+        field_name: field.field_name || regionsData[currentRegionKey][currentLang].name,
+        image_data_url: imageDataUrl,
+        ai_diagnosis: text,
+        severity: diagnosisSeverity(text),
+        notes: document.getElementById('photoNoteInput').value,
+        ai_context: {
+          ...buildGeminiFieldContext(),
+          region: currentRegionKey,
+          regionName: regionsData[currentRegionKey]?.[currentLang]?.name || currentRegionKey
+        }
+      }, undefined, analysisPending);
+      await refreshDiagnosisTimeline();
+      return diagnosis;
+    }
+
+    async function refreshTelemetryHistory() {
+      const status = document.getElementById('telemetryHistoryStatus');
+      try {
+        const history = await window.MECMuaAuth.listFieldTelemetry(activeAssignedField.id);
+        renderTelemetryHistory(history);
+        status.textContent = !navigator.onLine
+          ? (currentLang === 'tr' ? 'Çevrimdışı önbellek ve bekleyen ölçümler gösteriliyor.' : 'Showing cached and queued readings.')
+          : '';
+      } catch (error) {
+        console.error('Could not load telemetry history:', error);
+        status.textContent = error.message || String(error);
+      }
+    }
+
+    function renderTelemetryHistory(history) {
+      const chart = document.getElementById('telemetryHistoryChart');
+      const list = document.getElementById('telemetryHistoryList');
+      chart.replaceChildren();
+      list.replaceChildren();
+      const current = history[0] || {};
+      const previous = history[1] || {};
+      const metrics = [
+        { key: 'ndvi', label: 'NDVI', color: '#10b981', unit: '' },
+        { key: 'soil_moisture', label: currentLang === 'tr' ? 'Nem' : 'Moisture', color: '#2c91bd', unit: '%' },
+        { key: 'temperature', label: currentLang === 'tr' ? 'Sıcaklık' : 'Temperature', color: '#d4af37', unit: '°C' },
+        { key: 'wind_speed', label: currentLang === 'tr' ? 'Rüzgâr' : 'Wind', color: '#688bd1', unit: 'km/h' }
+      ];
+
+      for (const metric of metrics) {
+        const numericValue = value => value === null || value === undefined || value === ''
+          ? Number.NaN
+          : Number(value);
+        const currentValue = numericValue(current[metric.key]);
+        const previousValue = numericValue(previous[metric.key]);
+        const valid = Number.isFinite(currentValue) || Number.isFinite(previousValue);
+        const scale = Math.max(1, Math.abs(currentValue) || 0, Math.abs(previousValue) || 0);
+        const figure = document.createElement('figure');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 120 90');
+        svg.setAttribute('aria-hidden', 'true');
+        const baseline = document.createElementNS(svg.namespaceURI, 'line');
+        baseline.setAttribute('x1', '8');
+        baseline.setAttribute('x2', '112');
+        baseline.setAttribute('y1', '78');
+        baseline.setAttribute('y2', '78');
+        baseline.setAttribute('stroke', '#b6ab98');
+        svg.append(baseline);
+        for (const [index, value] of [previousValue, currentValue].entries()) {
+          if (!Number.isFinite(value)) continue;
+          const bar = document.createElementNS(svg.namespaceURI, 'rect');
+          const height = Math.max(5, Math.abs(value / scale) * 58);
+          bar.setAttribute('x', index === 0 ? '32' : '68');
+          bar.setAttribute('y', String(78 - height));
+          bar.setAttribute('width', '20');
+          bar.setAttribute('height', String(height));
+          bar.setAttribute('rx', '4');
+          bar.setAttribute('fill', index === 0 ? '#d4af37' : metric.color);
+          svg.append(bar);
+        }
+        const label = document.createElement('figcaption');
+        label.textContent = valid
+          ? `${metric.label} · ${Number.isFinite(previousValue) ? previousValue.toFixed(1) : '—'} → ${Number.isFinite(currentValue) ? currentValue.toFixed(1) : '—'}${metric.unit}`
+          : `${metric.label} · —`;
+        figure.append(svg, label);
+        chart.append(figure);
+      }
+
+      for (const entry of history.slice(0, 12)) {
+        const item = document.createElement('article');
+        item.className = 'telemetry-history-item';
+        const header = document.createElement('header');
+        const date = document.createElement('strong');
+        date.textContent = entry.sample_date || new Date(entry.recorded_at).toLocaleDateString();
+        const values = document.createElement('small');
+        values.textContent = entry.queued
+          ? (currentLang === 'tr' ? 'Senkronizasyon bekliyor' : 'Awaiting sync')
+          : `${entry.field_name}`;
+        header.append(date, values);
+        const summary = document.createElement('p');
+        summary.textContent = `NDVI ${entry.ndvi ?? '—'} · Nem ${entry.soil_moisture ?? '—'}% · ${entry.temperature ?? '—'}°C · ${entry.wind_speed ?? '—'} km/sa`;
+        item.append(header, summary);
+        list.append(item);
+      }
+      if (!history.length) {
+        list.textContent = currentLang === 'tr'
+          ? 'Ölçümler günlük olarak telemetri güncellendiğinde kaydedilir.'
+          : 'Readings are recorded daily when telemetry refreshes.';
+      }
+    }
+
+    async function refreshFieldAlerts() {
+      try {
+        const alerts = await window.MECMuaAuth.listFieldAlerts(activeAssignedField.id);
+        renderFieldAlertList(alerts);
+      } catch (error) {
+        console.error('Could not load field alerts:', error);
+        document.getElementById('fieldAlertList').textContent = error.message || String(error);
+      }
+    }
+
+    function renderFieldAlertList(alerts) {
+      const list = document.getElementById('fieldAlertList');
+      list.replaceChildren();
+      if (!alerts.length) {
+        list.textContent = currentLang === 'tr' ? 'Şu anda eşik aşımı bulunmuyor.' : 'No current threshold alerts.';
+        return;
+      }
+      for (const alert of alerts) {
+        const item = document.createElement('article');
+        item.className = 'field-alert-item';
+        item.dataset.severity = alert.severity;
+        const title = document.createElement('strong');
+        title.textContent = alert.alert_type === 'frost'
+          ? (currentLang === 'tr' ? 'Don Tehlikesi' : 'Frost risk')
+          : alert.alert_type === 'wind'
+            ? (currentLang === 'tr' ? 'Aşırı Rüzgâr / İlaçlama Yapılamaz' : 'High wind / spraying unsafe')
+            : (currentLang === 'tr' ? 'Kritik Nem Düşüşü / Sulama Önerisi' : 'Critical soil moisture / irrigation advised');
+        if (alert.queued) title.textContent += currentLang === 'tr' ? ' · Senkronizasyon bekliyor' : ' · Awaiting sync';
+        const message = document.createElement('p');
+        message.textContent = alert.message;
+        item.append(title, message);
+        list.append(item);
+      }
+    }
+
+    const sentFieldNotifications = new Set();
+    async function recordAndRenderFieldSignals() {
+      const readings = [
+        Number.isFinite(latestLiveMetrics.temp) && latestLiveMetrics.temp <= 2
+          ? {
+            alert_type: 'frost',
+            severity: latestLiveMetrics.temp <= 0 ? 'critical' : 'warning',
+            message: `Sıcaklık ${latestLiveMetrics.temp}°C. Don riskine karşı hassas ürünleri koruyun.`
+          }
+          : null,
+        Number.isFinite(latestLiveMetrics.wind) && latestLiveMetrics.wind >= 20
+          ? {
+            alert_type: 'wind',
+            severity: latestLiveMetrics.wind >= 35 ? 'critical' : 'warning',
+            message: `Rüzgâr ${latestLiveMetrics.wind} km/sa. Rüzgâr güvenli seviyeye inene kadar ilaçlama yapmayın.`
+          }
+          : null,
+        Number.isFinite(latestLiveMetrics.moisture) && latestLiveMetrics.moisture <= 25
+          ? {
+            alert_type: 'moisture',
+            severity: latestLiveMetrics.moisture <= 15 ? 'critical' : 'warning',
+            message: `Toprak nemi %${latestLiveMetrics.moisture}. Sulama ihtiyacını ve kök bölgesi nemini kontrol edin.`
+          }
+          : null
+      ].filter(Boolean);
+
+      renderFieldAlertList(readings);
+      if (!navigator.onLine || !window.MECMuaAuth?.user || !activeAssignedField?.id) return;
+      const alertDate = new Date().toISOString().slice(0, 10);
+      for (const alert of readings) {
+        try {
+          await window.MECMuaAuth.createFieldAlert({
+            ...alert,
+            field_id: activeAssignedField.id,
+            alert_date: alertDate
+          });
+          const notificationKey = `${activeAssignedField.id}:${alert.alert_type}:${alertDate}`;
+          if (
+            window.Notification?.permission === 'granted' &&
+            !sentFieldNotifications.has(notificationKey)
+          ) {
+            new Notification(alert.alert_type === 'frost' ? 'Don Tehlikesi' : 'MECMua Saha Uyarısı', {
+              body: alert.message,
+              icon: './icons/icon-192.png'
+            });
+            sentFieldNotifications.add(notificationKey);
+          }
+        } catch (error) {
+          console.error(`Could not persist ${alert.alert_type} field alert:`, error);
+        }
+      }
+    }
+
+    async function requestFieldNotifications() {
+      const status = document.getElementById('fieldAlertList');
+      if (!('Notification' in window)) {
+        status.textContent = currentLang === 'tr'
+          ? 'Bu cihaz yerel bildirimleri desteklemiyor.'
+          : 'This device does not support local notifications.';
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        status.textContent = permission === 'granted'
+          ? (currentLang === 'tr' ? 'Yerel bildirimler etkinleştirildi.' : 'Local notifications enabled.')
+          : (currentLang === 'tr' ? 'Bildirim izni verilmedi.' : 'Notification permission was not granted.');
+      } catch (error) {
+        console.error('Could not request notification permission:', error);
+        status.textContent = error.message || String(error);
+      }
+    }
+
+    function updateOfflineQueueBadge() {
+      const banner = document.getElementById('offlineSyncBanner');
+      const user = window.MECMuaAuth?.user;
+      if (!banner || !user || !window.MECMuaOfflineStore) {
+        if (banner) banner.hidden = true;
+        return;
+      }
+      window.MECMuaOfflineStore.listQueue(user.id).then(entries => {
+        if (window.MECMuaAuth?.user?.id !== user.id) return;
+        const waiting = entries.length;
+        banner.hidden = navigator.onLine && waiting === 0;
+        banner.textContent = !navigator.onLine
+          ? (currentLang === 'tr'
+            ? `Çevrimdışı - ${waiting} kayıt senkronizasyon bekliyor`
+            : `Offline - ${waiting} item(s) waiting to sync`)
+          : (currentLang === 'tr'
+            ? `${waiting} kayıt senkronizasyon bekliyor`
+            : `${waiting} item(s) waiting to sync`);
+      }).catch(error => {
+        console.error('Could not read the offline queue status:', error);
+        banner.hidden = false;
+        banner.textContent = error.message || String(error);
+      });
+    }
+
+    let offlineSyncInProgress = false;
+    async function syncPendingOfflineChanges() {
+      const user = window.MECMuaAuth?.user;
+      if (!navigator.onLine || !user || offlineSyncInProgress) return;
+      offlineSyncInProgress = true;
+      try {
+        const result = await window.MECMuaAuth.syncOfflineQueue(async entry => {
+          const imageResponse = await fetch(entry.payload.image_data_url);
+          if (!imageResponse.ok) throw new Error('Could not restore the queued diagnosis photo.');
+          const image = await MECMuaAgriData.encodeImageForGemini(await imageResponse.blob());
+          const fieldContext = {
+            ...(entry.aiContext || buildGeminiFieldContext()),
+            fieldName: entry.payload.field_name
+          };
+          return runGeminiAnalysis({ mode: 'photo', ...image, fieldContext });
+        });
+        if (result.failures.length) {
+          console.warn('Some offline entries remain queued:', result.failures);
+        }
+        if (result.synced) {
+          await Promise.all([
+            activeAssignedField?.id ? refreshFieldLogs() : Promise.resolve(),
+            activeAssignedField?.id ? refreshAdvancedWorkspace() : Promise.resolve()
+          ]);
+        }
+      } catch (error) {
+        console.error('Could not sync offline field data:', error);
+      } finally {
+        offlineSyncInProgress = false;
+        updateOfflineQueueBadge();
+      }
+    }
+
+    async function submitAiQuestion(event) {
+      event.preventDefault();
+      const input = document.getElementById('aiQuestionInput');
+      const question = input.value.trim();
+      const submit = document.getElementById('aiQuestionSubmit');
+      const result = document.getElementById('aiQuestionResult');
+      if (!question) return;
+      submit.disabled = true;
+      result.classList.add('hidden');
+      setAiStatus('aiQuestionStatus', currentLang === 'tr' ? 'MECMuAİ yanıt hazırlıyor…' : 'MECMuAİ is preparing an answer…', true);
+      const fieldContext = {
+        ...buildGeminiFieldContext(),
+        region: currentRegionKey,
+        regionName: regionsData[currentRegionKey]?.[currentLang]?.name || currentRegionKey
+      };
+      try {
+        const answer = await runGeminiAnalysis({ mode: 'question', question, fieldContext });
+        document.getElementById('aiQuestionText').textContent = answer;
+        result.classList.remove('hidden');
+        setAiStatus('aiQuestionStatus', currentLang === 'tr' ? 'Yanıt hazır.' : 'Answer ready.');
+        await saveGeminiConversation(question, answer, 'aiQuestionStatus');
+        publishDuoSyncEvent('ai-question', {
+          text: answer,
+          fieldId: activeAssignedField?.id || null,
+          regionKey: currentRegionKey,
+          coordinates: [...selectedCoordinates]
+        });
+      } catch (error) {
+        console.error('Could not answer MECMuAİ question:', error);
+        setAiStatus('aiQuestionStatus', getGeminiErrorMessage(error, uiTranslations[currentLang].ai), false, true);
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    let activeSpeechRecognition = null;
+    function startAiVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const button = document.getElementById('aiQuestionMic');
+      const statusId = 'aiQuestionStatus';
+      if (!SpeechRecognition) {
+        setAiStatus(statusId, currentLang === 'tr'
+          ? 'Bu tarayıcı veya WebView sesli yazmayı desteklemiyor.'
+          : 'Speech input is not supported by this browser or WebView.', false, true);
+        return;
+      }
+      if (activeSpeechRecognition) {
+        activeSpeechRecognition.stop();
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      activeSpeechRecognition = recognition;
+      recognition.lang = 'tr-TR';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      button.classList.add('is-listening');
+      setAiStatus(statusId, currentLang === 'tr' ? 'Dinleniyor…' : 'Listening…');
+      recognition.onresult = event => {
+        const transcript = event.results?.[0]?.[0]?.transcript;
+        if (typeof transcript === 'string') {
+          document.getElementById('aiQuestionInput').value = transcript.trim();
+          setAiStatus(statusId, currentLang === 'tr'
+            ? 'Sorunuz yazıldı. Göndermek için MECMuAİ’ye sor düğmesine basın.'
+            : 'Question captured. Press Ask MECMuAİ to send it.');
+        }
+      };
+      recognition.onerror = event => {
+        const message = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? (currentLang === 'tr' ? 'Mikrofon izni verilmedi.' : 'Microphone permission was denied.')
+          : `${currentLang === 'tr' ? 'Ses tanıma başarısız:' : 'Speech recognition failed:'} ${event.error}`;
+        setAiStatus(statusId, message, false, true);
+      };
+      recognition.onend = () => {
+        activeSpeechRecognition = null;
+        button.classList.remove('is-listening');
+      };
+      try {
+        recognition.start();
+      } catch (error) {
+        activeSpeechRecognition = null;
+        button.classList.remove('is-listening');
+        console.error('Could not start Turkish speech recognition:', error);
+        setAiStatus(statusId, error.message || String(error), false, true);
+      }
+    }
+
     function buildGeminiFieldContext() {
       const forecast = latestAgronomyData.forecast;
       const soil = latestAgronomyData.soil;
@@ -8216,6 +9269,8 @@
 
       return {
         fieldName: activeAssignedField?.field_name || location?.name || null,
+        region: currentRegionKey,
+        regionName: location?.name || currentRegionKey,
         crop: location?.currentCrop || null,
         date: new Date().toISOString().slice(0, 10),
         temperatureC: finiteOrNull(latestLiveMetrics.temp ?? forecast?.temperature),
@@ -8316,6 +9371,19 @@
       setAiStatus('photoAiStatus', t.photoLoading, true);
 
       try {
+        if (!navigator.onLine) {
+          await savePhotoDiagnosis(
+            currentLang === 'tr'
+              ? 'Çevrimdışı fotoğraf. İnternet bağlantısı geldiğinde MECMuAİ tarafından analiz edilecek.'
+              : 'Photo queued offline. MECMuAİ will analyze it when the connection returns.',
+            currentWatermarkedPhoto,
+            true
+          );
+          setAiStatus('photoAiStatus', currentLang === 'tr'
+            ? 'Fotoğraf çevrimdışı kuyruğa eklendi; bağlantı gelince analiz ve eşitleme yapılacak.'
+            : 'Photo added to the offline queue; it will be analyzed and synced when online.');
+          return;
+        }
         let image;
         try {
           image = await MECMuaAgriData.encodeImageForGemini(currentWatermarkedPhoto);
@@ -8332,6 +9400,12 @@
         document.getElementById('photoAiText').textContent = text;
         document.getElementById('photoAiResult').classList.remove('hidden');
         setAiStatus('photoAiStatus', t.photoReady);
+        try {
+          await savePhotoDiagnosis(text, currentWatermarkedPhoto);
+        } catch (error) {
+          console.error('Could not save the photo diagnosis timeline entry:', error);
+          setAiStatus('photoAiStatus', `${t.photoReady} ${error.message || String(error)}`, false, true);
+        }
         await saveGeminiConversation(JSON.stringify({
           mode: 'photo',
           request: 'Analyze the uploaded field photo',
@@ -8624,6 +9698,12 @@
 
       const regionKey = nearestRegionKey(latitude, longitude);
       activeAssignedField = { ...field, geojson_data: savedGeojson };
+      try {
+        localStorage.setItem(`mecmua-active-field:${window.MECMuaAuth.user.id}`, field.id);
+      } catch (error) {
+        console.warn('Could not persist the last selected field:', error);
+      }
+      window.dispatchEvent(new CustomEvent('mecmua-field-selected'));
       const refreshPromise = selectLocation(regionKey, coordinates, true, true, true, fromDuoSync);
 
       if (savedFieldMarker) map.removeLayer(savedFieldMarker);
@@ -8704,6 +9784,7 @@
         }
         renderRegionUI(currentRegionKey);
         renderDataPanels();
+        updateOfflineQueueBadge();
         return;
       }
 
@@ -8712,6 +9793,8 @@
         if (requestId !== authStateRequestId || window.MECMuaAuth.user?.id !== user.id) return;
         updateAuthControls(user);
         await refreshAssignedFields(user);
+        window.dispatchEvent(new CustomEvent('mecmua-field-selected'));
+        if (navigator.onLine) syncPendingOfflineChanges();
       } catch (error) {
         if (requestId !== authStateRequestId || window.MECMuaAuth.user?.id !== user.id) return;
         console.error('Could not check the user role:', error);
@@ -8748,15 +9831,12 @@
       const banner = document.getElementById('offlineBanner');
       banner.classList.toggle('hidden', navigator.onLine);
       updateDuoSyncBadge();
-      if (!navigator.onLine && !document.getElementById('fieldLogModal').classList.contains('hidden')) {
-        document.getElementById('fieldLogStatus').textContent =
-          uiTranslations[currentLang].fieldLog.offline;
-        fieldLogEntries = [];
-        renderFieldLogList();
-      } else if (navigator.onLine && !document.getElementById('fieldLogModal').classList.contains('hidden')) {
-        document.getElementById('fieldLogStatus').textContent = '';
+      if (!document.getElementById('fieldLogModal').classList.contains('hidden')) {
         refreshFieldLogs();
       }
+      updateOfflineQueueBadge();
+      refreshAdvancedWorkspace();
+      if (navigator.onLine) syncPendingOfflineChanges();
     }
     window.addEventListener('online', updateOfflineStatus);
     window.addEventListener('offline', updateOfflineStatus);
